@@ -3,4 +3,5 @@
 # About
 
 # Developer Guide
+* Install a developer environment
 * Contributing: git development workflow
