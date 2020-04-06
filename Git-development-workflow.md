@@ -13,11 +13,11 @@ The master-branch always represents the latest release. All development actions 
 
 ![git-workflow](images/git-workflow.png)
 
-# Fork the logdata-anomaly-miner repository
+## 1. Fork the logdata-anomaly-miner repository
 
 Go to [https://github.com/ait-aecid/logdata-anomaly-miner/](https://github.com/ait-aecid/logdata-anomaly-miner/) and click on fork.
 
-# Clone the forked repository to your development machine
+## 2. Clone the forked repository to your development machine
 
 After forking the repository into your own workspace, clone the development branch of that repository.
 
@@ -25,7 +25,7 @@ After forking the repository into your own workspace, clone the development bran
 git clone -b development git@github.com:YOURUSERNAME/logdata-anomaly-miner.git
 ```
 
-# Create a feature branch
+## 3. Create a feature branch
 
 Every single workpackage should be developed in it's own feature-branch. Use a name that describes the feature:
 
@@ -33,5 +33,5 @@ Every single workpackage should be developed in it's own feature-branch. Use a n
 git checkout -b feature-jsonimporter
 ```
 
-# Develop your feature and improvements in the feature-branch
+## 4. Develop your feature and improvements in the feature-branch
 
