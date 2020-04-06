@@ -1,3 +1,3 @@
 # Contributing: git development workflow
 
-![git-workflow](image/git-workflow.png)
+![git-workflow](images/git-workflow.png)
