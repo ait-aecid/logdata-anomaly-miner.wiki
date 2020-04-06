@@ -66,6 +66,11 @@ Finally you can push the changes to YOUR github-repository:
 ```
 git push
 ```
+
+Additional documentation:
+
+* [https://www.atlassian.com/git/tutorials/merging-vs-rebasing](https://www.atlassian.com/git/tutorials/merging-vs-rebasing)
+
 ## 7. Submit your pull-request
 
 Use the GitHub-Webinterface  to create a pull-request. Make sure that the target-repository is ait-aecid/development.
