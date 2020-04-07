@@ -21,7 +21,7 @@ We prepared a simple installer script that runs all the installation tasks. Plea
 
 ```
 cd $HOME
-wget https://github.com/ait-aecid/logdata-anomaly-miner/blob/development/scripts/aminer_install.sh
+wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/development/scripts/aminer_install.sh
 chmod +x aminer_install.sh
 ./aminer_install.sh git@github.com:<YOURGITACCOUNT>/logdata-anomaly-miner.git $HOME/logdata-anomaly-miner
 ```
