@@ -46,10 +46,14 @@ If your work on this feature-branch is done, make sure that you are in sync with
 ```
 git remote add upstream git@github.com:ait-aecid/logdata-anomaly-miner.git
 git fetch upstream development
-git merge upstream/development
+git rebase upstream/development
 ```
-
 If any conflicts occur, fix them and create another commit.
+
+Additional infos:
+* [https://www.atlassian.com/git/tutorials/merging-vs-rebasing](https://www.atlassian.com/git/tutorials/merging-vs-rebasing)
+* [https://www.atlassian.com/git/tutorials/merging-vs-rebasing#the-golden-rule-of-rebasing](https://www.atlassian.com/git/tutorials/merging-vs-rebasing#the-golden-rule-of-rebasing)
+
 
 ## 6. Push the changes to your github-repository
 
@@ -93,6 +97,11 @@ Update your local development branch:
 git fetch upstream development
 git checkout -b development
 git merge upstream/development
+
+Additional infos:
+* [https://www.atlassian.com/git/tutorials/merging-vs-rebasing](https://www.atlassian.com/git/tutorials/merging-vs-rebasing)
+* [https://www.atlassian.com/git/tutorials/merging-vs-rebasing#the-golden-rule-of-rebasing](https://www.atlassian.com/git/tutorials/merging-vs-rebasing#the-golden-rule-of-rebasing)
+
 ```
 
 9. Update your development branch in your github-repository
