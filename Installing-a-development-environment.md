@@ -12,6 +12,7 @@ After that further development can be done in feature-branches of the source. If
 
 * We recommend to use a virtual-machine with the current stable Ubuntu. 
 * Fork the [logdata-anomaly-miner repository](https://github.com/ait-aecid/logdata-anomaly-miner/) 
+* Read the [Guide for Git development workflow](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Git-development-workflow)
 * (Optional) Make sure that you have a working ssh-key for your github-account on your virtual-machine
 
 ## Installation from source
