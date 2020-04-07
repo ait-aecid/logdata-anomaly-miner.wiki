@@ -97,12 +97,11 @@ Update your local development branch:
 git fetch upstream development
 git checkout -b development
 git merge upstream/development
+```
 
 Additional infos:
 * [https://www.atlassian.com/git/tutorials/merging-vs-rebasing](https://www.atlassian.com/git/tutorials/merging-vs-rebasing)
 * [https://www.atlassian.com/git/tutorials/merging-vs-rebasing#the-golden-rule-of-rebasing](https://www.atlassian.com/git/tutorials/merging-vs-rebasing#the-golden-rule-of-rebasing)
-
-```
 
 9. Update your development branch in your github-repository
 
