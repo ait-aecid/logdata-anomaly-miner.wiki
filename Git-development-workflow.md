@@ -25,6 +25,8 @@ After forking the repository into your own workspace, clone the development bran
 git clone -b development git@github.com:YOURUSERNAME/logdata-anomaly-miner.git
 ```
 
+Alternatively you could create a [development envrironment as described here.](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Installing-a-development-environment).
+
 ## 3. Create a feature branch
 
 Every single workpackage should be developed in it's own feature-branch. Use a name that describes the feature:
