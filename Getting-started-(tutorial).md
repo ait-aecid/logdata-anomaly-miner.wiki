@@ -181,3 +181,44 @@ localhost                  : ok=15   changed=12   unreachable=0    failed=0
 
 alice@ubuntu1804:~$
 ```
+## First very simple configuration
+
+Now let's add a apache parsermodel to the aminer-config:
+
+```bash
+alice@ubuntu1804:/etc/aminer/conf-enabled# sudo ln -s /etc/aminer/conf-available/generic/ApacheAccessModel.py /etc/aminer/conf-enabled/
+alice@ubuntu1804:/etc/aminer/conf-enabled#
+```
+
+In previous versions of logdata-anomaly-miner we had to write the config-files in python. In current versions we can use configurations written in yaml. Now create and edit the file /etc/aminer/config.yml:
+
+```yaml
+LearnMode: true # optional
+
+LogResourceList:
+        - 'file:///var/log/apache2/access.log'
+
+Parser:
+        - id: 'apacheModel'
+          type: ApacheAccessModel
+          name: 'apache'
+          args: 'apache'
+
+        - id: 'START'
+          type: SequenceModelElement
+          name: 'model'
+          args: apacheModel
+
+Input:
+        TimestampPath: "/model/accesslog/time"
+
+Analysis:
+        - type: "NewMatchPathValueDetector"
+          paths: ["/model/accesslog/status"]
+          persistence_id: 'accesslog_status' # optional default: Default
+
+EventHandlers:
+        - id: "stpe"
+          type: "StreamPrinterEventHandler"
+
+```
