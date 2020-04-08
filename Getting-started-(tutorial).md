@@ -6,7 +6,7 @@ This tutorial introduces the AMiner by using a very simple configuration for apa
 
 ## Requirements
 
-This tutorial uses a fresh installation of ubuntu bionic:
+This tutorial will setup the logdata-anomaly-miner on a fresh installation of ubuntu bionic:
 
 ```bash
 alice@ubuntu1804:~$ lsb_release -a
