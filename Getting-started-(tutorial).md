@@ -44,6 +44,29 @@ Processing triggers for ureadahead (0.100.0-21) ...
 alice@ubuntu1804:~$
 ```
 
+We can try to send HTTP-requests to our apache:
+```bash
+alice@ubuntu1804:~$ wget -qO- http://localhost
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <!--
+    Modified from the Debian original for Ubuntu
+    Last updated: 2016-11-16
+    See: https://launchpad.net/bugs/1288690
+  -->
+...
+...
+```
+
+Now we should have at least one line in /var/log/apache2/access.log:
+
+```
+alice@ubuntu1804:~$ cat /var/log/apache2/access.log 
+::1 - - [08/Apr/2020:17:08:39 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"
+alice@ubuntu1804:~$ 
+```
+
 ## Installation
 
 Even though Debian packages exist for the logdata-anomaly-miner, this tutorial works with a simple installation script that utilizes ansible and installs the AMiner from sources.
