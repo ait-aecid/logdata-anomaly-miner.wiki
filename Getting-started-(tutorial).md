@@ -16,3 +16,11 @@ Description:	Ubuntu 18.04.4 LTS
 Release:	18.04
 Codename:	bionic
 ```
+
+## Installation
+
+Even though Debian packages exist for the logdata-anomaly-miner, this tutorial works with a simple installation script that utilizes ansible and installs the AMiner from sources.
+
+```
+
+```
