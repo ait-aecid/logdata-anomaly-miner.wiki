@@ -22,6 +22,19 @@ Codename:	bionic
 Even though Debian packages exist for the logdata-anomaly-miner, this tutorial works with a simple installation script that utilizes ansible and installs the AMiner from sources.
 
 ```bash
+alice@ubuntu1804:~$ wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/development/scripts/aminer_install.sh
+--2020-04-08 16:24:10--  https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/development/scripts/aminer_install.sh
+Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 151.101.112.133
+Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|151.101.112.133|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 1532 (1.5K) [text/plain]
+Saving to: ‘aminer_install.sh’
+
+aminer_install.sh                               100%[=====================================================================================================>]   1.50K  --.-KB/s    in 0s      
+
+2020-04-08 16:24:11 (4.35 MB/s) - ‘aminer_install.sh’ saved [1532/1532]
+
+alice@ubuntu1804:~$ chmod +x aminer_install.sh
 alice@ubuntu1804:~$ ./aminer_install.sh 
 [sudo] password for alice: 
 Hit:1 http://archive.ubuntu.com/ubuntu bionic InRelease
