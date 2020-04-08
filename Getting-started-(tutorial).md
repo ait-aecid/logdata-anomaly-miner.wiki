@@ -21,6 +21,98 @@ Codename:	bionic
 
 Even though Debian packages exist for the logdata-anomaly-miner, this tutorial works with a simple installation script that utilizes ansible and installs the AMiner from sources.
 
-```
+```bash
+alice@ubuntu1804:~$ ./aminer_install.sh 
+[sudo] password for alice: 
+Hit:1 http://archive.ubuntu.com/ubuntu bionic InRelease
+Get:2 http://archive.ubuntu.com/ubuntu bionic-updates InRelease [88.7 kB]
+Get:3 http://archive.ubuntu.com/ubuntu bionic-backports InRelease [74.6 kB]
+Get:4 http://archive.ubuntu.com/ubuntu bionic-security InRelease [88.7 kB]
+Get:5 http://archive.ubuntu.com/ubuntu bionic-updates/main amd64 Packages [913 kB]
+Get:6 http://archive.ubuntu.com/ubuntu bionic-updates/main Translation-en [314 kB]
+Fetched 1,479 kB in 1s (1,532 kB/s)                            
+Reading package lists... Done
+Reading package lists...
+Building dependency tree...
+Reading state information...
+git is already the newest version (1:2.17.1-1ubuntu0.5).
+The following additional packages will be installed:
+  ieee-data libpython-stdlib libpython2.7-minimal libpython2.7-stdlib python python-asn1crypto python-certifi python-cffi-backend python-chardet python-crypto python-cryptography
+  python-enum34 python-httplib2 python-idna python-ipaddress python-jinja2 python-jmespath python-kerberos python-libcloud python-lockfile python-markupsafe python-minimal python-netaddr
+  python-openssl python-paramiko python-pkg-resources python-pyasn1 python-requests python-selinux python-simplejson python-six python-urllib3 python-xmltodict python-yaml python2.7
+  python2.7-minimal
+Suggested packages:
+  cowsay sshpass python-doc python-tk python-crypto-doc python-cryptography-doc python-cryptography-vectors python-enum34-doc python-jinja2-doc python-lockfile-doc ipython
+  python-netaddr-docs python-openssl-doc python-openssl-dbg python-gssapi python-setuptools python-socks python-ntlm python2.7-doc binutils binfmt-support
+Recommended packages:
+  python-winrm
+The following NEW packages will be installed:
+  ansible ieee-data libpython-stdlib libpython2.7-minimal libpython2.7-stdlib python python-asn1crypto python-certifi python-cffi-backend python-chardet python-crypto python-cryptography
+  python-enum34 python-httplib2 python-idna python-ipaddress python-jinja2 python-jmespath python-kerberos python-libcloud python-lockfile python-markupsafe python-minimal python-netaddr
+  python-openssl python-paramiko python-pkg-resources python-pyasn1 python-requests python-selinux python-simplejson python-six python-urllib3 python-xmltodict python-yaml python2.7
+  python2.7-minimal
+0 upgraded, 37 newly installed, 0 to remove and 3 not upgraded.
+Need to get 12.1 MB of archives.
+...
+...
+...
+Unpacking objects: 100% (42/42), done.
+ [WARNING]: provided hosts list is empty, only localhost is available. Note that the implicit localhost does not match 'all'
 
+
+PLAY [localhost] *****************************************************************************************************************************************************************************
+
+TASK [Gathering Facts] ***********************************************************************************************************************************************************************
+ok: [localhost]
+
+TASK [aminer : Include OS specific variables] ************************************************************************************************************************************************
+ok: [localhost] => (item=/tmp/tmp.Y5VvDByLIC/roles/aminer/vars/Debian.yml)
+
+TASK [aminer : Install Packages] *************************************************************************************************************************************************************
+changed: [localhost]
+
+TASK [aminer : Install Tools] ****************************************************************************************************************************************************************
+ok: [localhost]
+
+TASK [aminer : Git clone OpenSource-Aminer] **************************************************************************************************************************************************
+skipping: [localhost]
+
+TASK [aminer : Synchronize Aminer-etc] *******************************************************************************************************************************************************
+changed: [localhost]
+
+TASK [aminer : Synchronize Aminer-etcinit] ***************************************************************************************************************************************************
+changed: [localhost]
+
+TASK [aminer : Synchronize Aminer-systemd-service] *******************************************************************************************************************************************
+changed: [localhost]
+
+TASK [aminer : Synchronize Aminer-libdir] ****************************************************************************************************************************************************
+changed: [localhost]
+
+TASK [aminer : Synchronize Aminer-docs] ******************************************************************************************************************************************************
+changed: [localhost]
+
+TASK [aminer : Create aminer-user] ***********************************************************************************************************************************************************
+changed: [localhost]
+
+TASK [aminer : Create var-dir] ***************************************************************************************************************************************************************
+changed: [localhost]
+
+TASK [aminer : Create Aminer-Link] ***********************************************************************************************************************************************************
+changed: [localhost]
+
+TASK [aminer : Set aminer permissions] *******************************************************************************************************************************************************
+changed: [localhost]
+
+TASK [aminer : link python3-yaml] ************************************************************************************************************************************************************
+changed: [localhost]
+
+TASK [aminer : link python3-tz] **************************************************************************************************************************************************************
+changed: [localhost]
+
+TASK [aminer : link python3] *****************************************************************************************************************************************************************
+skipping: [localhost]
+
+PLAY RECAP ***********************************************************************************************************************************************************************************
+localhost                  : ok=15   changed=12   unreachable=0    failed=0  
 ```
