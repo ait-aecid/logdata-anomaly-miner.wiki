@@ -6,7 +6,7 @@ Since the analyis of the log-lines depend on the parser, the configuration of th
 
 ## Requirements
 
-This tutorial will setup the logdata-anomaly-miner on a fresh installation of ubuntu bionic:
+We will setup the logdata-anomaly-miner on a fresh installation of ubuntu bionic:
 
 ```bash
 alice@ubuntu1804:~$ lsb_release -a
