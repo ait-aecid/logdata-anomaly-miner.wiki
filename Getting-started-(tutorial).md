@@ -9,7 +9,7 @@ This tutorial introduces the AMiner by using a very simple configuration for apa
 This tutorial uses a fresh installation of ubuntu bionic:
 
 ```bash
-hoti@ubuntu1804:~$ lsb_release -a
+alice@ubuntu1804:~$ lsb_release -a
 No LSB modules are available.
 Distributor ID:	Ubuntu
 Description:	Ubuntu 18.04.4 LTS
