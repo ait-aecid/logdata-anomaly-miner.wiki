@@ -17,6 +17,33 @@ Release:	18.04
 Codename:	bionic
 ```
 
+In this tutorial we want to find anomalies in apache access.logs. So let's install apache2:
+```bash
+alice@ubuntu1804:~$ sudo apt-get install apache2
+Reading package lists... Done
+Building dependency tree       
+Reading state information... Done
+The following additional packages will be installed:
+  apache2-bin apache2-data apache2-utils libapr1 libaprutil1 libaprutil1-dbd-sqlite3 libaprutil1-ldap liblua5.2-0 ssl-cert
+Suggested packages:
+  www-browser apache2-doc apache2-suexec-pristine | apache2-suexec-custom openssl-blacklist
+The following NEW packages will be installed:
+  apache2 apache2-bin apache2-data apache2-utils libapr1 libaprutil1 libaprutil1-dbd-sqlite3 libaprutil1-ldap liblua5.2-0 ssl-cert
+0 upgraded, 10 newly installed, 0 to remove and 3 not upgraded.
+Need to get 1,729 kB of archives.
+After this operation, 6,986 kB of additional disk space will be used.
+Do you want to continue? [Y/n] Y
+...
+...
+...
+Processing triggers for libc-bin (2.27-3ubuntu1) ...
+Processing triggers for systemd (237-3ubuntu10.39) ...
+Processing triggers for man-db (2.8.3-2ubuntu0.1) ...
+Processing triggers for ufw (0.36-0ubuntu0.18.04.1) ...
+Processing triggers for ureadahead (0.100.0-21) ...
+alice@ubuntu1804:~$
+```
+
 ## Installation
 
 Even though Debian packages exist for the logdata-anomaly-miner, this tutorial works with a simple installation script that utilizes ansible and installs the AMiner from sources.
