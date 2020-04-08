@@ -1,1 +1,1 @@
-Please note that this tutorial uses a future release and might not work with the current release of the logdata-anomaly-miner.
+**Please note that this tutorial uses a future release and might not work with the current release of the logdata-anomaly-miner.**
