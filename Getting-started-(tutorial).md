@@ -1,3 +1,5 @@
+# WORK IN PROGRESS!
+
 **Please note that this tutorial uses a future release and might not work with the current release of the logdata-anomaly-miner.**
 
 logdata-anomaly-miner(AMiner) allows to create log analysis pipelines to analyze log data streams and detect violations or anomalies in it. It can be run from console, as daemon with e-mail alerting or embedded as library into own programs. It was designed to run the analysis with limited resources and lowest possible permissions to make it suitable for production server use. \
