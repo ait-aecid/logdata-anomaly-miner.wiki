@@ -4,3 +4,15 @@ logdata-anomaly-miner(AMiner) allows to create log analysis pipelines to analyze
 \
 This tutorial introduces the AMiner by using a very simple configuration for apache access logs.
 
+## Requirements
+
+This tutorial uses a fresh installation of ubuntu bionic:
+
+```bash
+hoti@ubuntu1804:~$ lsb_release -a
+No LSB modules are available.
+Distributor ID:	Ubuntu
+Description:	Ubuntu 18.04.4 LTS
+Release:	18.04
+Codename:	bionic
+```
