@@ -201,16 +201,10 @@ LogResourceList:
         - 'file:///var/log/apache2/access.log'
 
 Parser:
-        - id: 'apacheModel'
+        - id: 'START'
           type: ApacheAccessModel
           name: 'apache'
           args: 'apache'
-
-        - id: 'START'
-          type: SequenceModelElement
-          name: 'model'
-          args: apacheModel
-
 Input:
         TimestampPath: "/model/accesslog/time"
 
@@ -222,5 +216,4 @@ Analysis:
 EventHandlers:
         - id: "stpe"
           type: "StreamPrinterEventHandler"
-
 ```
