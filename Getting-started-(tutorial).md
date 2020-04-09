@@ -217,3 +217,75 @@ EventHandlers:
         - id: "stpe"
           type: "StreamPrinterEventHandler"
 ```
+
+If we start AMiner now, it will read the access.log and learn all the parser-paths:
+
+```
+root@ubuntu1804:/etc/aminer/conf-enabled# cat /var/log/apache2/access.log 
+::1 - - [09/Apr/2020:17:09:06 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"
+::1 - - [09/Apr/2020:17:09:12 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"
+root@ubuntu1804:/etc/aminer/conf-enabled# rm -rf /var/lib/aminer/*
+root@ubuntu1804:/etc/aminer/conf-enabled# vim /var/log/apache2/access.log 
+root@ubuntu1804:/etc/aminer/conf-enabled# AMiner --Foreground --Config /etc/aminer/config.yml
+WARNING: SECURITY: No secure open yet due to missing openat in python!
+WARNING: SECURITY: Open should use O_PATH, but not yet available in python
+WARNING: SECURITY: No secure open yet due to missing openat in python!
+WARNING: SECURITY: No checking for backdoor access via POSIX ACLs, use "getfacl" from "acl" package to check manually.
+2020-04-09 17:37:43 New path(es) detected
+NewMatchPathDetector: "None" (1 lines)
+  /accesslog: b'::1 - - [09/Apr/2020:17:09:06 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
+  /accesslog/host: b'::1'
+  /accesslog/sp0: b' '
+  /accesslog/ident: b'-'
+  /accesslog/sp1: b' '
+  /accesslog/user: b'-'
+  /accesslog/sp2: b' '
+  /accesslog/time: (datetime.datetime(2020, 4, 9, 17, 9, 6), 1586452146)
+  /accesslog/sp3: b' "'
+  /accesslog/method: 0
+  /accesslog/sp4: b' '
+  /accesslog/request: b'/'
+  /accesslog/sp5: b' HTTP/'
+  /accesslog/version: b'1.1'
+  /accesslog/sp6: b'" '
+  /accesslog/status: 200
+  /accesslog/sp7: b' '
+  /accesslog/size: 11229
+  /accesslog/sp8: b' "-" "'
+  /accesslog/useragent: b'Wget/1.19.4 (linux-gnu)'
+  /accesslog/sp9: b'"'
+b'::1 - - [09/Apr/2020:17:09:06 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
+
+^CAMiner: caught signal, shutting down
+AMiner: caught signal, shutting down
+WARNING: SECURITY: unsafe unlink (unavailable unlinkat/linkat should be used, but       not available in python)
+sys:1: ResourceWarning: unclosed <socket.socket fd=5, family=AddressFamily.AF_UNIX, type=SocketKind.SOCK_DGRAM, proto=0>
+AMiner: Analysis child process 4591 terminated unexpectedly with signal 0x0
+sys:1: ResourceWarning: unclosed <socket.socket fd=4, family=AddressFamily.AF_UNIX, type=2050, proto=0>
+```
+After we trained the AMiner(with just one single logline) we can now switch off the LearnMode:
+
+```yaml
+LearnMode: false # optional
+
+LogResourceList:
+        - 'file:///var/log/apache2/access.log'
+
+Parser:
+        - id: 'START'
+          type: ApacheAccessModel
+          name: 'apache'
+          args: 'apache'
+Input:
+        TimestampPath: "/model/accesslog/time"
+
+Analysis:
+        - type: "NewMatchPathValueDetector"
+          paths: ["/model/accesslog/status"]
+          persistence_id: 'accesslog_status' # optional default: Default
+
+EventHandlers:
+        - id: "stpe"
+          type: "StreamPrinterEventHandler"
+```
+
