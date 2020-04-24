@@ -303,7 +303,7 @@ EventHandlers:
           type: "StreamPrinterEventHandler"
 ```
 
-Next we will simply generate a anomaly. In order to do this, we have to understand the "Analysis"-section of the config file:
+Next we will simply generate an anomaly. In order to do that, we have to understand the "Analysis"-section of the config file:
 ```yaml
 Analysis:
         - type: "NewMatchPathValueDetector"
@@ -453,4 +453,14 @@ b'::1 - - [24/Apr/2020:17:23:44 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "
 The aminer output shows that a new value was detected using the NewMatchPathValueDetector and that */accesslog/status* holds now the value 404. Since we restarted the aminer after we turned off the "learnMode", the AMiner iterated through all loglines and ignored everything that has already been learned. 
 
 **Great! We detected our first anomaly.**
+
+## Detecting anomalies in combinations of different logfile-fields
+
+In the previous section we simply detected anomalies when the HTTP-status of the logline changed. We used the "NewMatchPathValueDetector" for that. Another very powerful detector is the "'NewMatchPathValueComboDetector". This analysis-module detects anomalies that occur in combinations of logline fields. In order to make that more clear, lets have a look at the following loglines:
+
+```
+::1 - - [24/Apr/2020:18:01:36 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:74.0) Gecko/20100101 Firefox/74.0"
+::1 - - [24/Apr/2020:18:03:12 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5"
+```
+
 
