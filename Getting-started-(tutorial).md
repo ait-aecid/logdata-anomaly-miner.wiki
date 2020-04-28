@@ -121,62 +121,6 @@ Need to get 12.1 MB of archives.
 ...
 ...
 ...
-Unpacking objects: 100% (42/42), done.
- [WARNING]: provided hosts list is empty, only localhost is available. Note that the implicit localhost does not match 'all'
-
-
-PLAY [localhost] *****************************************************************************************************************
-
-TASK [Gathering Facts] *****************************************************************************************************************
-ok: [localhost]
-
-TASK [aminer : Include OS specific variables] *****************************************************************************************************************
-ok: [localhost] => (item=/tmp/tmp.Y5VvDByLIC/roles/aminer/vars/Debian.yml)
-
-TASK [aminer : Install Packages] *****************************************************************************************************************
-changed: [localhost]
-
-TASK [aminer : Install Tools] *****************************************************************************************************************
-ok: [localhost]
-
-TASK [aminer : Git clone OpenSource-Aminer] *****************************************************************************************************************
-skipping: [localhost]
-
-TASK [aminer : Synchronize Aminer-etc] *****************************************************************************************************************
-changed: [localhost]
-
-TASK [aminer : Synchronize Aminer-etcinit] *****************************************************************************************************************
-changed: [localhost]
-
-TASK [aminer : Synchronize Aminer-systemd-service] *****************************************************************************************************************
-changed: [localhost]
-
-TASK [aminer : Synchronize Aminer-libdir] *****************************************************************************************************************
-changed: [localhost]
-
-TASK [aminer : Synchronize Aminer-docs] *****************************************************************************************************************
-changed: [localhost]
-
-TASK [aminer : Create aminer-user] *****************************************************************************************************************
-changed: [localhost]
-
-TASK [aminer : Create var-dir] *****************************************************************************************************************
-changed: [localhost]
-
-TASK [aminer : Create Aminer-Link] *****************************************************************************************************************
-changed: [localhost]
-
-TASK [aminer : Set aminer permissions] *****************************************************************************************************************
-changed: [localhost]
-
-TASK [aminer : link python3-yaml] *****************************************************************************************************************
-changed: [localhost]
-
-TASK [aminer : link python3-tz] *****************************************************************************************************************
-changed: [localhost]
-
-TASK [aminer : link python3] *****************************************************************************************************************
-skipping: [localhost]
 
 PLAY RECAP *****************************************************************************************************************
 localhost                  : ok=15   changed=12   unreachable=0    failed=0  
@@ -385,7 +329,7 @@ The SequenceModelElement is a container that holds other model elements. This se
 ```
 ::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"
 ```
-Now we compare this logline with the output of the aminer:
+Now we compare this logline with the output of the AMiner:
 
 ```
   /accesslog/host: b'::1'
@@ -410,7 +354,7 @@ Now we compare this logline with the output of the aminer:
   /accesslog/sp9: b'"'
 ```
 
-As we can see, the aminer parses the logline accordingly to the parser-model. Nothing is unparsed. Every value of the logline fits into the parser-model. We can also see that the path to the HTTP-status with the value "200" is *"/accesslog/status"*. The aminer learned that /acesslog/status has to be 200. We learned only one logline. So any other value than 200 would be an anomaly. We can create a logline with a different HTTP-status by requesting a page that does not exist:
+As we can see, the AMiner parses the logline accordingly to the parser-model. Nothing is unparsed. Every value of the logline fits into the parser-model. We can also see that the path to the HTTP-status with the value "200" is *"/accesslog/status"*. The AMiner learned that /acesslog/status has to be 200. We learned only one logline. So any other value than 200 would be an anomaly. We can create a logline with a different HTTP-status by requesting a page that does not exist:
 
 ```
 alice@ubuntu1804:~$ wget -qO- http://localhost/doesntexist
@@ -419,7 +363,7 @@ alice@ubuntu1804:~# cat /var/log/apache2/access.log
 ::1 - - [24/Apr/2020:17:23:44 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"
 ```
 
-Make sure that the learn-mode is set to "false" in /etc/aminer/config.yml and fire up aminer again:
+Make sure that the learn-mode is set to "false" in /etc/aminer/config.yml and fire up AMiner again:
 
 ```
 root@ubuntu1804:~# AMiner --Foreground --Config /etc/aminer/config.yml
@@ -450,7 +394,7 @@ b'::1 - - [24/Apr/2020:17:23:44 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "
 
 ```
 
-The aminer output shows that a new value was detected using the NewMatchPathValueDetector and that */accesslog/status* holds now the value 404. Since we restarted the aminer after we turned off the "learnMode", the AMiner iterated through all loglines and ignored everything that has already been learned. 
+The AMiner output shows that a new value was detected using the NewMatchPathValueDetector and that */accesslog/status* holds now the value 404. Since we restarted the AMiner after we turned off the "learnMode", the AMiner iterated through all loglines and ignored everything that has already been learned. 
 
 **Great! We detected our first anomaly.**
 
@@ -459,8 +403,192 @@ The aminer output shows that a new value was detected using the NewMatchPathValu
 In the previous section we simply detected anomalies when the HTTP-status of the logline changed. We used the "NewMatchPathValueDetector" for that. Another very powerful detector is the "'NewMatchPathValueComboDetector". This analysis-module detects anomalies that occur in combinations of logline fields. In order to make that more clear, lets have a look at the following loglines:
 
 ```
+::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"
+::1 - - [24/Apr/2020:17:23:44 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"
 ::1 - - [24/Apr/2020:18:01:36 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:74.0) Gecko/20100101 Firefox/74.0"
 ::1 - - [24/Apr/2020:18:03:12 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5"
 ```
 
+For this example we are going to inspect the HTTP-method, the path and the user-agent. In all three lines we have the "GET" method. In 3 lines we have "/" as path and in one we have "doesntexist" in the path. For the user-agent we have two identical "wget" and two Firefox with different platforms(Linux and Mac). If we learn those lines, every other combination of those three fields will be an anomaly. Let's create a config first:
 
+```yaml
+LearnMode: true # optional
+
+LogResourceList:
+        - 'file:///var/log/apache2/access.log'
+
+Parser:
+        - id: 'START'
+          type: ApacheAccessModel
+          name: 'apache'
+          args: 'apache'
+Input:
+        TimestampPath: "/accesslog/time"
+        Verbose: false # use this to debug your parser-model
+
+Analysis:
+        - type: "NewMatchPathValueDetector"
+          paths: ["/accesslog/status"]
+        - type: "NewMatchPathValueComboDetector"
+          paths: ["/accesslog/method","/accesslog/request","/accesslog/useragent"]
+
+EventHandlers:
+        - id: "stpe"
+          type: "StreamPrinterEventHandler"
+
+```
+
+We kept the NewMatchPathValueDetector from the previous section to illustrate the use of many different detectors. The NewMatchPathValueComboDetector has to be configured with all the paths to monitor. In the previous section we already learned about the output of the AMiner and how to find out the paths of a parser-model. Before we start the AMiner, we will delete the persistence files(because we still have them from the previous example):
+
+```
+alice@ubuntu1804:/etc/aminer/conf-enabled$ sudo rm -rf /var/lib/aminer/*
+```
+
+After we cleaned up the persistent files of the AMiner, we can start to learn:
+
+```
+alice@ubuntu1804:~$ sudo AMiner --Foreground --Config /etc/aminer/config.yml
+2020-04-24 16:49:34 New path(es) detected
+NewMatchPathDetector: "None" (1 lines)
+  /accesslog: b'::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
+  /accesslog/host: b'::1'
+  /accesslog/sp0: b' '
+  /accesslog/ident: b'-'
+  /accesslog/sp1: b' '
+  /accesslog/user: b'-'
+  /accesslog/sp2: b' '
+  /accesslog/time: (datetime.datetime(2020, 4, 24, 16, 49, 34), 1587746974)
+  /accesslog/sp3: b' "'
+  /accesslog/method: 0
+  /accesslog/sp4: b' '
+  /accesslog/request: b'/'
+  /accesslog/sp5: b' HTTP/'
+  /accesslog/version: b'1.1'
+  /accesslog/sp6: b'" '
+  /accesslog/status: 200
+  /accesslog/sp7: b' '
+  /accesslog/size: 11229
+  /accesslog/sp8: b' "-" "'
+  /accesslog/useragent: b'Wget/1.19.4 (linux-gnu)'
+  /accesslog/sp9: b'"'
+b'::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
+
+2020-04-24 16:49:34 New value(s) detected
+NewMatchPathValueDetector: "None" (1 lines)
+  /accesslog: b'::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
+  /accesslog/host: b'::1'
+  /accesslog/sp0: b' '
+  /accesslog/ident: b'-'
+  /accesslog/sp1: b' '
+  /accesslog/user: b'-'
+  /accesslog/sp2: b' '
+  /accesslog/time: (datetime.datetime(2020, 4, 24, 16, 49, 34), 1587746974)
+  /accesslog/sp3: b' "'
+  /accesslog/method: 0
+  /accesslog/sp4: b' '
+  /accesslog/request: b'/'
+  /accesslog/sp5: b' HTTP/'
+  /accesslog/version: b'1.1'
+  /accesslog/sp6: b'" '
+  /accesslog/status: 200
+  /accesslog/sp7: b' '
+  /accesslog/size: 11229
+  /accesslog/sp8: b' "-" "'
+  /accesslog/useragent: b'Wget/1.19.4 (linux-gnu)'
+  /accesslog/sp9: b'"'
+b'::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
+
+2020-04-24 16:49:34 New value combination(s) detected
+NewMatchPathValueComboDetector: "None" (1 lines)
+  (0, b'/', b'Wget/1.19.4 (linux-gnu)')
+b'::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
+
+2020-04-24 17:23:44 New value(s) detected
+NewMatchPathValueDetector: "None" (1 lines)
+  /accesslog: b'::1 - - [24/Apr/2020:17:23:44 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"'
+  /accesslog/host: b'::1'
+  /accesslog/sp0: b' '
+  /accesslog/ident: b'-'
+  /accesslog/sp1: b' '
+  /accesslog/user: b'-'
+  /accesslog/sp2: b' '
+  /accesslog/time: (datetime.datetime(2020, 4, 24, 17, 23, 44), 1587749024)
+  /accesslog/sp3: b' "'
+  /accesslog/method: 0
+  /accesslog/sp4: b' '
+  /accesslog/request: b'/doesntexist'
+  /accesslog/sp5: b' HTTP/'
+  /accesslog/version: b'1.1'
+  /accesslog/sp6: b'" '
+  /accesslog/status: 404
+  /accesslog/sp7: b' '
+  /accesslog/size: 488
+  /accesslog/sp8: b' "-" "'
+  /accesslog/useragent: b'Wget/1.19.4 (linux-gnu)'
+  /accesslog/sp9: b'"'
+b'::1 - - [24/Apr/2020:17:23:44 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"'
+
+2020-04-24 17:23:44 New value combination(s) detected
+NewMatchPathValueComboDetector: "None" (1 lines)
+  (0, b'/doesntexist', b'Wget/1.19.4 (linux-gnu)')
+b'::1 - - [24/Apr/2020:17:23:44 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"'
+
+2020-04-24 18:01:36 New value combination(s) detected
+NewMatchPathValueComboDetector: "None" (1 lines)
+  (0, b'/', b'Mozilla/5.0 (X11; Linux x86_64; rv:74.0) Gecko/20100101 Firefox/74.0')
+b'::1 - - [24/Apr/2020:18:01:36 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:74.0) Gecko/20100101 Firefox/74.0"'
+
+2020-04-24 18:03:12 New value combination(s) detected
+NewMatchPathValueComboDetector: "None" (1 lines)
+  (0, b'/', b'Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5')
+b'::1 - - [24/Apr/2020:18:03:12 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5"'
+
+
+```
+
+Please note that this time we trained the AMiner that "/doesntexist" has status-code "404". It won't detect this as an anomaly anymore.
+So let's stop the training mode by entering "CTRL + c" to terminate the AMiner and then edit /etc/aminer/config.yml to turn off the
+learnMode:
+
+```
+LearnMode: false # optional
+```
+
+Now let's fire up the AMiner:
+
+```
+alice@ubuntu1804:~$ sudo AMiner --Foreground --Config /etc/aminer/config.yml
+```
+
+Just for verifying we will try to access "/doesnotexist" like we did in the previous section in another terminal session:
+
+```
+wget -qO- http://localhost/doesntexist
+```
+
+In the AMiner session, no anomalies were detected. **Perfect**
+
+Now let's try to change the HTTP-method to POST:
+
+```
+alice@ubuntu1804:~$ wget -qO- --method=POST http://localhost/doesntexist
+```
+
+This time the AMiner reported an anomaly:
+
+```
+alice@ubuntu1804:~$ sudo AMiner --Foreground --Config /etc/aminer/config.yml
+2020-04-28 15:39:46 New value combination(s) detected
+NewMatchPathValueComboDetector: "None" (1 lines)
+  (1, b'/doesntexist', b'Wget/1.19.4 (linux-gnu)')
+b'::1 - - [28/Apr/2020:15:39:46 +0000] "POST /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"'
+
+```
+The combination of method/path/user-agent is different this time because we used the POST-method. For the showcase we just used a very simple example, but I am sure that this example could give some ideas of how to use this detector practically.
+
+## Whats next?
+
+This tutorial showed how to install and configure the AMiner in order to detect anomalies in logfiles. Even though the AMiner ships with different parser-models, it might be necessary for some use-cases to write custom parser-models or use different analysis modules. Feel free to have a look at the following resources to dig deeper:
+
+* (https://github.com/ait-aecid/logdata-anomaly-miner/tree/master/source/root/etc/aminer/conf-available/generic)
+* (https://github.com/ait-aecid/logdata-anomaly-miner/tree/master/source/root/usr/share/doc/aminer)
