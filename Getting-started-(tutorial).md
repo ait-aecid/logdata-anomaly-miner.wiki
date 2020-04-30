@@ -129,7 +129,7 @@ alice@ubuntu1804:~$
 ```
 ## First very simple configuration
 
-Now let's add a apache parsermodel to the aminer-config:
+Now let us add an Apache parsermodel to the aminer-config:
 
 ```bash
 alice@ubuntu1804:/etc/aminer/conf-enabled# sudo ln -s /etc/aminer/conf-available/generic/ApacheAccessModel.py /etc/aminer/conf-enabled/
