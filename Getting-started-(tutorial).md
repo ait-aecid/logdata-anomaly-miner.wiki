@@ -255,9 +255,9 @@ Analysis:
 ```
 
 We use the "NewMatchPathValueDetector at the path /accesslog/status. This detector will take action as soon as we create a log
-that holds a different value at the given path(/accesslog/status) as it was trained. 
+that holds a different value at the given path (/accesslog/status) as it was trained. 
 
-So how do we know which path to take? For this we inspect our parser-model. We can find out which parser-model we use by having a look into the configuration file:
+So, how do we know which path to take? For this we inspect our parser-model. We can find out which parser-model we use by having a look into the configuration file:
 
 ```yaml
 Parser:
