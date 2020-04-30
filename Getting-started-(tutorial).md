@@ -8,7 +8,7 @@ Since analysis of log lines depends on the parser, the configuration of the logd
 
 ## Requirements
 
-We will setup the logdata-anomaly-miner on a fresh installation of ubuntu bionic:
+We will setup the logdata-anomaly-miner on a fresh installation of Ubuntu Bionic:
 
 ```bash
 alice@ubuntu1804:~$ lsb_release -a
@@ -19,7 +19,7 @@ Release:	18.04
 Codename:	bionic
 ```
 
-In this tutorial we want to find anomalies in apache access.logs. So let's install apache2:
+In this tutorial we want to find anomalies in Apache access.logs. So let's install apache2:
 ```bash
 alice@ubuntu1804:~$ sudo apt-get install apache2
 Reading package lists... Done
