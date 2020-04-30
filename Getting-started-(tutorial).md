@@ -222,7 +222,7 @@ NewMatchPathValueDetector: "None" (1 lines)
 b'::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
 
 ```
-After we trained the AMiner (with just one single logline) we can now switch off the LearnMode:
+After we trained the AMiner (with just one single log line) we can now switch off the LearnMode:
 
 ```yaml
 LearnMode: false # optional
@@ -267,7 +267,7 @@ Parser:
           args: 'apache'
 ```
 
-It seems that we configured the "ApacheAccessModel'. This is a custom model that we can find in /etc/aminer/conf-enabled/ApacheAccessModel.py:
+It seems that we configured the "ApacheAccessModel". This is a custom model that we can find in /etc/aminer/conf-enabled/ApacheAccessModel.py:
 
 ```python
 """This module defines a parser for apache2 access.log."""
@@ -315,8 +315,7 @@ def get_model(time_model=None):
       size_model,
       FixedDataModelElement('sp8', b' "-" "'),
       user_agent_model,
-      FixedDataModelElement('sp9', b'"'),
-#      DebugModelElement('blah')
+      FixedDataModelElement('sp9', b'"')
       ])
   return model
 ```
@@ -325,11 +324,11 @@ Even though this is python code, it is quite simple to understand. The first ele
 ```
 model = SequenceModelElement('accesslog', [
 ```
-The SequenceModelElement is a container that holds other model elements. This sequence describes the logline of the access.log. Let's have a look at the access.log:
+The SequenceModelElement is a container that holds other model elements. This sequence describes the log line of the access.log. Let us have a look at the access.log:
 ```
 ::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"
 ```
-Now we compare this logline with the output of the AMiner:
+Now we compare this log line with the output of the AMiner:
 
 ```
   /accesslog/host: b'::1'
@@ -354,7 +353,7 @@ Now we compare this logline with the output of the AMiner:
   /accesslog/sp9: b'"'
 ```
 
-As we can see, the AMiner parses the logline accordingly to the parser-model. Nothing is unparsed. Every value of the logline fits into the parser-model. We can also see that the path to the HTTP-status with the value "200" is *"/accesslog/status"*. The AMiner learned that /acesslog/status has to be 200. We learned only one logline. So any other value than 200 would be an anomaly. We can create a logline with a different HTTP-status by requesting a page that does not exist:
+As we can see, the AMiner parses the log line accordingly to the parser-model. Nothing is unparsed. Every value of the log line fits into the parser-model. We can also see that the path to the HTTP-status with the value "200" is *"/accesslog/status"*. The AMiner learned that /acesslog/status has to be 200. We learned only on a single log line. So, any other value than 200 would be an anomaly. We can create a log line with a different HTTP-status by requesting a page that does not exist:
 
 ```
 alice@ubuntu1804:~$ wget -qO- http://localhost/doesntexist
@@ -394,13 +393,13 @@ b'::1 - - [24/Apr/2020:17:23:44 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "
 
 ```
 
-The AMiner output shows that a new value was detected using the NewMatchPathValueDetector and that */accesslog/status* holds now the value 404. Since we restarted the AMiner after we turned off the "learnMode", the AMiner iterated through all loglines and ignored everything that has already been learned. 
+The AMiner output shows that a new value was detected using the NewMatchPathValueDetector and that */accesslog/status* holds now the value 404. Since we restarted the AMiner after we turned off the "learnMode", the AMiner iterated through all log lines and ignored everything that has already been learned. 
 
 **Great! We detected our first anomaly.**
 
 ## Detecting anomalies in combinations of different logfile-fields
 
-In the previous section we simply detected anomalies when the HTTP-status of the logline changed. We used the "NewMatchPathValueDetector" for that. Another very powerful detector is the "'NewMatchPathValueComboDetector". This analysis-module detects anomalies that occur in combinations of logline fields. In order to make that more clear, lets have a look at the following loglines:
+In the previous section we simply detected anomalies when the HTTP-status of the log line changed. We used the "NewMatchPathValueDetector" for that. Another very powerful detector is the "'NewMatchPathValueComboDetector". This analysis-module detects anomalies that occur in combinations of log line fields. In order to make that more clear, lets have a look at the following log lines:
 
 ```
 ::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"
@@ -409,7 +408,7 @@ In the previous section we simply detected anomalies when the HTTP-status of the
 ::1 - - [24/Apr/2020:18:03:12 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5"
 ```
 
-For this example we are going to inspect the HTTP-method, the path and the user-agent. In all three lines we have the "GET" method. In 3 lines we have "/" as path and in one we have "doesntexist" in the path. For the user-agent we have two identical "wget" and two Firefox with different platforms(Linux and Mac). If we learn those lines, every other combination of those three fields will be an anomaly. Let's create a config first:
+For this example we are going to inspect the HTTP-method, the path and the user-agent. In all three lines we have the "GET" method. In 3 lines we have "/" as path and in one we have "doesntexist" in the path. For the user-agent we have two identical "wget" and two Firefox with different platforms (Linux and Mac). If we learn those lines, every other combination of those three fields will be an anomaly. Let us create a config first:
 
 ```yaml
 LearnMode: true # optional
@@ -438,7 +437,7 @@ EventHandlers:
 
 ```
 
-We kept the NewMatchPathValueDetector from the previous section to illustrate the use of many different detectors. The NewMatchPathValueComboDetector has to be configured with all the paths to monitor. In the previous section we already learned about the output of the AMiner and how to find out the paths of a parser-model. Before we start the AMiner, we will delete the persistence files(because we still have them from the previous example):
+We kept the NewMatchPathValueDetector from the previous section to illustrate the use of many different detectors. The NewMatchPathValueComboDetector has to be configured with all the paths to monitor. In the previous section we already learned about the output of the AMiner and how to find out the paths of a parser-model. Before we start the AMiner, we will delete the persistence files (because we still have them from the previous example):
 
 ```
 alice@ubuntu1804:/etc/aminer/conf-enabled$ sudo rm -rf /var/lib/aminer/*
@@ -546,27 +545,27 @@ b'::1 - - [24/Apr/2020:18:03:12 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5
 
 ```
 
-Please note that this time we trained the AMiner that "/doesntexist" has status-code "404". It won't detect this as an anomaly anymore.
-So let's stop the training mode by entering "CTRL + c" to terminate the AMiner and then edit /etc/aminer/config.yml to turn off the
+Please note that this time we trained the AMiner that "/doesntexist" has status-code "404". It will not detect this as an anomaly anymore.
+So let us stop the training mode by entering "CTRL + c" to terminate the AMiner and then edit /etc/aminer/config.yml to turn off the
 learnMode:
 
 ```
 LearnMode: false # optional
 ```
 
-Now let's fire up the AMiner:
+Now let us fire up the AMiner:
 
 ```
 alice@ubuntu1804:~$ sudo AMiner --Foreground --Config /etc/aminer/config.yml
 ```
 
-Just for verifying we will try to access "/doesnotexist" like we did in the previous section in another terminal session:
+Just to verify, we will try to access "/doesnotexist" like we did in the previous section in another terminal session:
 
 ```
 wget -qO- http://localhost/doesntexist
 ```
 
-In the AMiner session, no anomalies were detected. **Perfect**
+In the AMiner session, no anomalies were detected. **Perfect!**
 
 Now let's try to change the HTTP-method to POST:
 
@@ -584,7 +583,7 @@ NewMatchPathValueComboDetector: "None" (1 lines)
 b'::1 - - [28/Apr/2020:15:39:46 +0000] "POST /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"'
 
 ```
-The combination of method/path/user-agent is different this time because we used the POST-method. For the showcase we just used a very simple example, but I am sure that this example could give some ideas of how to use this detector practically.
+The combination of method/path/user-agent is different this time, because we used the POST-method. For the showcase we just used a very simple example, but I am sure that this example could give some ideas of how to use this detector practically.
 
 ## Whats next?
 
