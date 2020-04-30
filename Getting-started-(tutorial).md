@@ -46,7 +46,7 @@ Processing triggers for ureadahead (0.100.0-21) ...
 alice@ubuntu1804:~$
 ```
 
-We can try to send HTTP-requests to our apache:
+We can try to send HTTP-requests to our Apache:
 ```bash
 alice@ubuntu1804:~$ wget -qO- http://localhost
 
@@ -71,7 +71,7 @@ alice@ubuntu1804:~$
 
 ## Installation
 
-Even though Debian packages exist for the logdata-anomaly-miner, this tutorial works with a simple installation script that utilizes ansible and installs the AMiner from sources.
+Even though Debian packages exist for the logdata-anomaly-miner, this tutorial works with a simple installation script that utilizes Ansible and installs the AMiner from sources.
 
 ```bash
 alice@ubuntu1804:~$ wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/development/scripts/aminer_install.sh
