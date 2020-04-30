@@ -4,7 +4,7 @@
 
 logdata-anomaly-miner (AMiner) allows to create log analysis pipelines to analyze log data streams and detect violations or anomalies in it. It can be run from console, as daemon with e-mail alerting or embedded as library into own programs. It was designed to run analysis with limited resources and lowest possible permissions to make it suitable for production server use. 
 
-Since analyis of the log lines depends on the parser, the configuration of the logdata-anomaly-miner (AMiner) can be a bit overwhelming. This tutorial introduces the AMiner by using a very simple configuration for apache access logs.
+Since analysis of log lines depends on the parser, the configuration of the logdata-anomaly-miner (AMiner) can be a bit overwhelming. This tutorial introduces the AMiner by using a very simple configuration for apache access logs.
 
 ## Requirements
 
