@@ -222,7 +222,7 @@ NewMatchPathValueDetector: "None" (1 lines)
 b'::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
 
 ```
-After we trained the AMiner(with just one single logline) we can now switch off the LearnMode:
+After we trained the AMiner (with just one single logline) we can now switch off the LearnMode:
 
 ```yaml
 LearnMode: false # optional
