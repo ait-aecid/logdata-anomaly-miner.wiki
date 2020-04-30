@@ -161,7 +161,7 @@ EventHandlers:
           type: "StreamPrinterEventHandler"
 ```
 
-If we start AMiner now, it will read the access.log and learn all the parser-paths. 
+If we start the AMiner now, it will read the access.log and learn all the parser-paths. 
 (Please note that you can terminate the AMiner with CTRL+c)
 
 ```
