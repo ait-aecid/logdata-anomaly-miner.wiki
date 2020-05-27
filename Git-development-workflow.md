@@ -47,9 +47,8 @@ If your work on this feature-branch is done, make sure that you are in sync with
 git remote add upstream git@github.com:ait-aecid/logdata-anomaly-miner.git
 git fetch upstream development
 git rebase upstream/development
-# or: git merge upstream/development
 ```
-If any conflicts occur, fix them and create another commit.
+If any conflicts occur, fix them and add them using "git add <FILE>" and continue with the rebase with "git rebase continue"
 
 Additional infos:
 * [https://www.atlassian.com/git/tutorials/merging-vs-rebasing](https://www.atlassian.com/git/tutorials/merging-vs-rebasing)
