@@ -96,7 +96,7 @@ Update your local development branch:
 ```
 git fetch upstream development
 git checkout -b development
-git merge upstream/development
+git rebase upstream/development
 ```
 
 Additional infos:
