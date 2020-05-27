@@ -148,7 +148,7 @@ Parser:
         - id: 'START'
           type: ApacheAccessModel
           name: 'apache'
-          args: 'apache'
+
 Input:
         TimestampPath: "/accesslog/time"
 
@@ -232,7 +232,7 @@ Parser:
         - id: 'START'
           type: ApacheAccessModel
           name: 'apache'
-          args: 'apache'
+
 Input:
         TimestampPath: "/accesslog/time"
 
