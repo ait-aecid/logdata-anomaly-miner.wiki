@@ -1,6 +1,7 @@
 # Welcome to the logdata-anomaly-miner wiki!
 
-# About
+# Getting Started
+* [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial))
 
 # Developer Guide
 * [Installing a development environment](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Installing-a-development-environment)
