@@ -165,12 +165,10 @@ If we start the AMiner now, it will read the access.log and learn all the parser
 (Please note that you can terminate the AMiner with CTRL+c)
 
 ```
-alice@ubuntu1804:/etc/aminer/conf-enabled$ sudo -i
-root@ubuntu1804:/etc/aminer/conf-enabled# cat /var/log/apache2/access.log 
+alice@ubuntu1804:/etc/aminer/conf-enabled# sudo cat /var/log/apache2/access.log 
 ::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"
-root@ubuntu1804:/etc/aminer/conf-enabled# rm -rf /var/lib/aminer/*
-root@ubuntu1804:/etc/aminer/conf-enabled# vim /var/log/apache2/access.log 
-root@ubuntu1804:/etc/aminer/conf-enabled# AMiner --Foreground --Config /etc/aminer/config.yml
+alice@ubuntu1804:/etc/aminer/conf-enabled# sudo rm -rf /var/lib/aminer/*
+alice@ubuntu1804:/etc/aminer/conf-enabled# sudo AMiner --Foreground --Config /etc/aminer/config.yml
 2020-04-24 16:49:34 New path(es) detected
 NewMatchPathDetector: "None" (1 lines)
   /accesslog: b'::1 - - [24/Apr/2020:16:49:34 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
