@@ -70,8 +70,8 @@ alice@ubuntu1804:~$
 Even though Debian packages exist for the logdata-anomaly-miner, this tutorial works with a simple installation script that utilizes Ansible and installs the AMiner from sources.
 
 ```bash
-alice@ubuntu1804:~$ wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/development/scripts/aminer_install.sh
---2020-04-08 16:24:10--  https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/development/scripts/aminer_install.sh
+alice@ubuntu1804:~$ wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/master/scripts/aminer_install.sh
+--2020-04-08 16:24:10--  https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/master/scripts/aminer_install.sh
 Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 151.101.112.133
 Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|151.101.112.133|:443... connected.
 HTTP request sent, awaiting response... 200 OK
