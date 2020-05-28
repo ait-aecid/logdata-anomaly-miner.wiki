@@ -1,7 +1,3 @@
-# WORK IN PROGRESS!
-
-**Please note that this tutorial uses a future release and might not work with the current release of the logdata-anomaly-miner.**
-
 logdata-anomaly-miner (AMiner) allows to create log analysis pipelines to analyze log data streams and detect violations or anomalies in it. It can be run from console, as daemon with e-mail alerting or embedded as library into own programs. It was designed to run analysis with limited resources and lowest possible permissions to make it suitable for production server use. 
 
 Since analysis of log lines depends on the parser, the configuration of the logdata-anomaly-miner (AMiner) can be a bit overwhelming. This tutorial introduces the AMiner by using a very simple configuration for apache access logs.
@@ -262,7 +258,6 @@ Parser:
         - id: 'START'
           type: ApacheAccessModel
           name: 'apache'
-          args: 'apache'
 ```
 
 It seems that we configured the "ApacheAccessModel". This is a custom model that we can find in /etc/aminer/conf-enabled/ApacheAccessModel.py:
@@ -279,7 +274,7 @@ from aminer.parsing import AnyByteDataModelElement
 from aminer.parsing import FixedWordlistDataModelElement
 from aminer.parsing import DebugModelElement
 
-def get_model(time_model=None):
+def get_model():
 
   new_time_model = DateTimeModelElement('time', b'[%d/%b/%Y:%H:%M:%S +0000]')
   host_name_model = VariableByteDataModelElement('host', b'-.01234567890abcdefghijklmnopqrstuvwxyz:')
@@ -363,7 +358,7 @@ alice@ubuntu1804:~# cat /var/log/apache2/access.log
 Make sure that the learn-mode is set to "false" in /etc/aminer/config.yml and fire up AMiner again:
 
 ```
-root@ubuntu1804:~# AMiner --Foreground --Config /etc/aminer/config.yml
+alice@ubuntu1804:~# sudo AMiner --Foreground --Config /etc/aminer/config.yml
 2020-04-24 17:23:44 New value(s) detected
 NewMatchPathValueDetector: "None" (1 lines)
   /accesslog: b'::1 - - [24/Apr/2020:17:23:44 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"'
@@ -418,7 +413,6 @@ Parser:
         - id: 'START'
           type: ApacheAccessModel
           name: 'apache'
-          args: 'apache'
 Input:
         TimestampPath: "/accesslog/time"
         Verbose: false # use this to debug your parser-model
