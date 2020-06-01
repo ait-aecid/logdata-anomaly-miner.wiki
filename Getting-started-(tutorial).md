@@ -313,7 +313,7 @@ def get_model():
   return model
 ```
 
-Even though this is python code, it is quite simple to understand. The first element of the model is an SequenceModelElement with the name 'accesslog':
+Even though this is python code, it is quite simple to understand. The first element of the model is a SequenceModelElement with the name 'accesslog':
 ```
 model = SequenceModelElement('accesslog', [
 ```
@@ -435,7 +435,7 @@ We kept the NewMatchPathValueDetector from the previous section to illustrate th
 alice@ubuntu1804:/etc/aminer/conf-enabled$ sudo rm -rf /var/lib/aminer/*
 ```
 
-After we cleaned up the persistent files of the AMiner, we can start to learn:
+After we cleaned up the persistence files of the AMiner, we can start to learn:
 
 ```
 alice@ubuntu1804:~$ sudo AMiner --Foreground --Config /etc/aminer/config.yml
@@ -577,7 +577,7 @@ b'::1 - - [28/Apr/2020:15:39:46 +0000] "POST /doesntexist HTTP/1.1" 404 488 "-" 
 ```
 The combination of method/path/user-agent is different this time, because we used the POST-method. For the showcase we just used a very simple example, but I am sure that this example could give some ideas of how to use this detector practically.
 
-## Whats next?
+## What's next?
 
 This tutorial showed how to install and configure the AMiner in order to detect anomalies in logfiles. Even though the AMiner ships with different parser-models, it might be necessary for some use-cases to write custom parser-models or use different analysis modules. Feel free to have a look at the following resources to dig deeper:
 
