@@ -390,7 +390,7 @@ The AMiner output shows that a new value was detected using the NewMatchPathValu
 
 **Great! We detected our first anomaly.**
 
-## Detecting anomalies in combinations of different logfile-fields
+## Detecting anomalies in combinations of different log line fields
 
 In the previous section we simply detected anomalies when the HTTP-status of the log line changed. We used the "NewMatchPathValueDetector" for that. Another very powerful detector is the "'NewMatchPathValueComboDetector". This analysis-module detects anomalies that occur in combinations of log line fields. In order to make that more clear, lets have a look at the following log lines:
 
