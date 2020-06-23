@@ -34,5 +34,6 @@ After you created a feature-branch and modified the sources, you probably want t
 
 ```
 cd $HOME/logdata-anomaly-miner
-ansible-playbook .playbook.yml
+sed -e "s+{{SOURCEDIR}}+$PWD+g" .playbook.yml > playbook.yml
+ansible-playbook playbook.yml
 ```
