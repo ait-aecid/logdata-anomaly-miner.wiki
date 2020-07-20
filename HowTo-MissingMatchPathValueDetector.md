@@ -289,7 +289,7 @@ In order to satisfy the MissingMatchPathValueDetector we can simply restart the 
 
 ## Total silence
 
-You might ask, what happens if we kill both scripts and no requests are recorded in Apache’s access log at all. Should not the AMiner alert us about the missing requests with useragent "alice"? The short answer is, yes it should, but it doesn't! The detector is designed to investigate each new log line that matches the configured model and check whether the path values therein comply to the path in the AMiner config (`config.yml`) and the learned values in the persistency respectively. However, if there are no new events at all, there is nothing to investigate and therefore no alerting takes place. Keep this in mind!
+You might ask, what happens if we kill both scripts and no requests are recorded in Apache’s access log at all. Should not the AMiner alert us about the missing requests from useragent "alice"? The short answer is, yes it should, but it doesn't! The detector is designed to investigate each new log line that matches the configured model and check whether the path values therein comply to the path in the AMiner config (`config.yml`) and the learned values in the persistency respectively. However, if there are no new events at all, there is nothing to investigate and therefore no alerting takes place. Keep this in mind!
 
 Kill both scripts by simply pressing `CTRL+C` in the two terminal windows of the `getAlice.sh` and `getBob.sh` scripts and wait for one or two minutes. Check the AMiner output – there is no new output, becaue the detector was not triggered anymore.
 
