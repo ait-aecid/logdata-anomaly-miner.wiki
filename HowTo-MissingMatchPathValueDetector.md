@@ -176,7 +176,7 @@ and start it in a separate terminal window:
 
 ```bash
 debian@debian10:~$ chmod +x getBob.sh
-./getBob.sh
+debian@debian10:~$ ./getBob.sh
 ```
 
 Still no anomalies! Notice, the NewMatchPathValue detector would have notified us by now about a new value "bob", because just "alice" has been learned as user agent. However, we did not enable the NewMatchPathValueDetector. So everything is good.
@@ -284,7 +284,7 @@ b'::1 - - [18/Jul/2020:19:59:59 +0000] "GET / HTTP/1.1" 200 11012 "-" "bob"'
 In order to satisfy the MissingMatchPathValueDetector we can simply restart the `getAlice.sh` script. No new alerts are generated anymore.
 
 ```
-./getAlice.sh
+debian@debian10:~$ ./getAlice.sh
 ```
 
 ## Total silence
