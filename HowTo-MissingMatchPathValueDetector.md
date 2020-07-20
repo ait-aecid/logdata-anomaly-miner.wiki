@@ -140,12 +140,12 @@ done
 
 Use any text editor, such as vi, to create a file named `getAlice.sh` with the content above. After saving don’t forget to set the execute flag.
 ```bash
-chmod +x getAlice.sh
+debian@debian10:~$ chmod +x getAlice.sh
 ```
 
 Then start the script – one request every second is logged to the Apache access logs. Keep it running:
 ```bash
-./getAlice.sh
+debian@debian10:~$ ./getAlice.sh
 ```
 
 Now let’s see what our AMiner does with the new log lines. Start the AMiner in a separate terminal window while the `getAlice.sh` script is running:
@@ -175,7 +175,7 @@ done
 and start it in a separate terminal window:
 
 ```bash
-chmod +x getBob.sh
+debian@debian10:~$ chmod +x getBob.sh
 ./getBob.sh
 ```
 
