@@ -586,4 +586,4 @@ The combination of method/path/user-agent is different this time, because we use
 This tutorial showed how to install and configure the AMiner in order to detect anomalies in logfiles. Even though the AMiner ships with different parser-models, it might be necessary for some use-cases to write custom parser-models or use different analysis modules. Feel free to have a look at the following resources to dig deeper:
 
 * (https://github.com/ait-aecid/logdata-anomaly-miner/tree/master/source/root/etc/aminer/conf-available/generic)
-* (https://github.com/ait-aecid/logdata-anomaly-miner/tree/master/source/root/usr/share/doc/aminer)
+* (https://github.com/ait-aecid/logdata-anomaly-miner/tree/master/source/root/usr/share/doc/logdata-anomaly-miner/aminer)
