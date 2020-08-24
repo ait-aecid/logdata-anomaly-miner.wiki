@@ -1,4 +1,5 @@
-`LearnMode: true
+```python
+LearnMode: true
 AMinerUser: 'aminer'
 AMinerGroup: 'aminer'
 
@@ -186,5 +187,4 @@ EventHandlers:
         - id: "stpe"
           json: true # optional default: false
           type: "StreamPrinterEventHandler"
-
-`
+```
