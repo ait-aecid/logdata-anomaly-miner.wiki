@@ -154,14 +154,14 @@ Analysis:
          - type: 'NewMatchPathValueDetector'
            paths: ['/parser/model/status_code']
            persistence_id: 'accesslog_status'
-           output_logline: false
+           output_logline: False
            learnMode: True
 
          - type: 'NewMatchPathValueComboDetector'
            paths: ['/parser/model/fm/request/method', '/parser/model/combined/combined/user_agent']
            persistence_id: 'accesslog_request_agent'
-           output_logline: false
-           allow_missing_values: false
+           output_logline: False
+           allow_missing_values: False
            learnMode: True
 
          #- type: 'EventCorrelationDetector'
@@ -172,19 +172,19 @@ Analysis:
          #  delta_time_to_discard_hypothesis: 28800.0
          #  p0: 0.95
          #  alpha: 0.05
-         #  check_rules_flag: false
+         #  check_rules_flag: False
          #  persistence_id: 'accesslog_method_request'
          #  learnMode: True
 
          #- type: 'NewMatchPathValueComboDetector'
          #  paths: ['/parser/model/type/syscall/syscall', '/parser/model/type/syscall/uid', '/parser/model/type/syscall/comm', '/parser/model/type/syscall/exe']
-         #  learnMode: false
+         #  learnMode: False
          #  persistence_id: 'audit_syscall_uid_comm_exe'
-         #  output_logline: false
-         #  allow_missing_values: false
+         #  output_logline: False
+         #  allow_missing_values: False
 
 EventHandlers:
         - id: 'stpe'
-          json: True # optional default: false
+          json: True # optional default: False
           type: 'StreamPrinterEventHandler'
 ```
