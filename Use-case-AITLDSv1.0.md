@@ -159,10 +159,10 @@ Analysis:
 
          - type: 'NewMatchPathValueComboDetector'
            paths: ['/parser/model/fm/request/method', '/parser/model/combined/combined/user_agent']
-           learnMode: True
            persistence_id: 'accesslog_request_agent'
            output_logline: false
            allow_missing_values: false
+           learnMode: True
 
          #- type: 'EventCorrelationDetector'
          #  paths: ['/parser/model/fm/request/method', '/parser/model/fm/request/request'] # ['/parser/model/type/syscall/syscall'] # ['/parser/model/status_code']
