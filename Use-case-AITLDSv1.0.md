@@ -138,7 +138,7 @@ Input:
 
 
 Analysis:
-         - type: "ParserCount"
+         - type: 'ParserCount'
            paths:
             - '/parser/model/type_str' # Audit
             - '/parser/model/status_code' # Apache Access
@@ -151,20 +151,20 @@ Analysis:
            reset_after_report_flag: False
            learnMode: true
 
-         - type: "NewMatchPathValueDetector"
-           paths: ["/parser/model/status_code"]
+         - type: 'NewMatchPathValueDetector'
+           paths: ['/parser/model/status_code']
            persistence_id: 'accesslog_status'
            output_logline: false
            learnMode: true
 
-         - type: "NewMatchPathValueComboDetector"
-           paths: ["/parser/model/fm/request/method", "/parser/model/combined/combined/user_agent"]
+         - type: 'NewMatchPathValueComboDetector'
+           paths: ['/parser/model/fm/request/method', '/parser/model/combined/combined/user_agent']
            learnMode: true
            persistence_id: 'accesslog_request_agent'
            output_logline: false
            allow_missing_values: false
 
-         #- type: "EventCorrelationDetector"
+         #- type: 'EventCorrelationDetector'
          #  paths: ['/parser/model/fm/request/method', '/parser/model/fm/request/request'] # ['/parser/model/type/syscall/syscall'] # ['/parser/model/status_code']
          #  max_observations: 200
          #  hypothesis_max_delta_time: 10.0
@@ -176,15 +176,15 @@ Analysis:
          #  persistence_id: 'accesslog_method_request'
          #  learnMode: true
 
-         #- type: "NewMatchPathValueComboDetector"
-         #  paths: ["/parser/model/type/syscall/syscall", "/parser/model/type/syscall/uid", "/parser/model/type/syscall/comm", "/parser/model/type/syscall/exe"]
+         #- type: 'NewMatchPathValueComboDetector'
+         #  paths: ['/parser/model/type/syscall/syscall', '/parser/model/type/syscall/uid', '/parser/model/type/syscall/comm', '/parser/model/type/syscall/exe']
          #  learnMode: false
          #  persistence_id: 'audit_syscall_uid_comm_exe'
          #  output_logline: false
          #  allow_missing_values: false
 
 EventHandlers:
-        - id: "stpe"
+        - id: 'stpe'
           json: true # optional default: false
-          type: "StreamPrinterEventHandler"
+          type: 'StreamPrinterEventHandler'
 ```
