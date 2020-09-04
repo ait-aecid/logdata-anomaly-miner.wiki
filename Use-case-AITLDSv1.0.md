@@ -1,5 +1,5 @@
 ```python
-LearnMode: true
+LearnMode: True
 AMinerUser: 'aminer'
 AMinerGroup: 'aminer'
 
@@ -149,17 +149,17 @@ Analysis:
             - '/parser/model/host' # Syslog
            report_interval: 10
            reset_after_report_flag: False
-           learnMode: true
+           learnMode: True
 
          - type: 'NewMatchPathValueDetector'
            paths: ['/parser/model/status_code']
            persistence_id: 'accesslog_status'
            output_logline: false
-           learnMode: true
+           learnMode: True
 
          - type: 'NewMatchPathValueComboDetector'
            paths: ['/parser/model/fm/request/method', '/parser/model/combined/combined/user_agent']
-           learnMode: true
+           learnMode: True
            persistence_id: 'accesslog_request_agent'
            output_logline: false
            allow_missing_values: false
@@ -174,7 +174,7 @@ Analysis:
          #  alpha: 0.05
          #  check_rules_flag: false
          #  persistence_id: 'accesslog_method_request'
-         #  learnMode: true
+         #  learnMode: True
 
          #- type: 'NewMatchPathValueComboDetector'
          #  paths: ['/parser/model/type/syscall/syscall', '/parser/model/type/syscall/uid', '/parser/model/type/syscall/comm', '/parser/model/type/syscall/exe']
@@ -185,6 +185,6 @@ Analysis:
 
 EventHandlers:
         - id: 'stpe'
-          json: true # optional default: false
+          json: True # optional default: false
           type: 'StreamPrinterEventHandler'
 ```
