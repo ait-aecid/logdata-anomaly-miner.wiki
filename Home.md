@@ -2,6 +2,7 @@
 
 # Getting Started
 * [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial))
+* [AMiner Tutorial: TryItOut](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/AMiner-TryItOut)
 * [HowTo: MissingMatchPathValueDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo-MissingMatchPathValueDetector)
 
 # Developer Guide
