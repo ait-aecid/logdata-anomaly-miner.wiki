@@ -6,7 +6,7 @@ In the following, a sample AMiner configuration for analyzing Apache Access logs
 
 ### Try it out: Split Apache Access log data into training and test files
 The Apache Access log file contains logs collected over six days. Since only the fifth day is affected by attacks, the first four days are used for training and the last two days are used for testing AMiner's detection capabilities. To split the log file between the fourth and fifth day, use the commands:
-```bash
+```
 cd /home/ubuntu/data/mail.cup.com/apache2
 split -d -l 97577 mail.cup.com-access.log access_
 head -n 4 access_00
@@ -137,7 +137,7 @@ sudo AMiner --Foreground --Config /etc/aminer/config.yml
 The AMiner will immediately report some anomalies. The reason for this is that until that point no log lines have been observed, so each new type of log line is an anomaly. These anomalies are reported by the ``NewPathDetector`` that is always active and monitors all paths defined in the parser model. Due to the fact that the Apache Access parsing model is relatively simple, the AMiner soon learns all possible paths and does not report any new anomalies. 
 	
 Since no other detectors that raise anomalies were added to the pipeline, each line in the log file is parsed without undergoing any further analysis. Only the ``ParserCount`` component shows the current progress of parsing by printing out the total number of processed lines, e.g.,
-```json
+```
 Count report (1 lines)
 {
   "StatusInfo": {
@@ -165,7 +165,7 @@ LogResourceList:
 ```
 
 Then, start the AMiner as before. Several anomalies that are caused by attack manifestations are reported by the AMiner. The reason for this is that one of the attacks carried out on the system involves a vulnerability scanner that randomly uses all kinds of unusual access techniques. One of the anomalies is shown here:
-```python
+```
 2020-08-06 11:08:28 Unparsed atom received
 VerboseUnparsedAtomHandler: "None" (1 lines)
 {
@@ -224,7 +224,7 @@ Analysis:
 ```
 
 Note that the parser path specified in field ``paths`` points to the status code of the HTTP request, e.g., ``200`` in the 1., 2., and 4. line, or ``302`` in the 3. line of the Apache sample log. In addition, the ``learnMode`` parameter is set to true, meaning that all newly observed values are reported as anomalies, but are immediately added to the set of known values that are considered normal. Setting the parameter ``output_logline`` to false avoids that detailed parsing information is added in the output, which makes it easier to screen through the anomalies. Start the AMiner again to see one of these anomalies that is also shown below. As visible in the field ``AffectedLogAtomValues``, the normal status code ``200`` was learned.
-```python
+```
 2020-02-29 00:00:02 New value(s) detected
 NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
 {
@@ -312,7 +312,7 @@ The learned combinations look as follows. Note that the method is referenced by 
 ```
 
 Now, switch to the test input file, set ``learnMode`` to false, and start the AMiner. Again, a large number of anomalies is disclosed, e.g.,
-```python
+```json
 "AffectedLogAtomValues": [
   "0",
   "curl/7.58.0"
@@ -327,7 +327,7 @@ Now, switch to the test input file, set ``learnMode`` to false, and start the AM
 
 Note that the ``GET`` request (indicated by index ``0``) monitored by a value detector would not have triggered an anomaly, but only the combined occurrence with a certain user agent is considered anomalous. The following alert on the other hand involves a status code that is not present in the training data (``HEAD`` with index ``3``) as well as a new user agent.
 
-```python
+```json
 "AffectedLogAtomValues": [
   "3",
   "python-requests/2.18.4"
@@ -379,7 +379,7 @@ The first rule is interpreted as follows. Every occurrence of the value combinat
 Other than the first rule, the second rule is a ``back`` rule, meaning that the correlation points to the past rather than the future. In particular, every occurrence of the value combination ``POST`` and ``/services/ajax.php/kronolith/listCalendars`` must have been preceded by an occurrence of the value combination ``GET`` and ``/kronolith/`` in the previous 10 seconds. Also note that this rule was observed 185 out of 185 times in the learning phase, meaning that a single failure to detect this correlation will trigger an anomaly in the detection phase.
 	
 To test the event correlation detection, switch the input file path to the ``access_01`` file, set ``learnMode`` to false so that no new hypotheses are generated, set ``check_rules_flag`` to true to use the persisted rules, and set ``alpha`` to 0.001 to increase the margin of errors for rule evaluations so that only strong violations are reported. In practice, it is common to set both ``learnMode`` and ``check_rules_flag`` to true in order to learn and test rules in parallel. When running the AMiner again, several false positives are reported, because of random fluctuations of the user behavior. However, among them are anomalies that relate to the Hydra attack, which attempts to brute force log into an account. Due to the fact the the detector learned in the training phase that accesses to ``/login.php`` with a ``POST`` method are usually followed by accesses to the main web page ``/services/portal/``, the increase of unsuccessful attempts was detected as a violation of this correlation. As visible in the ``RuleInfo`` field of the following JSON-formatted anomaly, after observing accesses to ``/login.php`` for 14 times without a single access to ``/services/portal/``, all allowed failures were consumed and thus the anomaly was reported.
-```python
+```
 2020-03-04 19:26:22 Correlation rule violated! Event b'192.168.10.4 - - 
   [04/Mar/2020:19:25:53 +0000] "GET /services/portal/ HTTP/1.1" 200 8527 
   "http://mail.cup.com/mnemo/list.php" "Mozilla/5.0 (X11; Ubuntu; Linux 
@@ -433,7 +433,6 @@ cd /home/ubuntu/data/mail.cup.com/exim4
 split -d -l 4735 mainlog mainlog_
 ```
 The training file is called ``mainlog_00`` and the test file that contains 2.608 lines is called ``mainlog_01``.
-\end{trailer}
 
 ### Try it out: Run AMiner with path detector
 While the AMiner is capable of handling multiple input files at once, it may be difficult to experiment with a detector as long as anomalies from other log files are triggered. Therefore, it is recommended to remove or comment out the path to the Apache Access log and replace it with the path to the Exim Mainlog training file, i.e.,
@@ -471,7 +470,7 @@ Start the AMiner and wait until all lines are processed. Then, switch to the ``m
 ```
 
 Run the AMiner on the test file to obtain all anomalies. One of them is displayed in the following.
-```python
+```json
 "AffectedLogAtomPaths": [
   "/parser/model/fm/vrfy_failed",
   "/parser/model/fm/vrfy_failed/vrfy_failed_str",
@@ -570,6 +569,6 @@ As visible in the ``AffectedLogAtomValues``, this anomaly shows an execution of 
     sgid=113 fsgid=113 tty=(none) ses=4294967295 comm=\"sh\" 
     exe=\"/bin/dash\" key=(null)"
 ]
-\end{verbatim}
+```
 
 Note that each of the ``AffectedLogAtomValues`` individually has already been observed in the training log file, as visible in the sample selection of persisted value combinations from before. Nevertheless, the anomaly was raised since these values never occurred together in a line, which correctly discloses an anomaly that is part of the Exim exploit attack step.
