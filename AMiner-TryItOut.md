@@ -75,7 +75,8 @@ The configuration of the AMiner makes use of parser models and places them at th
 ### Try it out: Set up AMiner configuration}
 First, copy the default YAML-configuration and open it using the commands:
 ```
-cp /etc/aminer/template_config.yml /etc/aminer/config.yml vim /etc/aminer/config.yml
+cp /etc/aminer/template_config.yml /etc/aminer/config.yml
+vim /etc/aminer/config.yml
 ```
 
 The configuration is structured into several sections. First, it is necessary to define the input log file. In the first part of this try-it-out section, only logs from the Apache Access log file will be considered. Set the path to the correct file of the extracted AIT-LDSv1.0, e.g., 
