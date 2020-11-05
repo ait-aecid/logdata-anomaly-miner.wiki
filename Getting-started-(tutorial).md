@@ -440,18 +440,19 @@ In the previous section we simply detected anomalies when the HTTP-status of the
 For this example we are going to inspect the HTTP-method, the path and the user-agent. In all three lines we have the "GET" method. In 3 lines we have "/" as path and in one we have "doesntexist" in the path. For the user-agent we have two identical "wget" and two Firefox with different platforms (Linux and Mac). If we learn those lines, every other combination of those three fields will be an anomaly. Let us create a config first:
 
 ```yaml
-LearnMode: true # optional
+LearnMode: True # optional
 
 LogResourceList:
         - 'file:///var/log/apache2/access.log'
 
 Parser:
         - id: 'START'
+          start: True
           type: ApacheAccessModel
           name: 'apache'
 Input:
-        TimestampPath: "/accesslog/time"
-        Verbose: false # use this to debug your parser-model
+        timestamp_paths: "/accesslog/time"
+        verbose: False # use this to debug your parser-model
 
 Analysis:
         - type: "NewMatchPathValueDetector"
