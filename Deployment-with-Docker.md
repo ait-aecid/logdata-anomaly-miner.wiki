@@ -3,7 +3,7 @@
 This article describes how to build and run the logdata-anomaly-miner inside a docker-container. It will not explain how to configure the logdata-anomaly-miner. 
 For further information about running the logdata-anomaly-miner, please read the "Getting Started" at https://github.com/ait-aecid/logdata-anomaly-miner/wiki
 
-** All docker-run commands in this article use the parameter "--rm". The container will be deleted after a run. **
+**All docker-run commands in this article use the parameter "--rm". The container will be deleted after a run.**
 
 # Building the docker-image
 
