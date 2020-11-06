@@ -1,4 +1,9 @@
-Work In Progress
+# Work In Progressa
+
+This article describes how to build and run the logdata-anomaly-miner inside a docker-container. It will not explain how to configure the logdata-anomaly-miner. 
+For further information about running the logdata-anomaly-miner, please read the "Getting Started" at https://github.com/ait-aecid/logdata-anomaly-miner/wiki
+
+** All docker-run commands in this article use the parameter "--rm". The container will be deleted after a run. **
 
 # Building the docker-image
 
@@ -30,7 +35,7 @@ $ mkdir persistency
 ```
 Run aminer:
 ```
-$ docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs -it aecid/logdata-anomaly-miner aminer --version
+$ docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs --rm aecid/logdata-anomaly-miner aminer --version
 ```
 
 ![docker-usage](images/aminer-docker-screenshot.png)
