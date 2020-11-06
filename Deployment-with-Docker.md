@@ -16,4 +16,11 @@ $ cd logdata-anomaly-miner
 $ docker build -t aecid/logdata-anomaly-miner:latest -t aecid/logdata-anomaly-miner:2.1.0 .
 ```
 
-# Usage
+# Basic Usage
+
+Copy and prepare the configuration directory:
+```
+cp -r source/root/etc/aminer/ aminercfg
+cp aminercfg/template_config.yml aminercfg/config.yml
+```
+Run aminer:
