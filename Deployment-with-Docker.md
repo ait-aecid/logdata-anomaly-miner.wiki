@@ -27,3 +27,5 @@ Run aminer:
 ```
 docker run -v $PWD/aminercfg:/etc/aminer -it  --rm aecid/logdata-anomaly-miner aminer --version
 ```
+
+![docker-usage](images/aminer-docker-screenshot.png)
