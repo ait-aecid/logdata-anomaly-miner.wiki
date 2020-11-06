@@ -1,5 +1,7 @@
 # Welcome to the logdata-anomaly-miner wiki!
 
+# Installation
+* [Installation using Docker](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Deployment-with-Docker)
 # Getting Started
 * [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial))
 * [AMiner Tutorial: TryItOut](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/AMiner-TryItOut)
