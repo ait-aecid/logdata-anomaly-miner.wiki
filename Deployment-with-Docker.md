@@ -14,7 +14,7 @@ $ git clone -b development https://github.com/ait-aecid/logdata-anomaly-miner.gi
 
 ## Build the Image
 
-**Please note that in this example the version of logdata-anomaly-miner was 2.1.0. Use the version-number that you downloaded!**
+**Please note that in this example the current version of logdata-anomaly-miner was 2.1.0. Use the version-number that you downloaded!**
 
 ```
 $ cd logdata-anomaly-miner
