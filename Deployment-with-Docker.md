@@ -1,1 +1,19 @@
 Work In Progress
+
+# Building the docker-image
+
+## Download the repository
+```
+$ git clone -b development https://github.com/ait-aecid/logdata-anomaly-miner.git
+```
+
+## Build the Image
+
+**Please note that in this example the version of logdata-anomaly-miner was 2.1.0. Use the version-number that you downloaded!**
+
+```
+$ cd logdata-anomaly-miner
+$ docker build -t aecid/logdata-anomaly-miner:latest -t aecid/logdata-anomaly-miner:2.1.0 .
+```
+
+# Usage
