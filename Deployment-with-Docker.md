@@ -30,7 +30,7 @@ $ mkdir persistency
 ```
 Run aminer:
 ```
-docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs -it aecid/logdata-anomaly-miner aminer --version
+$ docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs -it aecid/logdata-anomaly-miner aminer --version
 ```
 
 ![docker-usage](images/aminer-docker-screenshot.png)
@@ -56,19 +56,19 @@ Mountpoint  | Description | Access-Mode
 ### Default
 We can run the container without any command:
 ```
-docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs --rm aecid/logdata-anomaly-miner
+$ docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs --rm aecid/logdata-anomaly-miner
 ```
 
 This will execute the following command inside the container:
 ```
-aminer --Config /etc/aminer/config.yml
+$ aminer --Config /etc/aminer/config.yml
 ```
 
 ### Aminer with custom parameters
 
 We can run the aminer with custom parameters. In the following example we execute the logdata-anomaly-miner with the command line parameter "--version":
 ```
-docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs  --rm aecid/logdata-anomaly-miner aminer --Help
+$ docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs  --rm aecid/logdata-anomaly-miner aminer --Help
             *     (        )       (     
    (      (  `    )\ )  ( /(       )\ )  
    )\     )\))(  (()/(  )\()) (   (()/(  
@@ -97,7 +97,7 @@ options:
 
 We can also run the aminerremotecontrol with custom parameters:
 ```
-docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs --rm aecid/logdata-anomaly-miner aminerremotecontrol --Help
+$ docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs --rm aecid/logdata-anomaly-miner aminerremotecontrol --Help
 Usage: /usr/lib/logdata-anomaly-miner/aminerremotecontrol.py [arguments]
   --ControlSocket [socketpath]: when given, use nonstandard control socket.
   --Data [data]: provide this json serialized data within execution
