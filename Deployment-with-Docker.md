@@ -25,5 +25,5 @@ cp aminercfg/template_config.yml aminercfg/config.yml
 ```
 Run aminer:
 ```
-docker run -v /tmp/aminer:/etc/aminer -it  --rm aecid/logdata-anomaly-miner aminer --version
+docker run -v aminercfg:/etc/aminer -it  --rm aecid/logdata-anomaly-miner aminer --version
 ```
