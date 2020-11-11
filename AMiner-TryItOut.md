@@ -1,8 +1,8 @@
 This wiki outlines the practical application of the AMiner for log analysis and anomaly detection. The demonstration will involve setting up a simple log analysis pipeline containing detectors for unparsed log lines, new log event types, values, and value combinations. All described analyses will be carried out using several data sets contained in the AIT-LDSv1.1 (https://zenodo.org/record/4264796). A final version of the configuration that is incrementally built throughout this section is available at the end of this page. Note that this tutorial assumes that the AMiner is correctly installed as outlined in Getting Started (https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)) and that readers are already familiar with basic AMiner configurations.
 
-## Configuration of the AMiner for AIT-LDSv1.0
+## Configuration of the AMiner for AIT-LDSv1.1
 
-In the following, a sample AMiner configuration for analyzing Apache Access logs that are contained in the AIT-LDSv1.0 is explained. Subsequent sections will build upon this configuration, without showing and discussing identical parts multiple times. In addition, it is reasonable to split up input log files into training files that the AMiner uses for learning, and test log files that contain the attacks and are used to demonstrate the detection capabilities of the AMiner.
+In the following, a sample AMiner configuration for analyzing Apache Access logs that are contained in the AIT-LDSv1.1 is explained. Subsequent sections will build upon this configuration, without showing and discussing identical parts multiple times. In addition, it is reasonable to split up input log files into training files that the AMiner uses for learning, and test log files that contain the attacks and are used to demonstrate the detection capabilities of the AMiner.
 
 ### Try it out: Split Apache Access log data into training and test files
 The Apache Access log file contains logs collected over six days. Since only the fifth day is affected by attacks, the first four days are used for training and the last two days are used for testing AMiner's detection capabilities. To split the log file between the fourth and fifth day, use the commands:
@@ -20,7 +20,7 @@ This generates the training file ``access_00`` containing 97.577 lines as well a
 4. 192.168.10.190 - - [29/Feb/2020:00:00:13 +0000] "GET /services/portal/ HTTP/1.1" 200 7696 "http://mail.cup.com/login.php" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:73.0) Gecko/20100101 Firefox/73.0"
 ```
 
-As outlined in this wiki, log parsers are essential for adequately analyzing log data and running the AMiner. The generation of these parsers is usually a rather time-consuming task, but may be supported by automatic tools (for more information on automatic generation of AMiner parsers see https://github.com/ait-aecid/aecid-parsergenerator). All parsers required to process the log files contained in the AIT-LDSv1.0 come with the AMiner default installation. The parser for the Apache Access logs is shown below. As visible, the parser involves various elements, including control elements for sequences, branches, and optional nodes of the model, as well as nodes for particular data types of log line tokens, such as fixed strings, variable strings, integers, time stamps, IP addresses, etc.
+As outlined in this wiki, log parsers are essential for adequately analyzing log data and running the AMiner. The generation of these parsers is usually a rather time-consuming task, but may be supported by automatic tools (for more information on automatic generation of AMiner parsers see https://github.com/ait-aecid/aecid-parsergenerator). All parsers required to process the log files contained in the AIT-LDSv1.1 come with the AMiner default installation. The parser for the Apache Access logs is shown below. As visible, the parser involves various elements, including control elements for sequences, branches, and optional nodes of the model, as well as nodes for particular data types of log line tokens, such as fixed strings, variable strings, integers, time stamps, IP addresses, etc.
 
 ```python
 model = SequenceModelElement('model', [
@@ -65,12 +65,12 @@ model = SequenceModelElement('model', [
 ```
 
 ### Try it out: Add AMiner parser models
-To make use of the parsers for the AIT-LDSv1.0, it is necessary to add them to the group of enabled parsers. To do this, just create a link for all available AIT-LDS parser models using the command:
+To make use of the parsers for the AIT-LDSv1.1, it is necessary to add them to the group of enabled parsers. To do this, just create a link for all available AIT-LDS parser models using the command:
 ```
 sudo ln -s /etc/aminer/conf-available/ait-lds/* /etc/aminer/conf-enabled/
 ```
 
-The configuration of the AMiner makes use of parser models and places them at the beginning of a log processing pipeline. It also allows to select and configure analysis components and detectors, and define the output of the AMiner, i.e., the interface to the analyst. Note that it is possible to run the AMiner both on live data, i.e., logs that are generated on-the-fly, or forensically on historic data sets. This try-it-out only focuses on forensic analysis, since all logs in the AIT-LDSv1.0 were previously collected.
+The configuration of the AMiner makes use of parser models and places them at the beginning of a log processing pipeline. It also allows to select and configure analysis components and detectors, and define the output of the AMiner, i.e., the interface to the analyst. Note that it is possible to run the AMiner both on live data, i.e., logs that are generated on-the-fly, or forensically on historic data sets. This try-it-out only focuses on forensic analysis, since all logs in the AIT-LDSv1.1 were previously collected.
 
 ### Try it out: Set up AMiner configuration
 First, copy the default YAML-configuration and open it using the commands:
@@ -79,7 +79,7 @@ sudo cp /etc/aminer/template_config.yml /etc/aminer/config.yml
 sudo vim /etc/aminer/config.yml
 ```
 
-The configuration is structured into several sections. First, it is necessary to define the input log file. In the first part of this try-it-out section, only logs from the Apache Access log file will be considered. Set the path to the correct file of the extracted AIT-LDSv1.0, e.g., 
+The configuration is structured into several sections. First, it is necessary to define the input log file. In the first part of this try-it-out section, only logs from the Apache Access log file will be considered. Set the path to the correct file of the extracted AIT-LDSv1.1, e.g., 
 ```yaml
 LogResourceList:
     - 'file:///home/ubuntu/data/mail.cup.com/apache2/access_00'
@@ -499,7 +499,7 @@ As visible, several new paths have been observed by the detector in the raw log 
 The Audit logs, produced by the Audit daemon auditd, contain a high number of categorical values structured as key-value pairs. A closer investigation of the log lines shows that most of the occurrences of these values are highly dependent on each other, i.e., there are groups of values that frequently occur together. Log events with such a structure and behavior are usually promising candidates for value combination detection. When determining the parser paths to be monitored, it is important to (i) only select paths where values have some kind of dependency or relationship to each other, (ii) no random or continuously changing values are selected, e.g., process IDs (``pid`` in Audit logs), because they do not provide any benefit for detection and yield many false positives, and (iii) avoid paths with extremely large numbers of possible values, e.g., function parameters (``a1``, ``a2``, ``a3``, etc. in Audit logs), because they result in extremely large persistency sizes. In the following, the combination of syscall type (``syscall``), user ID (``uid``), and command information (``comm`` and ``exe``) are selected, because as a group they provide the information which entity executed a particular action and how it was handled by the system.
 
 ### Try it out: Split Audit logs into training and test files
-Note that due to their large size, the Audit logs are zip-archived in the AIT-LDSv1.0 and first have to be extracted manually. After extraction, generate a training and test file by using the following commands:
+Note that due to their large size, the Audit logs are zip-archived in the AIT-LDSv1.1 and first have to be extracted manually. After extraction, generate a training and test file by using the following commands:
 ```
 cd /home/ubuntu/data/mail.cup.com/audit
 split -d -l 81934700 audit.log audit_
