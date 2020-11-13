@@ -291,7 +291,7 @@ As before, switch the input file back to the training file ``access_00``. Simila
 Analysis:
   - type: 'NewMatchPathValueComboDetector'
     paths:
-      - '/parser/model/fm/request/method', 
+      - '/parser/model/fm/request/method'
       - '/parser/model/combined/combined/user_agent'
     persistence_id: 'accesslog_request_agent'
     output_logline: False
@@ -533,9 +533,9 @@ Then add the combination detector to the list of analysis components as follows:
 Analysis:
   - type: 'NewMatchPathValueComboDetector'
     paths:
-      - '/parser/model/type/syscall/syscall', 
-      - '/parser/model/type/syscall/uid', 
-      - '/parser/model/type/syscall/comm', 
+      - '/parser/model/type/syscall/syscall'
+      - '/parser/model/type/syscall/uid'
+      - '/parser/model/type/syscall/comm'
       - '/parser/model/type/syscall/exe'
     learn_mode: True
     persistence_id: 'audit_syscall_uid_comm_exe'
