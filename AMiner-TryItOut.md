@@ -390,7 +390,7 @@ The first rule is interpreted as follows. Every occurrence of the value combinat
 	
 Other than the first rule, the second rule is a ``back`` rule, meaning that the correlation points to the past rather than the future. In particular, every occurrence of the value combination ``POST`` and ``/services/ajax.php/kronolith/listCalendars`` must have been preceded by an occurrence of the value combination ``GET`` and ``/kronolith/`` in the previous 10 seconds. Also note that this rule was observed 185 out of 185 times in the learning phase, meaning that a single failure to detect this correlation will trigger an anomaly in the detection phase.
 	
-To test the event correlation detection, switch the input file path to the ``access_01`` file, set ``learn_mode`` of ``EventCorrelationDetector`` to ``false`` so that no new hypotheses are generated, set ``check_rules_flag`` to ``true`` to use the persisted rules, and set ``alpha`` to 0.001 to increase the margin of errors for rule evaluations so that only strong violations are reported. In practice, it is common to set both ``learn_mode`` and ``check_rules_flag`` to ``true`` in order to learn and test rules in parallel. When running the AMiner again, several false positives are reported, because of random fluctuations of the user behavior. However, among them are anomalies that relate to the Hydra attack, which attempts to brute force log into an account. Due to the fact the the detector learned in the training phase that accesses to ``/login.php`` with a ``POST`` method are usually followed by accesses to the main web page ``/services/portal/``, the increase of unsuccessful attempts was detected as a violation of this correlation. As visible in the ``RuleInfo`` field of the following JSON-formatted anomaly, after observing accesses to ``/login.php`` for 14 times without a single access to ``/services/portal/``, all allowed failures were consumed and thus the anomaly was reported.
+To test the event correlation detection, switch the input file path to the ``access_01`` file, set ``learn_mode`` of ``EventCorrelationDetector`` to ``false`` so that no new hypotheses are generated, set ``check_rules_flag`` to ``true`` to use the persisted rules, and set ``alpha`` to 0.001 to increase the margin of errors for rule evaluations so that only strong violations are reported. In practice, it is common to set both ``learn_mode`` and ``check_rules_flag`` to ``true`` in order to learn and test rules in parallel. When running the AMiner again, several false positives are reported, because of random fluctuations of the user behavior. However, among them are anomalies that relate to the Hydra attack, which attempts to brute force log into an account. Due to the fact that the detector learned in the training phase that accesses to ``/login.php`` with a ``POST`` method are usually followed by accesses to the main web page ``/services/portal/``, the increase of unsuccessful attempts was detected as a violation of this correlation. As visible in the ``RuleInfo`` field of the following JSON-formatted anomaly, after observing accesses to ``/login.php`` for 14 times without a single access to ``/services/portal/``, all allowed failures were consumed and thus the anomaly was reported.
 ```
 2020-03-04 19:26:22 Correlation rule violated! Event b'192.168.10.4 - - 
   [04/Mar/2020:19:25:53 +0000] "GET /services/portal/ HTTP/1.1" 200 8527 
@@ -431,12 +431,12 @@ EventCorrelationDetector: "EventCorrelationDetector2" (2 lines)
 }
 ```
 
-In this try-it-out, the event correlation detector is set to analyze the correlations between values at particular paths. However, the same detector can be used to analyze the correlations of event type occurrences, i.e., paths that occur for each log event. Due to the fact that the Apache Access logs only contain one type of event, this functionality is not demonstrated. To switch from value to event correlation, just leave the remove the ``paths`` parameter. The AMiner will then consider all occurring log event types for learning rules and detecting rule violations.
+In this try-it-out, the event correlation detector is set to analyze the correlations between values at particular paths. However, the same detector can be used to analyze the correlations of event type occurrences, i.e., paths that occur for each log event. Due to the fact that the Apache Access logs only contain one type of event, this functionality is not demonstrated. To switch from value to event correlation, just remove the ``paths`` parameter. The AMiner will then consider all occurring log event types for learning rules and detecting rule violations.
 
 
 ## Exim Mainlog file
 
-The path detector was already mentioned before, but was not used for the detection of attacks. Therefore, the Exim Mainlog file is used to demonstrate a practical application of that detector. Remember that the path detector is always active and monitors the observed log event types through the paths of the parser model. All log lines that are covered by the parser model, but are using paths that never occur in the training phase, are disclosed by the path detector.
+The path detector was already mentioned before, but was not used for the detection of attacks. Therefore, the Exim Mainlog file is used to demonstrate a practical application of that detector. Remember that the path detector is always active and monitors the observed log event types through the paths of the parser model. All log lines that are covered by the parser model, but are using paths that never occur in the training phase, are disclosed by the path detector. For the following example, the previously configured analysis components do not necessarily have to be removed, in particular, when the Apache Access logs are commented out.
 
 ### Try it out: Split Exim Mainlog file into training and test files
 Similar to the Apache Access log file, it is necessary to split the Exim Mainlog file into a training and test file using the commands:
@@ -561,7 +561,7 @@ Note that the ``learn_mode`` parameter is set to ``true``. It is not necessary t
 
 Start the AMiner and wait until the training logs have been parsed. Then, open the persistency of the combo detector to review the learned combinations. 
 ```
-sudo vim /var/lib/aminer/NewMatchPathValueDetector/audit_syscall_uid_comm_exe
+sudo vim /var/lib/aminer/NewMatchPathValueComboDetector/audit_syscall_uid_comm_exe
 ```
 
 A short selection of all learned value combinations is shown in the following:
