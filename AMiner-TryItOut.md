@@ -470,7 +470,7 @@ Parser:
       - eximModel
 ```
 	
-In order to see the amount of log lines parsed from the Exim Mainlog files, add the following parser path to the parser count analyis component.
+Note that the previously defined ``apacheAccessModel`` is still part of the parser and should therefore not be commented out. In order to see the amount of log lines parsed from the Exim Mainlog files, add the following parser path to the parser count analyis component.
 ```yaml
 - type: 'ParserCount'
   paths: 
