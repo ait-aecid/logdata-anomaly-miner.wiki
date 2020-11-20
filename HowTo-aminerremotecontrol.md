@@ -1,9 +1,10 @@
 # aminerremotecontrol
 
+aminerremotecontrol - lightweight tool for log checking, log analysis
+
 # SYNOPSIS
 
-**aminerremotecontrol** **--ControlSocket** *socket* \[**--Exec** *command*\] \[**--ExecFile** *file*\] \[**--Data** *data*\]
-\[**--StringResponse**\]
+**aminerremotecontrol** \[**\[--Exec** *command* **\] | \[--ExecFile** *file* **\]**\] **\[OPTIONS\]...**
 
 # DESCRIPTION
 
@@ -109,7 +110,7 @@ included below. For a complete description, see the **info**(1) files.
 > This method allows you to change attributes from components of the
 > AMinerConfig at runtime. For every attribute to be changed this method
 > must be used. The method prints "*component\_name.attribute* changed
-> to *value* successfully. " if the changes were successful and an
+> to *value* successfully. " If the changes were successful and an
 > individual message if the changes failed. The type of the new *value*
 > must be the same like the old value of the *component\_name.attribute*
 > 
@@ -144,7 +145,7 @@ included below. For a complete description, see the **info**(1) files.
 > AMinerConfig.
 > 
 > *example*: aminerremotecontrol --Exec
-> "print\_config\_property(analysis\_context,NewMatchPath)"
+> "print\_config\_property(analysis\_context,LogResourceList)"
 
 **print\_attribute\_of\_registered\_analysis\_component(analysis\_context,component\_name,attribute)**
 
@@ -170,6 +171,26 @@ included below. For a complete description, see the **info**(1) files.
 > 
 > *example*: aminerremotecontrol --Exec
 > "save\_current\_config(analysis\_context,/tmp/config.py)"
+
+**persist\_all()**
+
+> Saves all persistence data by calling PersistenceUtil.persist\_all().
+> 
+> *example*: aminerremotecontrol --Exec "persist\_all()"
+
+**create\_backup()**
+
+> Creates a backup of the current persistence directory and saves it in
+> {persistence\_dir}/backup/{timestamp}. Use this preferably after
+> persist\_all().
+> 
+> *example*: aminerremotecontrol --Exec "create\_backup()"
+
+**list\_backups()**
+
+> Returns a list of all existing persistence backups.
+> 
+> *example*: aminerremotecontrol --Exec "list\_backups()"
 
 **allowlist\_event\_in\_component(analysis\_context,component\_name,event\_data,allowlisting\_data=None)**
 
@@ -262,9 +283,7 @@ included below. For a complete description, see the **info**(1) files.
 > "change\_config\_property(analysis\_context, MailAlerting.FromAddress,
 > root@localhost)"
 > 
-> Sender address of e-mail alerts. When undefined, "sendmail"
-> implementation on host will decide, which sender address should be
-> used.
+> Sender address of e-mail alerts.
 
 *MailAlerting.SubjectPrefix*
 
@@ -295,8 +314,7 @@ included below. For a complete description, see the **info**(1) files.
 > *Value*: Seconds (Integer)
 > 
 > *Example*: aminerremotecontrol --Exec
-> "change\_config\_property(analysis\_context, MailAlerting.MinAlertGap,
-> 600)"
+> "change\_config\_property(analysis\_context, MailAlerting.MinAlertGap, 600)"
 > 
 > Define the minimum time between two alert e-mails in seconds to avoid
 > spamming. All events during this timespan are collected and sent out
@@ -307,8 +325,7 @@ included below. For a complete description, see the **info**(1) files.
 > *Value*: Seconds (Integer)
 > 
 > *Example*: aminerremotecontrol --Exec
-> "change\_config\_property(analysis\_context, MailAlerting.MaxAlertGap,
-> 1000)"
+> "change\_config\_property(analysis\_context, MailAlerting.MaxAlertGap, 1000)"
 > 
 > Define the maximum time between two alert e-mails in seconds. When
 > undefined this defaults to "MailAlerting.MinAlertGap". Otherwise this
@@ -333,25 +350,65 @@ included below. For a complete description, see the **info**(1) files.
 > *Value*: String
 > 
 > *Example*: aminerremotecontrol --Exec
-> "change\_config\_property(analysis\_context, LogPrefix, Original log
-> line: )"
+> "change\_config\_property(analysis\_context, LogPrefix, ' Original log line: ')"
 > 
-> Most analysis components implement the outputLogLine-property, which
-> is True by default. Define a prefix to the original captured log
-> lines. This defaults to
+> Most analysis components implement the output\_log\_line-property,
+> which is True by default. Define a prefix to the original captured log
+> lines. This defaults to ''.
 
 *Resources.MaxMemoryUsage*
 
 > *Value*: Allowed RAM usage in Megabytes (Integer: 32-maxSystemRAM)
 > 
 > *Example*: aminerremotecontrol --Exec
-> "change\_config\_property(analysis\_context, Resources.MaxMemoryUsage,
-> -1)"
+> "change\_config\_property(analysis\_context, Resources.MaxMemoryUsage, -1)"
 > 
 > This property limits the maximal possible RAM in MB which the AMiner
 > process can use. Be careful at choosing the value, as a shortage of
 > memory causes a MemoryError. This defaults to -1, which means that
 > there is no limit.
+
+*Core.PersistencePeriod*
+
+> *Value*: Seconds (Integer)
+> 
+> *Example*: aminerremotecontrol --Exec
+> "change\_config\_property(analysis\_context, Core.PersistencePeriod, 300)"
+> 
+> Use this property to change the time between persisting data in
+> analysis components. Defaults to 600 seconds.
+
+*Log.StatisticsLevel*
+
+> *Value*: Level \[0, 1, 2\]
+> 
+> *Example*: aminerremotecontrol --Exec
+> "change\_config\_property(analysis\_context, Log.StatisticsLevel, 2)"
+> 
+> Change the amount of data saved in statistics. Possible stat-levels
+> are 0 for no statistics, 1 for normal statistic level and 2 for
+> verbose statistics. Defaults to 1.
+
+*Log.DebugLevel*
+
+> *Value*: Level \[0, 1, 2\]
+> 
+> *Example*: aminerremotecontrol --Exec
+> "change\_config\_property(analysis\_context, Log.DebugLevel, 2)"
+> 
+> Change the debug logging level. Possible debug-levels are 0 for no
+> logging, 1 for normal output (INFO and above), 2 for printing all
+> debug information. Defaults to 1.
+
+*Log.StatisticsPeriod*
+
+> *Value*: Seconds (Integer)
+> 
+> *Example*: aminerremotecontrol --Exec
+> "change\_config\_property(analysis\_context, Log.StatisticsPeriod, 360)"
+> 
+> Change how often statistics are logged and reset. This defaults to
+> 3600 seconds.
 
 # FILES
 
