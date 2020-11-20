@@ -109,7 +109,7 @@ Parser:
     args: apacheAccessModel
 ```
 
-Further configurations on the input are as follows. Note that ``MultiSource`` input is set to ``true``, in case that more input files are added later. 
+Further configurations on the input are as follows. Note that ``MultiSource`` input is set to ``True``, in case that more input files are added later. 
 
 ```yaml
 Input:
@@ -233,7 +233,7 @@ Analysis:
     learn_mode: True
 ```
 
-Note that the parser path specified in field ``paths`` points to the status code of the HTTP request, e.g., ``200`` in the 1., 2., and 4. line, or ``302`` in the 3. line of the Apache sample log. In addition, the ``learn_mode`` parameter is set to ``true``, meaning that all newly observed values are reported as anomalies, but are immediately added to the set of known values that are considered normal. Setting the parameter ``output_logline`` to ``false`` avoids that detailed parsing information is added in the output, which makes it easier to screen through the anomalies. Start the AMiner again to see one of these anomalies that is also shown below. As visible in the field ``AffectedLogAtomValues``, the normal status code ``200`` was learned.
+Note that the parser path specified in field ``paths`` points to the status code of the HTTP request, e.g., ``200`` in the 1., 2., and 4. line, or ``302`` in the 3. line of the Apache sample log. In addition, the ``learn_mode`` parameter is set to ``True``, meaning that all newly observed values are reported as anomalies, but are immediately added to the set of known values that are considered normal. Setting the parameter ``output_logline`` to ``False`` avoids that detailed parsing information is added in the output, which makes it easier to screen through the anomalies. Start the AMiner again to see one of these anomalies that is also shown below. As visible in the field ``AffectedLogAtomValues``, the normal status code ``200`` was learned.
 ```
 2020-02-29 00:00:02 New value(s) detected
 NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
@@ -270,7 +270,7 @@ Once all log lines have been processed, terminate the AMiner, which causes that 
 sudo vim /var/lib/aminer/NewMatchPathValueDetector/accesslog_status 
 ```
 
-Ensure that only four different status codes (``200``, ``304``, ``408``, and ``302``) occurred during normal behavior. To use this knowledge for anomaly detection, open the configuration and replace the path to the training file (``access_00``) with the path to the test file (``access_01``) just as before. Also switch the ``learn_mode`` flag of the value detector from ``true`` to ``false``, i.e.,
+Ensure that only four different status codes (``200``, ``304``, ``408``, and ``302``) occurred during normal behavior. To use this knowledge for anomaly detection, open the configuration and replace the path to the training file (``access_00``) with the path to the test file (``access_01``) just as before. Also switch the ``learn_mode`` flag of the value detector from ``True`` to ``False``, i.e.,
 ```yaml
 Analysis:
   - type: 'NewMatchPathValueDetector'
@@ -294,7 +294,7 @@ This ensures that anomalous values encountered in the test file are raised as an
 Not only individual values are relevant for anomaly detection. Values at different positions in log events are often related to each other, and the occurrence of a single value may not be sufficient to differentiate normal from anomalous system behavior. Therefore, occurrences of combinations of values should be considered, which is the main purpose of the ``NewMatchPathValueComboDetector``.
 
 ### Try it out: Run AMiner with combination detector
-As before, switch the input file back to the training file ``access_00``. Similar to the value detector, add the combination detector to the list of analysis components. Note that more than one path is required, otherwise the combination detector works identical to the value detector. In this case, the method of the logged access, e.g., ``GET`` or ``POST``, and the user agent, are used for forming combinations. This allows to monitor which access methods were used by which user agents. Setting ``allow_missing_values`` to ``false`` ensures that each log line must contain parsed values for both the parser path to the method as well as the parser path to the user agent to be considered for learning and detection.
+As before, switch the input file back to the training file ``access_00``. Similar to the value detector, add the combination detector to the list of analysis components. Note that more than one path is required, otherwise the combination detector works identical to the value detector. In this case, the method of the logged access, e.g., ``GET`` or ``POST``, and the user agent, are used for forming combinations. This allows to monitor which access methods were used by which user agents. Setting ``allow_missing_values`` to ``False`` ensures that each log line must contain parsed values for both the parser path to the method as well as the parser path to the user agent to be considered for learning and detection.
 
 ```yaml
 Analysis:
@@ -322,7 +322,7 @@ The learned combinations look as follows. Note that the method is referenced by 
 [1, "bytes:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Ubuntu Chromium/77.0.3865.90 HeadlessChrome/77.0.3865.90 Safari/537.36"]
 ```
 
-Now, switch to the test input file ``access_01``, set ``learn_mode`` of ``NewMatchPathValueComboDetector`` to ``false``, and start the AMiner. Again, a large number of anomalies is disclosed, e.g.,
+Now, switch to the test input file ``access_01``, set ``learn_mode`` of ``NewMatchPathValueComboDetector`` to ``False``, and start the AMiner. Again, a large number of anomalies is disclosed, e.g.,
 ```
 "AffectedLogAtomValues": [
   "0",
@@ -371,7 +371,7 @@ Analysis:
     persistence_id: 'accesslog_method_request'
     learn_mode: True
 ```
-As before, ``learn_mode`` is set to ``true`` so that new hypotheses and rules are generated by the detector. The detector uses value combinations from the method, e.g., ``GET`` or ``POST``, and the request, e.g., ``/login.php``, for the generation of rules. This allows to monitor the sequences in which web pages are usually opened, e.g., the calendar web page is usually visited using a ``GET`` request, before a new calendar entry is saved using a ``POST`` request. Since ``check_rules_flag`` is set to ``false``, the generated rules are not evaluated on the training set. The parameters ``max_observations``, ``p0``, and ``alpha`` specify sample size, initial probability, and significance of the statistical tests. Moreover, successful hypothesis and rule evaluations must occur within 10 seconds, as specified by ``hypothesis_max_delta_time``, and are otherwise evaluated as failed. The parameters ``hypothesis_eval_delta_time`` and ``delta_time_to_discard_hypothesis`` are set to the relatively long time span of 8 hours (28.800 seconds) to make sure that hypotheses are not discarded during night time, where little or no user activity occurs.
+As before, ``learn_mode`` is set to ``True`` so that new hypotheses and rules are generated by the detector. The detector uses value combinations from the method, e.g., ``GET`` or ``POST``, and the request, e.g., ``/login.php``, for the generation of rules. This allows to monitor the sequences in which web pages are usually opened, e.g., the calendar web page is usually visited using a ``GET`` request, before a new calendar entry is saved using a ``POST`` request. Since ``check_rules_flag`` is set to ``False``, the generated rules are not evaluated on the training set. The parameters ``max_observations``, ``p0``, and ``alpha`` specify sample size, initial probability, and significance of the statistical tests. Moreover, successful hypothesis and rule evaluations must occur within 10 seconds, as specified by ``hypothesis_max_delta_time``, and are otherwise evaluated as failed. The parameters ``hypothesis_eval_delta_time`` and ``delta_time_to_discard_hypothesis`` are set to the relatively long time span of 8 hours (28.800 seconds) to make sure that hypotheses are not discarded during night time, where little or no user activity occurs.
 	
 Again, for the purpose of experimentation within this try-it-out section it is beneficial to comment out the value and combination detector to make analyzing and interpreting the results of the event correlation detector easier. Start the AMiner and wait until all logs are processed. Then, terminate the AMiner and open the persistency of the ``EventCorrelationDetector`` by:
 ```
@@ -390,7 +390,7 @@ The first rule is interpreted as follows. Every occurrence of the value combinat
 	
 Other than the first rule, the second rule is a ``back`` rule, meaning that the correlation points to the past rather than the future. In particular, every occurrence of the value combination ``POST`` and ``/services/ajax.php/kronolith/listCalendars`` must have been preceded by an occurrence of the value combination ``GET`` and ``/kronolith/`` in the previous 10 seconds. Also note that this rule was observed 185 out of 185 times in the learning phase, meaning that a single failure to detect this correlation will trigger an anomaly in the detection phase.
 	
-To test the event correlation detection, switch the input file path to the ``access_01`` file, set ``learn_mode`` of ``EventCorrelationDetector`` to ``false`` so that no new hypotheses are generated, set ``check_rules_flag`` to ``true`` to use the persisted rules, and set ``alpha`` to 0.001 to increase the margin of errors for rule evaluations so that only strong violations are reported. In practice, it is common to set both ``learn_mode`` and ``check_rules_flag`` to ``true`` in order to learn and test rules in parallel. When running the AMiner again, several false positives are reported, because of random fluctuations of the user behavior. However, among them are anomalies that relate to the Hydra attack, which attempts to brute force log into an account. Due to the fact that the detector learned in the training phase that accesses to ``/login.php`` with a ``POST`` method are usually followed by accesses to the main web page ``/services/portal/``, the increase of unsuccessful attempts was detected as a violation of this correlation. As visible in the ``RuleInfo`` field of the following JSON-formatted anomaly, after observing accesses to ``/login.php`` for 14 times without a single access to ``/services/portal/``, all allowed failures were consumed and thus the anomaly was reported.
+To test the event correlation detection, switch the input file path to the ``access_01`` file, set ``learn_mode`` of ``EventCorrelationDetector`` to ``False`` so that no new hypotheses are generated, set ``check_rules_flag`` to ``True`` to use the persisted rules, and set ``alpha`` to 0.001 to increase the margin of errors for rule evaluations so that only strong violations are reported. In practice, it is common to set both ``learn_mode`` and ``check_rules_flag`` to ``True`` in order to learn and test rules in parallel. When running the AMiner again, several false positives are reported, because of random fluctuations of the user behavior. However, among them are anomalies that relate to the Hydra attack, which attempts to brute force log into an account. Due to the fact that the detector learned in the training phase that accesses to ``/login.php`` with a ``POST`` method are usually followed by accesses to the main web page ``/services/portal/``, the increase of unsuccessful attempts was detected as a violation of this correlation. As visible in the ``RuleInfo`` field of the following JSON-formatted anomaly, after observing accesses to ``/login.php`` for 14 times without a single access to ``/services/portal/``, all allowed failures were consumed and thus the anomaly was reported.
 ```
 2020-03-04 19:26:22 Correlation rule violated! Event b'192.168.10.4 - - 
   [04/Mar/2020:19:25:53 +0000] "GET /services/portal/ HTTP/1.1" 200 8527 
@@ -477,7 +477,7 @@ Note that the previously defined ``apacheAccessModel`` is still part of the pars
     - '/parser/model/sp' # Exim
 ```
 
-Start the AMiner and wait until all lines are processed. Then, switch to the ``mainlog_01`` file for testing and set the learning mode flag of the path detector to ``false`` by writing the following expression to the top of the configuration file.
+Start the AMiner and wait until all lines are processed. Then, switch to the ``mainlog_01`` file for testing and set the learning mode flag of the path detector to ``False`` by writing the following expression to the top of the configuration file.
 ```yaml
 LearnMode: False
 ```
@@ -552,7 +552,7 @@ Analysis:
     allow_missing_values: False
 ```
 
-Note that the ``learn_mode`` parameter is set to ``true``. It is not necessary to comment out or delete the other existing detectors, unless other input files additional to the Audit logs are used and the output should not be affected by them. Just as for the Exim parsing model, add the Audit parsing model of type ``AuditdParsingModel`` to the configuration and also append it to the root node. The parser count analysis component should also be extended to show the number of parsed lines from the Audit files. To do this, add the following path.
+Note that the ``learn_mode`` parameter is set to ``True``. It is not necessary to comment out or delete the other existing detectors, unless other input files additional to the Audit logs are used and the output should not be affected by them. Just as for the Exim parsing model, add the Audit parsing model of type ``AuditdParsingModel`` to the configuration and also append it to the root node. The parser count analysis component should also be extended to show the number of parsed lines from the Audit files. To do this, add the following path.
 ```yaml
 - type: 'ParserCount'
   paths: 
@@ -573,7 +573,7 @@ A short selection of all learned value combinations is shown in the following:
 [59, "bytes:0", "bytes:\"sh\"", "bytes:\"/bin/dash\""]
 ```
 
-For the detection, change the input file path to the test file ``audit_01``, set the ``learn_mode`` parameter of the ``NewMatchPathValueComboDetector`` for audit data to ``false``, and restart the AMiner. Many anomalies should be detected, including the following:
+For the detection, change the input file path to the test file ``audit_01``, set the ``learn_mode`` parameter of the ``NewMatchPathValueComboDetector`` for audit data to ``False``, and restart the AMiner. Many anomalies should be detected, including the following:
 ```
 "AffectedLogAtomValues": [
   "59",
