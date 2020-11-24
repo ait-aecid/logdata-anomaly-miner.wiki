@@ -32,6 +32,8 @@ This generates the training file ``access_00`` containing 97.577 lines as well a
 As outlined in this wiki, log parsers are essential for adequately analyzing log data and running the AMiner. The generation of these parsers is usually a rather time-consuming task, but may be supported by automatic tools (for more information on automatic generation of AMiner parsers see https://github.com/ait-aecid/aecid-parsergenerator). All parsers required to process the log files contained in the AIT-LDSv1.1 come with the AMiner default installation. The parser for the Apache Access logs is shown below. As visible, the parser involves various elements, including control elements for sequences, branches, and optional nodes of the model, as well as nodes for particular data types of log line tokens, such as fixed strings, variable strings, integers, time stamps, IP addresses, etc.
 
 ```python
+alphabet = b'!"#$%&\'()*+,-./0123456789:;<>?@
+  ABCDEFGHIJKLMNOPQRSTUVWXYZ\\^_`abcdefghijklmnopqrstuvwxyz{|}~=[]'
 model = SequenceModelElement('model', [
   FirstMatchModelElement('client_ip', [
     IpAddressDataModelElement('client_ip'),
