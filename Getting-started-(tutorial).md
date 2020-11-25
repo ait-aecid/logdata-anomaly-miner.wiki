@@ -371,7 +371,7 @@ Now we compare this log line with the output of the AMiner:
 {'/accesslog/status': 200}
 ```
 
-As we can see, the AMiner parses the log line accordingly to the parser-model. Nothing is unparsed. Every value of the log line fits into the parser-model. We can also see that the path to the HTTP-status with the value "200" is *"/accesslog/status"*. The AMiner learned that /acesslog/status has to be 200. We learned only on a single log line. So, any other value than 200 would be an anomaly. We can create a log line with a different HTTP-status by requesting a page that does not exist:
+As we can see, the AMiner parses the log line accordingly to the parser-model. Nothing is unparsed. Every value of the log line fits into the parser-model. We can also see that the path to the HTTP-status with the value "200" is *"/accesslog/status"*. The AMiner learned that "/acesslog/status" has to be "200". We learned only on a single log line. So, any other value than 200 would be an anomaly. We can create a log line with a different HTTP-status by requesting a page that does not exist:
 
 ```
 alice@ubuntu1804:~$ wget -qO- http://localhost/doesntexist
@@ -380,7 +380,7 @@ alice@ubuntu1804:~# sudo cat /var/log/apache2/access.log
 ::1 - - [05/Nov/2020:12:55:21 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"
 ```
 
-Make sure that the learn-mode is set to "false" in /etc/aminer/config.yml and fire up AMiner again:
+Make sure that the "LearnMode" is set to "False" in /etc/aminer/config.yml and fire up AMiner again:
 
 ```
 alice@ubuntu1804:~# sudo aminer --Config /etc/aminer/config.yml
@@ -415,7 +415,7 @@ NewMatchPathValueDetector: "NewMatchPathValueDetector1" (1 lines)
 b'::1 - - [05/Nov/2020:12:55:21 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"'
 ```
 
-The AMiner output shows that a new value was detected using the NewMatchPathValueDetector and that */accesslog/status* holds now the value 404. Since we restarted the AMiner after we turned off the "learnMode", the AMiner iterated through all log lines and ignored everything that has already been learned. 
+The AMiner output shows that a new value was detected using the NewMatchPathValueDetector and that */accesslog/status* holds now the value "404". Since we restarted the AMiner after we turned off the "LearnMode", the AMiner iterated through all log lines and ignored everything that has already been learned. 
 
 **Great! We detected our first anomaly.**
 
@@ -466,7 +466,7 @@ EventHandlers:
 
 ```
 
-We kept the NewMatchPathValueDetector from the previous section to illustrate the use of many different detectors. The NewMatchPathValueComboDetector has to be configured with all the paths to monitor. In the previous section we already learned about the output of the AMiner and how to find out the paths of a parser-model. Before we start the AMiner, we will delete the persistence files (because we still have them from the previous example):
+We kept the "NewMatchPathValueDetector" from the previous section to illustrate the use of many different detectors. The "NewMatchPathValueComboDetector" has to be configured with all the paths to monitor. In the previous section we already learned about the output of the AMiner and how to find out the paths of a parser-model. Before we start the AMiner, we will delete the persistence files (because we still have them from the previous example):
 
 ```
 alice@ubuntu1804:/etc/aminer/conf-enabled$ sudo rm -rf /var/lib/aminer/*
@@ -628,8 +628,7 @@ b'::1 - - [05/Nov/2020:13:00:45 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5
 ```
 
 Please note that this time we trained the AMiner that "/doesntexist" has status-code "404". It will not detect this as an anomaly anymore.
-So let us stop the training mode by entering "CTRL + c" to terminate the AMiner and then edit /etc/aminer/config.yml to turn off the
-learnMode:
+So let us stop the training mode by entering "CTRL + c" to terminate the AMiner and then edit /etc/aminer/config.yml to turn off the ``LearnMode'':
 
 ```
 LearnMode: False # optional
@@ -689,7 +688,7 @@ NewMatchPathValueComboDetector: "NewMatchPathValueComboDetector2" (1 lines)
 (1, b'/doesntexist', b'Wget/1.19.4 (linux-gnu)')
 b'::1 - - [05/Nov/2020:13:11:57 +0000] "POST /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"'
 ```
-The combination of method/path/user-agent is different this time, because we used the POST-method. For the showcase we just used a very simple example, but I am sure that this example could give some ideas of how to use this detector practically.
+The combination of "method/path/user-agent" is different this time, because we used the POST-method. For the showcase we just used a very simple example, but I am sure that this example could give some ideas of how to use this detector practically.
 
 ## What's next?
 
