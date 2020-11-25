@@ -415,7 +415,7 @@ NewMatchPathValueDetector: "NewMatchPathValueDetector1" (1 lines)
 b'::1 - - [05/Nov/2020:12:55:21 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"'
 ```
 
-The AMiner output shows that a new value was detected using the NewMatchPathValueDetector and that */accesslog/status* holds now the value "404". Since we restarted the AMiner after we turned off the "LearnMode", the AMiner iterated through all log lines and ignored everything that has already been learned. 
+The AMiner output shows that a new value was detected using the "NewMatchPathValueDetector" and that */accesslog/status* holds now the value "404". Since we restarted the AMiner after we turned off the "LearnMode", the AMiner iterated through all log lines and ignored everything that has already been learned. 
 
 **Great! We detected our first anomaly.**
 
@@ -428,7 +428,7 @@ alice@ubuntu1804:~$ wget --user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:74.0) 
 alice@ubuntu1804:~$ wget --user-agent="Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5" -qO- http://localhost
 ```
 
-In the previous section we simply detected anomalies when the HTTP-status of the log line changed. We used the "NewMatchPathValueDetector" for that. Another very powerful detector is the "'NewMatchPathValueComboDetector". This analysis-module detects anomalies that occur in combinations of log line fields. In order to make that more clear, lets have a look at the following log lines:
+In the previous section we simply detected anomalies when the HTTP-status of the log line changed. We used the "NewMatchPathValueDetector" for that. Another very powerful detector is the "NewMatchPathValueComboDetector". This analysis-module detects anomalies that occur in combinations of log line fields. In order to make that more clear, lets have a look at the following log lines:
 
 ```
 ::1 - - [05/Nov/2020:12:36:28 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"
