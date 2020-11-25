@@ -1,10 +1,10 @@
-logdata-anomaly-miner (AMiner) allows to create log analysis pipelines to analyze log data streams and detect violations or anomalies in it. It can be run from console, as daemon with e-mail alerting or embedded as library into own programs. It was designed to run analysis with limited resources and lowest possible permissions to make it suitable for production server use. 
+The AMiner (logdata-anomaly-miner) allows to create log analysis pipelines to analyze log data streams and detect violations or anomalies in it. It can be run from console, as daemon with e-mail alerting or embedded as library into own programs. It was designed to run analysis with limited resources and lowest possible permissions to make it suitable for production server use. 
 
-Since analysis of log lines depends on the parser, the configuration of the logdata-anomaly-miner (AMiner) can be a bit overwhelming. This tutorial introduces the AMiner by using a very simple configuration for apache access logs.
+Since analysis of log lines depends on the parser, the configuration of the AMiner can be a bit overwhelming. This tutorial introduces the AMiner by using a very simple configuration for apache access logs.
 
 ## Requirements
 
-We will setup the logdata-anomaly-miner on a fresh installation of Ubuntu Bionic:
+We will setup the AMiner  on a fresh installation of Ubuntu Bionic:
 
 ```bash
 alice@ubuntu1804:~$ lsb_release -a
@@ -67,7 +67,7 @@ alice@ubuntu1804:~$
 
 ## Installation
 
-Even though Debian packages exist for the logdata-anomaly-miner, this tutorial works with a simple installation script that utilizes Ansible and installs the AMiner from sources.
+Even though Debian packages exist for the AMiner, this tutorial works with a simple installation script that utilizes Ansible and installs the AMiner from sources.
 
 ```bash
 alice@ubuntu1804:~$ wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/master/scripts/aminer_install.sh
@@ -132,10 +132,10 @@ alice@ubuntu1804:/etc/aminer/conf-enabled# sudo ln -s /etc/aminer/conf-available
 alice@ubuntu1804:/etc/aminer/conf-enabled#
 ```
 
-In previous versions of logdata-anomaly-miner we had to write the config-files in python. In current versions we can use configurations written in yaml. Now create and edit the file /etc/aminer/config.yml:
+In previous versions of the AMiner we had to write the config-files in python. In current versions we can use configurations written in yaml. Now create and edit the file /etc/aminer/config.yml:
 
 ```yaml
-LearnMode: true # optional
+LearnMode: True # optional
 
 LogResourceList:
         - 'file:///var/log/apache2/access.log'
@@ -229,7 +229,7 @@ NewMatchPathValueDetector: "NewMatchPathValueDetector1" (1 lines)
 {'/accesslog/status': 200}
 b'::1 - - [05/Nov/2020:12:36:28 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
 ```
-After we trained the AMiner (with just one single log line) we can now switch off the LearnMode:
+After we trained the AMiner (with just one single log line) we can now switch off the "LearnMode":
 
 ```yaml
 LearnMode: False
