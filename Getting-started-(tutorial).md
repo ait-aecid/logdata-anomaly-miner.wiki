@@ -71,7 +71,7 @@ Even though Debian packages exist for the logdata-anomaly-miner, this tutorial w
 
 ```bash
 alice@ubuntu1804:~$ wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/master/scripts/aminer_install.sh
---2020-04-08 16:24:10--  https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/master/scripts/aminer_install.sh
+--2020-11-05 12:46:10--  https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/master/scripts/aminer_install.sh
 Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 151.101.112.133
 Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|151.101.112.133|:443... connected.
 HTTP request sent, awaiting response... 200 OK
@@ -80,7 +80,7 @@ Saving to: ‘aminer_install.sh’
 
 aminer_install.sh                               100%[=====================================================================================================>]   1.50K  --.-KB/s    in 0s      
 
-2020-04-08 16:24:11 (4.35 MB/s) - ‘aminer_install.sh’ saved [1532/1532]
+2020-11-05 12:46:11 (4.35 MB/s) - ‘aminer_install.sh’ saved [1532/1532]
 
 alice@ubuntu1804:~$ chmod +x aminer_install.sh
 alice@ubuntu1804:~$ ./aminer_install.sh 
