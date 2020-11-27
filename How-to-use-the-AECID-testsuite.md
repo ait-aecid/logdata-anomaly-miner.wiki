@@ -15,36 +15,36 @@ $ docker build -f aecid-testsuite/Dockerfile -t aecid/logdata-anomaly-miner-test
 
 ## Run the unit-tests
 ```
-docker run -m=2G --rm aecid/logdata-anomaly-miner-testing runUnittests
+$ docker run -m=2G --rm aecid/logdata-anomaly-miner-testing runUnittests
 ```
 
 ## Run suspendmode-tests
 ```
-docker run -m=2G --rm aecid/logdata-anomaly-miner-testing runSuspendModeTest
+$ docker run -m=2G --rm aecid/logdata-anomaly-miner-testing runSuspendModeTest
 ```
 
 ## Run a aminerdemo-test
 ```
-docker run -m=2G --rm aecid/logdata-anomaly-miner-testing runAMinerDemo demo/AMiner/demo-config.py
+$ docker run -m=2G --rm aecid/logdata-anomaly-miner-testing runAMinerDemo demo/AMiner/demo-config.py
 ```
 
 
 ## Run a integration-test
 ```
-docker run -m=2G --rm aecid/logdata-anomaly-miner-testing aminerIntegrationTest config.py
+$ docker run -m=2G --rm aecid/logdata-anomaly-miner-testing aminerIntegrationTest config.py
 ```
 
 ## Run coverage-tests
 ```
-docker run -m=2G --rm aecid/logdata-anomaly-miner-testing runCoverageTests
+$ docker run -m=2G --rm aecid/logdata-anomaly-miner-testing runCoverageTests
 ```
 
 ## Run all tests
 ```
-docker run -m=2G --rm aecid/logdata-anomaly-miner-testing ALL
+$ docker run -m=2G --rm aecid/logdata-anomaly-miner-testing ALL
 ```
 
 ## Run a shell inside the container
 ```
-docker run -m=2G -it --rm aecid/logdata-anomaly-miner-testing SHELL
+$ docker run -m=2G -it --rm aecid/logdata-anomaly-miner-testing SHELL
 ```
