@@ -163,7 +163,7 @@ root@user-1:/home/ubuntu/aminer# touch /home/ubuntu/aminer/source/root/usr/lib/l
 
 Edit the file and insert the following detector template:
 
-```
+```python
 import time
 import os
 import logging
@@ -230,7 +230,28 @@ This template class comprises the following parameters in its init method:
 Furthermore, the template class involves the following methods:
 * receive_atom, the main method for processing parsed log data.
 * get_time_trigger_class, a simple method for specifying time triggers.
-* do_timer
-* do_persist
+* do_timer, a method that is automatically executed when the specified time has passed.
+* do_persist, a method for storing learned data on disk so that it can be reloaded in subsequent aminer executions.
+
+To add the SequenceDetector to the aminer analysis pipeline, we have to adjust the configuration. Insert a detector of type SequenceDetector in the Analysis section of the config.yml:
+
+```yaml
+Analysis:
+        - type: "SequenceDetector"
+```
+
+You also have to make sure that the aminer is able to import the newly generated class. For this, open the following file for edit.
+
+```bash
+root@user-1:/home/ubuntu/aminer# vim /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/analysis/__init__.py
+```
+
+The file contains several imports for all analysis component. Add the import for the SequenceDetector as follows at the bottom of the file.
+
+```python
+from aminer.analysis.SequenceDetector import SequenceDetector
+```
+
+
 
 [1] Forrest, S., Hofmeyr, S. A., Somayaji, A., & Longstaff, T. A. (1996, May). A sense of self for unix processes. In Proceedings of the 1996 IEEE Symposium on Security and Privacy (pp. 120-128). IEEE.
