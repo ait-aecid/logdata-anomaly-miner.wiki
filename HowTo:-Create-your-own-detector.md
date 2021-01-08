@@ -91,9 +91,6 @@ Now run the aminer with flags -C to clear any previously learned artifacts and -
 
 ```bash
 root@user-1:/home/ubuntu/aminer# aminer -C -f
-The AMiner persistence directory should not contain any files.
-The AMiner persistence directory should not contain any files.
-The AMiner persistence directory should not contain any files.
 2021-01-08 09:54:18 New path(es) detected
 NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
   /accesslog: b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] "GET /services/portal/ HTTP/1.1" 200 7499 "-" "-"'
@@ -298,5 +295,68 @@ Now everything is set and the aminer can be installed with the modified sources.
 root@user-1:/home/ubuntu# cd /home/ubuntu/aminer
 root@user-1:/home/ubuntu/aminer# sudo ansible-playbook playbook.yml
 ```
+
+Once installation completed successfully, run the aminer as before. You should obtain the following output:
+
+```bash
+root@user-1:/home/ubuntu/aminer# aminer -C -f
+2021-01-08 09:54:18 New path(es) detected
+...
+Detector template received a log atom!
+Detector template received a log atom!
+Detector template received a log atom!
+Detector template received a log atom!
+Detector template received a log atom!
+Detector template received a log atom!
+Detector template received a log atom!
+Detector template received a log atom!
+```
+
+In addition to the output that we already observed before, the aminer prints eight times the debug message "Detector template received a log atom!". This means that each of our input log events was parsed and transmitted to the receive_atom method of the SequenceDetector. Now we can run some analysis methods on that data. But how exactly does the parsed data look like? Well, let's just see by printing out information about each received log atom. Insert the following code in the receive_atom method of the SequenceDetector.
+
+```python
+    def receive_atom(self, log_atom):
+        """Receive a log atom from a source."""
+        print('Detector template received a log atom!')
+        for path, match_element in log_atom.parser_match.get_match_dictionary().items():
+            print(' - ' + str(path) + ': ' + str(match_element.match_string.decode()))
+```
+
+This code lists the paths and corresponding values of the parsed log event. In particular, it makes use of the so-called match_dictionary that holds all match_elements for each path defined in one branch of the parser. We then iterate over all these paths and print the match_string of the match_element for each of the paths. Note that we have to call .decode() on the match_string, since the aminer stores all parsed log data as byte strings to avoid any issues when handling special characters that might occur in parsed logs.
+
+Install and run the aminer as before. You should get the following output (only the final section is shown).
+
+```
+Detector template received a log atom!
+ - /accesslog: 192.168.10.190 - - [29/Feb/2020:14:05:57 +0000] "POST /nag/task/save.php HTTP/1.1" 200 8754 "-" "-"
+ - /accesslog/host: 192.168.10.190
+ - /accesslog/sp0:  
+ - /accesslog/ident: -
+ - /accesslog/sp1:  
+ - /accesslog/user: -
+ - /accesslog/sp2:  
+ - /accesslog/time_model: [29/Feb/2020:14:05:57 +0000]
+ - /accesslog/sp3:  "
+ - /accesslog/method: POST
+ - /accesslog/sp4:  
+ - /accesslog/request: /nag/task/save.php
+ - /accesslog/sp5:  HTTP/
+ - /accesslog/version: 1.1
+ - /accesslog/sp6: " 
+ - /accesslog/status: 200
+ - /accesslog/sp7:  
+ - /accesslog/size: 8754
+ - /accesslog/sp8:  "-" "
+ - /accesslog/useragent: -
+ - /accesslog/sp9: "
+ - /accesslog/time_model/time: [29/Feb/2020:14:05:57 
+ - /accesslog/time_model/sign: +
+ - /accesslog/time_model/tz: 0000
+ - /accesslog/time_model/bracket: ]
+```
+
+This output shows that all information about the log data has successfully been parsed. Note that the path /accesslog/request holds the match_value /nag/task/save.php, which is one of the values we used in our example above. Since these are the token we are interested in, we need to analyze the path /accesslog/request. Check your config.yml - we have already defined this path as a parameter value there! We can therefore use the parameter target_path_list, which is mapped to the paths parameter of the config.yml according to the YamlConfig.py, to filter our analysis procedure. 
+
+Let's try this out.
 
 [1] Forrest, S., Hofmeyr, S. A., Somayaji, A., & Longstaff, T. A. (1996, May). A sense of self for unix processes. In Proceedings of the 1996 IEEE Symposium on Security and Privacy (pp. 120-128). IEEE.
