@@ -242,7 +242,7 @@ Note that at this point, the receive_atom method only contains a single debug pr
 ```yaml
 Analysis:
         - type: "SequenceDetector"
-          paths: ["/accesslog/request_model"]
+          paths: ["/accesslog/request"]
           seq_len: 3
           learn_mode: True
 ```
@@ -303,6 +303,7 @@ root@user-1:/home/ubuntu/aminer# aminer -C -f
 2021-01-08 09:54:18 New path(es) detected
 ...
 Detector template received a log atom!
+...
 Detector template received a log atom!
 Detector template received a log atom!
 Detector template received a log atom!
@@ -361,12 +362,60 @@ Let's try this out. Since our desired path is the first and only element of targ
 
 ```python
     def receive_atom(self, log_atom):
-        """Receive a log atom from a source."""
-        print('Detector template received a log atom!')
-        for path, match_element in log_atom.parser_match.get_match_dictionary().items():
-            print(' - ' + str(path) + ': ' + str(match_element.match_object.decode()))
+        match_element = log_atom.parser_match.get_match_dictionary().get(self.target_path_list[0])
+        if match_element is not None:
+            print(match_element.match_object.decode())
 ```
 
-Note that target_path_list does not necessarily only contain a single path, but possibly more than one. In this case, we want to analyze the combined occurrence sequences of all match_objects that correspond to the desired paths. This could come in handy when one match_object alone is not sufficient to describe the event. In our example, we could add the request method, e.g., GET, POST, etc., as a second path. This means that the occurrence of GET /nag/ would be different to the occurrence of POST /nag/, and therefore allow to learn more specific sequences. Alright, let's look at some code.
+And running the aminer with this code yields the following results:
+
+```
+/services/portal/
+...
+/nag/
+/nag/task/save.php
+/services/portal/
+/kronolith/
+/services/portal/
+/nag/
+/nag/task/save.php
+```
+
+We successfully got our values that we want to analyze! However, note that target_path_list does not necessarily only contain a single path, but possibly more than one. In this case, we want to analyze the combined occurrence sequences of all match_objects that correspond to the desired paths. This could come in handy when one match_object alone is not sufficient to describe the event. In our example, we could add the request method, e.g., GET, POST, etc., as a second path. This means that the occurrence of GET /nag/ would be different to the occurrence of POST /nag/, and therefore allow to learn more specific sequences. Alright, so let's adjust the code once more.
+
+```python
+    def receive_atom(self, log_atom):
+        match_element = log_atom.parser_match.get_match_dictionary().get(self.target_path_list[0])
+        if match_element is not None:
+            print(match_element.match_object.decode())
+```
+
+To check whether this code works as expected, we should add another path in the config. As mentioned before, we want to use the request method in addition to the request itself. This should look like this:
+
+```yaml
+Analysis:
+        - type: "SequenceDetector"
+          paths: ["/accesslog/method", "/accesslog/request"]
+          seq_len: 3
+          learn_mode: True
+```
+
+Running the aminer with this method will yield the following output:
+
+```
+('0', '/services/portal/')
+...
+('0', '/nag/')
+('1', '/nag/task/save.php')
+('0', '/services/portal/')
+('0', '/kronolith/')
+('0', '/services/portal/')
+('0', '/nag/')
+('1', '/nag/task/save.php')
+```
+
+So, what happened here? Well, the aminer replaces the match_object with something that is easy to handle - in this case, the index of a list. When you open the ApacheAccessModel that is used to parse the data, you will find that the all allowed request methods are stored in a list. Therefore, the aminer uses '0' for GET and '1' for POST requests. But that's okay, since we are still able to differentiate them. Also, our code created tupels containing the request method along with the request for each log line! Fantastic! Now we can finally get to the sequence generation!
+
+
 
 [1] Forrest, S., Hofmeyr, S. A., Somayaji, A., & Longstaff, T. A. (1996, May). A sense of self for unix processes. In Proceedings of the 1996 IEEE Symposium on Security and Privacy (pp. 120-128). IEEE.
