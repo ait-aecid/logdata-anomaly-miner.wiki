@@ -87,4 +87,150 @@ EventHandlers:
           type: "StreamPrinterEventHandler"
 ```
 
-[1] S. Forrest, S. Hofmeyr, A. SoMayaji, and T. Longstaff, “A sense of self for Unix processes,” in Security and Privacy, 1996. Proceedings., 1996 IEEE Symposium on, May. 1996, pp. 120–128.
+Now run the aminer with flags -C to clear any previously learned artifacts and -f to start from the beginning of the file to get the following results:
+
+```bash
+root@user-1:/home/ubuntu/aminer# aminer -C -f
+The AMiner persistence directory should not contain any files.
+The AMiner persistence directory should not contain any files.
+The AMiner persistence directory should not contain any files.
+2021-01-08 09:54:18 New path(es) detected
+NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
+  /accesslog: b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] "GET /services/portal/ HTTP/1.1" 200 7499 "-" "-"'
+  /accesslog/host: b'192.168.10.190'
+  /accesslog/sp0: b' '
+  /accesslog/ident: b'-'
+  /accesslog/sp1: b' '
+  /accesslog/user: b'-'
+  /accesslog/sp2: b' '
+  /accesslog/time_model: b'[29/Feb/2020:13:58:32 +0000]'
+    /accesslog/time_model/time: 1582984712
+    /accesslog/time_model/sign: 0
+    /accesslog/time_model/tz: 0
+    /accesslog/time_model/bracket: b']'
+  /accesslog/sp3: b' "'
+  /accesslog/method: 0
+  /accesslog/sp4: b' '
+  /accesslog/request: b'/services/portal/'
+  /accesslog/sp5: b' HTTP/'
+  /accesslog/version: b'1.1'
+  /accesslog/sp6: b'" '
+  /accesslog/status: 200
+  /accesslog/sp7: b' '
+  /accesslog/size: 7499
+  /accesslog/sp8: b' "-" "'
+  /accesslog/useragent: b'-'
+  /accesslog/sp9: b'"'
+['/accesslog', '/accesslog/host', '/accesslog/sp0', '/accesslog/ident', '/accesslog/sp1', '/accesslog/user', '/accesslog/sp2', '/accesslog/time_model', '/accesslog/sp3', '/accesslog/method', '/accesslog/sp4', '/accesslog/request', '/accesslog/sp5', '/accesslog/version', '/accesslog/sp6', '/accesslog/status', '/accesslog/sp7', '/accesslog/size', '/accesslog/sp8', '/accesslog/useragent', '/accesslog/sp9', '/accesslog/time_model/time', '/accesslog/time_model/sign', '/accesslog/time_model/tz', '/accesslog/time_model/bracket']
+b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] "GET /services/portal/ HTTP/1.1" 200 7499 "-" "-"'
+
+2021-01-08 09:54:18 New value(s) detected
+NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
+  /accesslog: b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] "GET /services/portal/ HTTP/1.1" 200 7499 "-" "-"'
+  /accesslog/host: b'192.168.10.190'
+  /accesslog/sp0: b' '
+  /accesslog/ident: b'-'
+  /accesslog/sp1: b' '
+  /accesslog/user: b'-'
+  /accesslog/sp2: b' '
+  /accesslog/time_model: b'[29/Feb/2020:13:58:32 +0000]'
+    /accesslog/time_model/time: 1582984712
+    /accesslog/time_model/sign: 0
+    /accesslog/time_model/tz: 0
+    /accesslog/time_model/bracket: b']'
+  /accesslog/sp3: b' "'
+  /accesslog/method: 0
+  /accesslog/sp4: b' '
+  /accesslog/request: b'/services/portal/'
+  /accesslog/sp5: b' HTTP/'
+  /accesslog/version: b'1.1'
+  /accesslog/sp6: b'" '
+  /accesslog/status: 200
+  /accesslog/sp7: b' '
+  /accesslog/size: 7499
+  /accesslog/sp8: b' "-" "'
+  /accesslog/useragent: b'-'
+  /accesslog/sp9: b'"'
+{'/accesslog/status': 200}
+b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] "GET /services/portal/ HTTP/1.1" 200 7499 "-" "-"'
+```
+
+The aminer detected a new type of log event (NewMatchPathValueDetector) and the value 200 for the status (NewMatchPathValueDetector). Great! Now it's time to create our own detector. We start by creating the following file:
+
+```bash
+root@user-1:/home/ubuntu/aminer# touch /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/analysis/SequenceDetector.py
+```
+
+Edit the file and insert the following detector template:
+
+```
+import time
+import os
+import logging
+
+from aminer import AMinerConfig
+from aminer.AMinerConfig import STAT_LEVEL, STAT_LOG_NAME
+from aminer.AnalysisChild import AnalysisContext
+from aminer.events import EventSourceInterface
+from aminer.input import AtomHandlerInterface
+from aminer.util import PersistenceUtil
+from aminer.util import TimeTriggeredComponentInterface
+from aminer.analysis import CONFIG_KEY_LOG_LINE_PREFIX
+
+
+class SequenceDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, EventSourceInterface):
+    """This class creates events when new value sequences were found."""
+
+    def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, persistence_id='Default', auto_include_flag=False,
+                 output_log_line=True):
+        """Initialize the detector."""
+        self.target_path_list = target_path_list
+        self.anomaly_event_handlers = anomaly_event_handlers
+        self.auto_include_flag = auto_include_flag
+        self.next_persist_time = None
+        self.output_log_line = output_log_line
+        self.aminer_config = aminer_config
+        self.persistence_id = persistence_id
+
+    def receive_atom(self, log_atom):
+        """Receive a log atom from a source."""
+        pass
+
+    def get_time_trigger_class(self):
+        """
+        Get the trigger class this component should be registered for.
+        This trigger is used only for persistence, so real-time triggering is needed.
+        """
+        return AnalysisContext.TIME_TRIGGER_CLASS_REALTIME
+
+    def do_timer(self, trigger_time):
+        """Check current ruleset should be persisted."""
+        if self.next_persist_time is None:
+            return 600
+
+        delta = self.next_persist_time - trigger_time
+        if delta < 0:
+            self.do_persist()
+            delta = 600
+        return delta
+
+    def do_persist(self):
+        """Immediately write persistence data to storage."""
+        pass
+```
+
+This template class comprises the following parameters in its init method:
+* aminer_config, which contains information from the config that we just created before.
+* target_path_list, a list of parser paths to be analyzed by the detector.
+* anomaly_event_handlers, a list of event handlers that process generated anomalies.
+* persistence_id='Default', the name of the file holding the learned data.
+* auto_include_flag=False, a flag that indicates whether training or detection mode is active.
+* output_log_line=True, a flag that indicates whether additional log information should be printed.
+
+Furthermore, the template class involves the following methods:
+* receive_atom, the main method for processing parsed log data.
+* get_time_trigger_class, a simple method for specifying time triggers.
+* do_timer
+* do_persist
+
+[1] Forrest, S., Hofmeyr, S. A., Somayaji, A., & Longstaff, T. A. (1996, May). A sense of self for unix processes. In Proceedings of the 1996 IEEE Symposium on Security and Privacy (pp. 120-128). IEEE.
