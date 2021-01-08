@@ -181,7 +181,7 @@ from aminer.analysis import CONFIG_KEY_LOG_LINE_PREFIX
 class SequenceDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, EventSourceInterface):
     """This class creates events when new value sequences were found."""
 
-    def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, persistence_id='Default', auto_include_flag=False,
+    def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, seq_len, persistence_id='Default', auto_include_flag=False,
                  output_log_line=True):
         """Initialize the detector."""
         self.target_path_list = target_path_list
@@ -190,11 +190,12 @@ class SequenceDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, Ev
         self.next_persist_time = None
         self.output_log_line = output_log_line
         self.aminer_config = aminer_config
+        self.seq_len = seq_len
         self.persistence_id = persistence_id
 
     def receive_atom(self, log_atom):
         """Receive a log atom from a source."""
-        pass
+        print('Detector template received a log atom!')
 
     def get_time_trigger_class(self):
         """
@@ -217,12 +218,17 @@ class SequenceDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, Ev
     def do_persist(self):
         """Immediately write persistence data to storage."""
         pass
+
+    def allowlist_event(self):
+        """Allowlist an event."""
+        pass
 ```
 
 This template class comprises the following parameters in its init method:
 * aminer_config, which contains information from the config that we just created before.
 * target_path_list, a list of parser paths to be analyzed by the detector.
 * anomaly_event_handlers, a list of event handlers that process generated anomalies.
+* seq_len, the length of the subsequences to be learned.
 * persistence_id='Default', the name of the file holding the learned data.
 * auto_include_flag=False, a flag that indicates whether training or detection mode is active.
 * output_log_line=True, a flag that indicates whether additional log information should be printed.
@@ -232,13 +238,19 @@ Furthermore, the template class involves the following methods:
 * get_time_trigger_class, a simple method for specifying time triggers.
 * do_timer, a method that is automatically executed when the specified time has passed.
 * do_persist, a method for storing learned data on disk so that it can be reloaded in subsequent aminer executions.
+* allowlist_event, a method for injecting values to the learned data at runtime.
 
-To add the SequenceDetector to the aminer analysis pipeline, we have to adjust the configuration. Insert a detector of type SequenceDetector in the Analysis section of the config.yml:
+Note that at this point, the receive_atom method only contains a single debug print command that we will use to test the setup. To add the SequenceDetector to the aminer analysis pipeline, we have to adjust the configuration. Insert a detector of type SequenceDetector in the Analysis section of the config.yml:
 
 ```yaml
 Analysis:
         - type: "SequenceDetector"
+          paths: ["/accesslog/request_model"]
+          seq_len: 3
+          learn_mode: True
 ```
+
+We pass three parameters to the SequenceDetector: The paths to be analyzed, which is set to the path of the request in the log event. The length of the sequence, which we set to 3 to correspond to our example above. Finally, we set the learn_mode to true, indicating that we want to build our model and not just detect anomalies.
 
 You also have to make sure that the aminer is able to import the newly generated class. For this, open the following file for edit.
 
@@ -252,6 +264,39 @@ The file contains several imports for all analysis component. Add the import for
 from aminer.analysis.SequenceDetector import SequenceDetector
 ```
 
+When parsing the config.yml, the aminer needs to know how to interpret the parameters. First, open the YamlSchema.py as follows.
 
+```bash
+root@user-1:/home/ubuntu/aminer# vim /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/YamlSchema.py 
+```
+
+Locate the 'Analysis' section that comprises all parameters of analysis components. There are already a high number of parameters defined and we can reuse them for our component. The SequenceDetector only introduces one new parameter: seq_len. Anywhere in the parameters of the 'Analysis' section, add a definition for that parameter as follows.
+
+```
+'seq_len': {'type': 'integer', 'required': False, 'default': 3},
+```
+
+It is also necessary to tell the aminer to which analysis component this parameter belongs. For this, open the YamlConfig.py using the following command.
+
+```bash
+root@user-1:/home/ubuntu/aminer# vim /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/YamlConfig.py
+```
+
+Again, locate the section where analysis components are defined in the method build_analysis_components. There is a large structure consisting of several elif statements, one for each analysis component. Add a new elif block for our SequenceDetector anywhere in this structure:
+
+```python
+elif item['type'].name == 'SequenceDetector':
+                tmp_analyser = func(analysis_context.aminer_config, item['paths'], anomaly_event_handlers, persistence_id=item['persistence_id'],
+                                    seq_len=item['seq_len'], auto_include_flag=learn, output_log_line=item['output_logline'])
+```
+
+This line takes the parameters defined by the YamlSchema.py and passes it to the python classes. For example, the parameter seq_len is set to the value of the item 'seq_len' that will be defined in the config.yml.
+
+Now everything is set and the aminer can be installed with the modified sources. As before, execute the following commands to install the aminer. The old installation is automatically replaced.
+
+```bash
+root@user-1:/home/ubuntu# cd /home/ubuntu/aminer
+root@user-1:/home/ubuntu/aminer# sudo ansible-playbook playbook.yml
+```
 
 [1] Forrest, S., Hofmeyr, S. A., Somayaji, A., & Longstaff, T. A. (1996, May). A sense of self for unix processes. In Proceedings of the 1996 IEEE Symposium on Security and Privacy (pp. 120-128). IEEE.
