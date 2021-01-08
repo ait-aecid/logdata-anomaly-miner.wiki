@@ -400,6 +400,30 @@ Analysis:
           learn_mode: True
 ```
 
+We update the code as follows. We iterate over all paths specified in the target_path_list and see if we can find them in the match_dictionary. As long as we find match_elements, we want to append their values to a list. Depending on whether the match_object is a byte string or not, we decode them and then add them to the values array. Once this is done and at least one values has been found, we print the result.
+
+```python
+    def receive_atom(self, log_atom):
+        """Receive a log atom from a source."""
+        values = []
+        all_values_none = True
+        for path in self.target_path_list:
+            match = log_atom.parser_match.get_match_dictionary().get(path)
+            if match is None:
+                continue
+            if isinstance(match.match_object, bytes):
+                value = match.match_object.decode()
+            else:
+                value = str(match.match_object)
+            if value is not None:
+                all_values_none = False
+            values.append(value)
+        if all_values_none is True:
+            return
+        log_event = tuple(values)
+        print(log_event)
+```
+
 Running the aminer with this method will yield the following output:
 
 ```
@@ -414,8 +438,34 @@ Running the aminer with this method will yield the following output:
 ('1', '/nag/task/save.php')
 ```
 
-So, what happened here? Well, the aminer replaces the match_object with something that is easy to handle - in this case, the index of a list. When you open the ApacheAccessModel that is used to parse the data, you will find that the all allowed request methods are stored in a list. Therefore, the aminer uses '0' for GET and '1' for POST requests. But that's okay, since we are still able to differentiate them. Also, our code created tupels containing the request method along with the request for each log line! Fantastic! Now we can finally get to the sequence generation!
+So, what happened here? Well, the aminer replaces the match_object with something that is easy to handle - in this case, the index of a list. When you open the ApacheAccessModel that is used to parse the data, you will find that the all allowed request methods are stored in a list. Therefore, the aminer uses '0' for GET and '1' for POST requests. But that's okay, since we are still able to differentiate them. Also, our code created tupels containing the request method along with the request for each log line! Fantastic! Now we can finally get to generating some sequences!
 
+First, add a variable with an empty list that stores all the learned sequences. We also need a variable that holds the currently built sequence. Generate both variables in the __init__ method.
 
+```
+self.sequences = []
+self.current_sequence = []
+```
+
+In the receive_method code, delete the final print and replace it with code that incrementally builds the current_sequence. Since the sequence should be of a fixed length, we must check its size and either delete the first entry or not before appending the log_event at the end of the list.
+
+```python
+    def receive_atom(self, log_atom):
+        ...
+        if len(self.current_sequence) < 3:
+            self.current_sequence = self.current_sequence + [log_event]
+            return
+        else:
+            self.current_sequence = self.current_sequence[1:] + [log_event]
+        print(self.current_sequence)
+```
+
+```
+[('0', '/nag/'), ('1', '/nag/task/save.php'), ('0', '/services/portal/')]
+[('1', '/nag/task/save.php'), ('0', '/services/portal/'), ('0', '/kronolith/')]
+[('0', '/services/portal/'), ('0', '/kronolith/'), ('0', '/services/portal/')]
+[('0', '/kronolith/'), ('0', '/services/portal/'), ('0', '/nag/')]
+[('0', '/services/portal/'), ('0', '/nag/'), ('1', '/nag/task/save.php')]
+```
 
 [1] Forrest, S., Hofmeyr, S. A., Somayaji, A., & Longstaff, T. A. (1996, May). A sense of self for unix processes. In Proceedings of the 1996 IEEE Symposium on Security and Privacy (pp. 120-128). IEEE.
