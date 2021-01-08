@@ -319,10 +319,10 @@ In addition to the output that we already observed before, the aminer prints eig
         """Receive a log atom from a source."""
         print('Detector template received a log atom!')
         for path, match_element in log_atom.parser_match.get_match_dictionary().items():
-            print(' - ' + str(path) + ': ' + str(match_element.match_string.decode()))
+            print(' - ' + str(path) + ': ' + str(match_element.match_object.decode()))
 ```
 
-This code lists the paths and corresponding values of the parsed log event. In particular, it makes use of the so-called match_dictionary that holds all match_elements for each path defined in one branch of the parser. We then iterate over all these paths and print the match_string of the match_element for each of the paths. Note that we have to call .decode() on the match_string, since the aminer stores all parsed log data as byte strings to avoid any issues when handling special characters that might occur in parsed logs.
+This code lists the paths and corresponding values of the parsed log event. In particular, it makes use of the so-called match_dictionary that holds all match_elements for each path defined in one branch of the parser. We then iterate over all these paths and print the match_object of the match_element for each of the paths. Note that we have to call .decode() on the match_object, since the aminer stores all parsed log data as byte strings to avoid any issues when handling special characters that might occur in parsed logs.
 
 Install and run the aminer as before. You should get the following output (only the final section is shown).
 
@@ -357,6 +357,16 @@ Detector template received a log atom!
 
 This output shows that all information about the log data has successfully been parsed. Note that the path /accesslog/request holds the match_value /nag/task/save.php, which is one of the values we used in our example above. Since these are the token we are interested in, we need to analyze the path /accesslog/request. Check your config.yml - we have already defined this path as a parameter value there! We can therefore use the parameter target_path_list, which is mapped to the paths parameter of the config.yml according to the YamlConfig.py, to filter our analysis procedure. 
 
-Let's try this out.
+Let's try this out. Since our desired path is the first and only element of target_path_list, we use it to make a lookup in the match_dictionary. When a match_element is found, we just print the match_object as before. The code looks as follows:
+
+```python
+    def receive_atom(self, log_atom):
+        """Receive a log atom from a source."""
+        print('Detector template received a log atom!')
+        for path, match_element in log_atom.parser_match.get_match_dictionary().items():
+            print(' - ' + str(path) + ': ' + str(match_element.match_object.decode()))
+```
+
+Note that target_path_list does not necessarily only contain a single path, but possibly more than one. In this case, we want to analyze the combined occurrence sequences of all match_objects that correspond to the desired paths. This could come in handy when one match_object alone is not sufficient to describe the event. In our example, we could add the request method, e.g., GET, POST, etc., as a second path. This means that the occurrence of GET /nag/ would be different to the occurrence of POST /nag/, and therefore allow to learn more specific sequences. Alright, let's look at some code.
 
 [1] Forrest, S., Hofmeyr, S. A., Somayaji, A., & Longstaff, T. A. (1996, May). A sense of self for unix processes. In Proceedings of the 1996 IEEE Symposium on Security and Privacy (pp. 120-128). IEEE.
