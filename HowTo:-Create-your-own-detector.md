@@ -440,11 +440,11 @@ Running the aminer with this method will yield the following output:
 
 So, what happened here? Well, the aminer replaces the match_object with something that is easy to handle - in this case, the index of a list. When you open the ApacheAccessModel that is used to parse the data, you will find that the all allowed request methods are stored in a list. Therefore, the aminer uses '0' for GET and '1' for POST requests. But that's okay, since we are still able to differentiate them. Also, our code created tupels containing the request method along with the request for each log line! Fantastic! Now we can finally get to generating some sequences!
 
-First, add a variable with an empty list that stores all the learned sequences. We also need a variable that holds the currently built sequence. Generate both variables in the __init__ method.
+First, add a variable with an empty set that stores all the learned sequences. We also need a variable that holds the currently built sequence. Generate both variables in the __init__ method.
 
 ```
-self.sequences = []
-self.current_sequence = []
+self.sequences = set()
+self.current_sequence = ()
 ```
 
 In the receive_method code, delete the final print and replace it with code that incrementally builds the current_sequence. Since the sequence should be of a fixed length, we must check its size and either delete the first entry or not before appending the log_event at the end of the list.
@@ -452,20 +452,69 @@ In the receive_method code, delete the final print and replace it with code that
 ```python
     def receive_atom(self, log_atom):
         ...
-        if len(self.current_sequence) < 3:
-            self.current_sequence = self.current_sequence + [log_event]
-            return
+        if len(self.current_sequence) < self.seq_len:
+            self.current_sequence += (log_event,)
+            if len(self.current_sequence) != self.seq_len:
+                return
         else:
-            self.current_sequence = self.current_sequence[1:] + [log_event]
+            self.current_sequence = self.current_sequence[1:] + (log_event,)
         print(self.current_sequence)
 ```
 
 ```
-[('0', '/nag/'), ('1', '/nag/task/save.php'), ('0', '/services/portal/')]
-[('1', '/nag/task/save.php'), ('0', '/services/portal/'), ('0', '/kronolith/')]
-[('0', '/services/portal/'), ('0', '/kronolith/'), ('0', '/services/portal/')]
-[('0', '/kronolith/'), ('0', '/services/portal/'), ('0', '/nag/')]
-[('0', '/services/portal/'), ('0', '/nag/'), ('1', '/nag/task/save.php')]
+(('0', '/services/portal/'), ('0', '/nag/'), ('1', '/nag/task/save.php'))
+(('0', '/nag/'), ('1', '/nag/task/save.php'), ('0', '/services/portal/'))
+(('1', '/nag/task/save.php'), ('0', '/services/portal/'), ('0', '/kronolith/'))
+(('0', '/services/portal/'), ('0', '/kronolith/'), ('0', '/services/portal/'))
+(('0', '/kronolith/'), ('0', '/services/portal/'), ('0', '/nag/'))
+(('0', '/services/portal/'), ('0', '/nag/'), ('1', '/nag/task/save.php'))
 ```
+
+Looks like we have our sequences! All that's left to do is to check whether a sequence has been observed before or not. In case that it is new, we want to report that we found an anomaly and add it to the set of known sequences, assuming that we are still training our detector. In detection mode, we do not want to learn the sequence so that we are able to detect it again in future runs. The following code therefore checks whether the sequence is new and adds it to the set of known sequences if necessary, before reporting the anomaly. Just append it to the existing code.
+
+```python
+    def receive_atom(self, log_atom):
+        ...
+        if self.current_sequence not in self.sequences:
+            if self.auto_include_flag is True:
+                self.sequences.add(self.current_sequence)
+            print('Anomaly found!')
+```
+
+And now we run it again:
+
+```
+(('0', '/services/portal/'), ('0', '/nag/'), ('1', '/nag/task/save.php'))
+Anomaly found!
+(('0', '/nag/'), ('1', '/nag/task/save.php'), ('0', '/services/portal/'))
+Anomaly found!
+(('1', '/nag/task/save.php'), ('0', '/services/portal/'), ('0', '/kronolith/'))
+Anomaly found!
+(('0', '/services/portal/'), ('0', '/kronolith/'), ('0', '/services/portal/'))
+Anomaly found!
+(('0', '/kronolith/'), ('0', '/services/portal/'), ('0', '/nag/'))
+Anomaly found!
+(('0', '/services/portal/'), ('0', '/nag/'), ('1', '/nag/task/save.php'))
+```
+
+As expected, the aminer reports a lot of anomalies in the beginning, since no sequences are known. However, the last sequence is the same as the first sequence, and therefore no "Anomaly found!" message is printed. Seems to work! But we can easily do some more testing. While the aminer is running, just append new lines to the input log file using the commands below. The aminer waits for new lines and will immediately process them.
+
+```bash
+root@user-1:~# echo "192.168.10.190 - - [29/Feb/2020:14:10:35 +0000] \"GET /services/portal/ HTTP/1.1\" 200 4345 \"-\" \"-\"" >> /home/ubuntu/access.log 
+root@user-1:~# echo "192.168.10.190 - - [29/Feb/2020:14:10:45 +0000] \"GET /kronolith/ HTTP/1.1\" 200 3452 \"-\" \"-\"" >> /home/ubuntu/access.log 
+root@user-1:~# echo "192.168.10.190 - - [29/Feb/2020:14:10:54 +0000] \"GET /nag/ HTTP/1.1\" 200 25623 \"-\" \"-\"" >> /home/ubuntu/access.log
+```
+
+The first two lines fit our known sequences, i.e., the last POST /nag/task/save.php is followed by a GET /services/portal/ and a GET /kronolith/. However, the next GET /nag/ yields a new sequence that is detected as an anomaly. The output should look like this:
+
+```
+...
+(('0', '/nag/'), ('1', '/nag/task/save.php'), ('0', '/services/portal/'))
+(('1', '/nag/task/save.php'), ('0', '/services/portal/'), ('0', '/kronolith/'))
+(('0', '/services/portal/'), ('0', '/kronolith/'), ('0', '/nag/'))
+Anomaly found!
+```
+
+TODO: build and print anomaly, persist and load data.
 
 [1] Forrest, S., Hofmeyr, S. A., Somayaji, A., & Longstaff, T. A. (1996, May). A sense of self for unix processes. In Proceedings of the 1996 IEEE Symposium on Security and Privacy (pp. 120-128). IEEE.
