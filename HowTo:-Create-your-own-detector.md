@@ -51,8 +51,7 @@ root@user-1:/home/ubuntu# ./aminer_install.sh "https://github.com/ait-aecid/logd
 You will now find the aminer sources in /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner. Every time you change something in these sources, reinstall the aminer with the following commands:
 
 ```bash
-root@user-1:/home/ubuntu# cd /home/ubuntu/aminer
-root@user-1:/home/ubuntu/aminer# sudo ansible-playbook playbook.yml
+root@user-1:/home/ubuntu/aminer# sudo ansible-playbook /home/ubuntu/aminer/playbook.yml
 ```
 
 This will install the aminer from the sources located in /home/ubuntu/aminer. Now make sure that the aminer runs as expected. We will use the same parsing model as in the Getting Started:
@@ -224,7 +223,7 @@ NewMatchPathValueDetector: "NewMatchPathValueDetector3" (1 lines)
 }
 ```
 
-The aminer detected a new type of log event (NewMatchPathValueDetector) and the value 200 for the status (NewMatchPathValueDetector). Great! Now it's time to create our own detector. We start by creating the following file:
+In the following, whenever we do any changes to the code and then start the aminer, make sure to execute the commands `sudo ansible-playbook /home/ubuntu/aminer/playbook.yml` followed by `aminer -C -f`. The output shows that the aminer detected a new type of log event (NewMatchPathValueDetector) and the value 200 for the status (NewMatchPathValueDetector). Great! Now it's time to create our own detector. We start by creating the following file:
 
 ```bash
 root@user-1:/home/ubuntu/aminer# touch /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/analysis/SequenceDetector.py
@@ -261,6 +260,9 @@ class SequenceDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, Ev
         self.aminer_config = aminer_config
         self.seq_len = seq_len
         self.persistence_id = persistence_id
+
+        PersistenceUtil.add_persistable_component(self)
+        self.persistence_file_name = AMinerConfig.build_persistence_file_name(aminer_config, self.__class__.__name__, persistence_id)
 
     def receive_atom(self, log_atom):
         """Receive a log atom from a source."""
@@ -651,5 +653,21 @@ SequenceDetector: "SequenceDetector2" (1 lines)
 ```
 
 As expected, the output now consist of valid json objects that contain the information we provided. These json objects could now be forwared to SIEMs for further analysis using the KafkaEventHandler, however, this is a topic for another wiki. Our detector is still not complete! One of features of the aminer is that the knowledge base that is learned during the training phase can be stored to disk and reused as well as extended in subsequent runs of the aminer. To do this, we have to implement the do_persist method as follows.
+
+```python
+    def do_persist(self):
+        """Immediately write persistence data to storage."""
+        PersistenceUtil.store_json(self.persistence_file_name, list(self.sequences))
+        self.next_persist_time = None
+```
+
+Whenever this method is called, the PersistenceUtil component stores the learned sequences in the file persistence_file_name. Also make sure that the line `PersistenceUtil.add_persistable_component(self)` is present in the __init__ method as in the detector template. We now run the aminer again and check whether the data is written as expected. For this, view the following file.
+
+```bash
+    def do_persist(self):
+        """Immediately write persistence data to storage."""
+        PersistenceUtil.store_json(self.persistence_file_name, list(self.sequences))
+        self.next_persist_time = None
+```
 
 [1] Forrest, S., Hofmeyr, S. A., Somayaji, A., & Longstaff, T. A. (1996, May). A sense of self for unix processes. In Proceedings of the 1996 IEEE Symposium on Security and Privacy (pp. 120-128). IEEE.
