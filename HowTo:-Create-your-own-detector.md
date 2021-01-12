@@ -61,7 +61,7 @@ This will install the aminer from the sources located in /home/ubuntu/aminer. No
 root@user-1:/home/ubuntu# sudo ln -s /etc/aminer/conf-available/generic/ApacheAccessModel.py /etc/aminer/conf-enabled/
 ```
 
-And we also use the same configuration as in the Getting Started. Create and edit the file /etc/aminer/config.yml and insert the following code:
+And we also use the same configuration as in the Getting Started, with the addition that we set `json: True` in the EventHandlers section. Create and edit the file /etc/aminer/config.yml and insert the following code:
 
 ```yaml
 LearnMode: True # optional
@@ -84,6 +84,7 @@ Analysis:
 
 EventHandlers:
         - id: "stpe"
+          json: True
           type: "StreamPrinterEventHandler"
 ```
 
@@ -91,65 +92,136 @@ Now run the aminer with flags -C to clear any previously learned artifacts and -
 
 ```bash
 root@user-1:/home/ubuntu/aminer# aminer -C -f
-2021-01-08 09:54:18 New path(es) detected
+2021-01-12 15:11:10 New path(es) detected
 NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
-  /accesslog: b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] "GET /services/portal/ HTTP/1.1" 200 7499 "-" "-"'
-  /accesslog/host: b'192.168.10.190'
-  /accesslog/sp0: b' '
-  /accesslog/ident: b'-'
-  /accesslog/sp1: b' '
-  /accesslog/user: b'-'
-  /accesslog/sp2: b' '
-  /accesslog/time_model: b'[29/Feb/2020:13:58:32 +0000]'
-    /accesslog/time_model/time: 1582984712
-    /accesslog/time_model/sign: 0
-    /accesslog/time_model/tz: 0
-    /accesslog/time_model/bracket: b']'
-  /accesslog/sp3: b' "'
-  /accesslog/method: 0
-  /accesslog/sp4: b' '
-  /accesslog/request: b'/services/portal/'
-  /accesslog/sp5: b' HTTP/'
-  /accesslog/version: b'1.1'
-  /accesslog/sp6: b'" '
-  /accesslog/status: 200
-  /accesslog/sp7: b' '
-  /accesslog/size: 7499
-  /accesslog/sp8: b' "-" "'
-  /accesslog/useragent: b'-'
-  /accesslog/sp9: b'"'
-['/accesslog', '/accesslog/host', '/accesslog/sp0', '/accesslog/ident', '/accesslog/sp1', '/accesslog/user', '/accesslog/sp2', '/accesslog/time_model', '/accesslog/sp3', '/accesslog/method', '/accesslog/sp4', '/accesslog/request', '/accesslog/sp5', '/accesslog/version', '/accesslog/sp6', '/accesslog/status', '/accesslog/sp7', '/accesslog/size', '/accesslog/sp8', '/accesslog/useragent', '/accesslog/sp9', '/accesslog/time_model/time', '/accesslog/time_model/sign', '/accesslog/time_model/tz', '/accesslog/time_model/bracket']
-b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] "GET /services/portal/ HTTP/1.1" 200 7499 "-" "-"'
+  {
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": 1,
+    "AnalysisComponentType": "NewMatchPathDetector",
+    "AnalysisComponentName": "DefaultNewMatchPathDetector",
+    "Message": "New path(es) detected",
+    "PersistenceFileName": "Default",
+    "AffectedLogAtomPaths": [
+      "/accesslog",
+      "/accesslog/host",
+      "/accesslog/sp0",
+      "/accesslog/ident",
+      "/accesslog/sp1",
+      "/accesslog/user",
+      "/accesslog/sp2",
+      "/accesslog/time_model",
+      "/accesslog/sp3",
+      "/accesslog/method",
+      "/accesslog/sp4",
+      "/accesslog/request",
+      "/accesslog/sp5",
+      "/accesslog/version",
+      "/accesslog/sp6",
+      "/accesslog/status",
+      "/accesslog/sp7",
+      "/accesslog/size",
+      "/accesslog/sp8",
+      "/accesslog/useragent",
+      "/accesslog/sp9",
+      "/accesslog/time_model/time",
+      "/accesslog/time_model/sign",
+      "/accesslog/time_model/tz",
+      "/accesslog/time_model/bracket"
+    ],
+    "ParsedLogAtom": {
+      "/accesslog": "192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\"",
+      "/accesslog/host": "192.168.10.190",
+      "/accesslog/sp0": " ",
+      "/accesslog/ident": "-",
+      "/accesslog/sp1": " ",
+      "/accesslog/user": "-",
+      "/accesslog/sp2": " ",
+      "/accesslog/time_model": "[29/Feb/2020:13:58:32 +0000]",
+      "/accesslog/sp3": " \"",
+      "/accesslog/method": 0,
+      "/accesslog/sp4": " ",
+      "/accesslog/request": "/services/portal/",
+      "/accesslog/sp5": " HTTP/",
+      "/accesslog/version": "1.1",
+      "/accesslog/sp6": "\" ",
+      "/accesslog/status": 200,
+      "/accesslog/sp7": " ",
+      "/accesslog/size": 7499,
+      "/accesslog/sp8": " \"-\" \"",
+      "/accesslog/useragent": "-",
+      "/accesslog/sp9": "\"",
+      "/accesslog/time_model/time": 1582984712,
+      "/accesslog/time_model/sign": 0,
+      "/accesslog/time_model/tz": 0,
+      "/accesslog/time_model/bracket": "]"
+    }
+  },
+  "LogData": {
+    "RawLogData": [
+      "192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\""
+    ],
+    "Timestamps": [
+      1610464270.7
+    ],
+    "LogLinesCount": 1,
+    "AnnotatedMatchElement": "/accesslog: b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\"'\n  /accesslog/host: b'192.168.10.190'\n  /accesslog/sp0: b' '\n  /accesslog/ident: b'-'\n  /accesslog/sp1: b' '\n  /accesslog/user: b'-'\n  /accesslog/sp2: b' '\n  /accesslog/time_model: b'[29/Feb/2020:13:58:32 +0000]'\n    /accesslog/time_model/time: 1582984712\n    /accesslog/time_model/sign: 0\n    /accesslog/time_model/tz: 0\n    /accesslog/time_model/bracket: b']'\n  /accesslog/sp3: b' \"'\n  /accesslog/method: 0\n  /accesslog/sp4: b' '\n  /accesslog/request: b'/services/portal/'\n  /accesslog/sp5: b' HTTP/'\n  /accesslog/version: b'1.1'\n  /accesslog/sp6: b'\" '\n  /accesslog/status: 200\n  /accesslog/sp7: b' '\n  /accesslog/size: 7499\n  /accesslog/sp8: b' \"-\" \"'\n  /accesslog/useragent: b'-'\n  /accesslog/sp9: b'\"'"
+  }
+}
 
-2021-01-08 09:54:18 New value(s) detected
-NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
-  /accesslog: b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] "GET /services/portal/ HTTP/1.1" 200 7499 "-" "-"'
-  /accesslog/host: b'192.168.10.190'
-  /accesslog/sp0: b' '
-  /accesslog/ident: b'-'
-  /accesslog/sp1: b' '
-  /accesslog/user: b'-'
-  /accesslog/sp2: b' '
-  /accesslog/time_model: b'[29/Feb/2020:13:58:32 +0000]'
-    /accesslog/time_model/time: 1582984712
-    /accesslog/time_model/sign: 0
-    /accesslog/time_model/tz: 0
-    /accesslog/time_model/bracket: b']'
-  /accesslog/sp3: b' "'
-  /accesslog/method: 0
-  /accesslog/sp4: b' '
-  /accesslog/request: b'/services/portal/'
-  /accesslog/sp5: b' HTTP/'
-  /accesslog/version: b'1.1'
-  /accesslog/sp6: b'" '
-  /accesslog/status: 200
-  /accesslog/sp7: b' '
-  /accesslog/size: 7499
-  /accesslog/sp8: b' "-" "'
-  /accesslog/useragent: b'-'
-  /accesslog/sp9: b'"'
-{'/accesslog/status': 200}
-b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] "GET /services/portal/ HTTP/1.1" 200 7499 "-" "-"'
+2021-01-12 15:11:10 New value(s) detected
+NewMatchPathValueDetector: "NewMatchPathValueDetector3" (1 lines)
+  {
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": 3,
+    "AnalysisComponentType": "NewMatchPathValueDetector",
+    "AnalysisComponentName": "NewMatchPathValueDetector3",
+    "Message": "New value(s) detected",
+    "PersistenceFileName": "Default",
+    "AffectedLogAtomPaths": [
+      "/accesslog/status"
+    ],
+    "AffectedLogAtomValues": [
+      "200"
+    ],
+    "ParsedLogAtom": {
+      "/accesslog": "192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\"",
+      "/accesslog/host": "192.168.10.190",
+      "/accesslog/sp0": " ",
+      "/accesslog/ident": "-",
+      "/accesslog/sp1": " ",
+      "/accesslog/user": "-",
+      "/accesslog/sp2": " ",
+      "/accesslog/time_model": "[29/Feb/2020:13:58:32 +0000]",
+      "/accesslog/sp3": " \"",
+      "/accesslog/method": 0,
+      "/accesslog/sp4": " ",
+      "/accesslog/request": "/services/portal/",
+      "/accesslog/sp5": " HTTP/",
+      "/accesslog/version": "1.1",
+      "/accesslog/sp6": "\" ",
+      "/accesslog/status": 200,
+      "/accesslog/sp7": " ",
+      "/accesslog/size": 7499,
+      "/accesslog/sp8": " \"-\" \"",
+      "/accesslog/useragent": "-",
+      "/accesslog/sp9": "\"",
+      "/accesslog/time_model/time": 1582984712,
+      "/accesslog/time_model/sign": 0,
+      "/accesslog/time_model/tz": 0,
+      "/accesslog/time_model/bracket": "]"
+    }
+  },
+  "LogData": {
+    "RawLogData": [
+      "192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\""
+    ],
+    "Timestamps": [
+      1610464270.7
+    ],
+    "LogLinesCount": 1,
+    "AnnotatedMatchElement": "/accesslog: b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\"'\n  /accesslog/host: b'192.168.10.190'\n  /accesslog/sp0: b' '\n  /accesslog/ident: b'-'\n  /accesslog/sp1: b' '\n  /accesslog/user: b'-'\n  /accesslog/sp2: b' '\n  /accesslog/time_model: b'[29/Feb/2020:13:58:32 +0000]'\n    /accesslog/time_model/time: 1582984712\n    /accesslog/time_model/sign: 0\n    /accesslog/time_model/tz: 0\n    /accesslog/time_model/bracket: b']'\n  /accesslog/sp3: b' \"'\n  /accesslog/method: 0\n  /accesslog/sp4: b' '\n  /accesslog/request: b'/services/portal/'\n  /accesslog/sp5: b' HTTP/'\n  /accesslog/version: b'1.1'\n  /accesslog/sp6: b'\" '\n  /accesslog/status: 200\n  /accesslog/sp7: b' '\n  /accesslog/size: 7499\n  /accesslog/sp8: b' \"-\" \"'\n  /accesslog/useragent: b'-'\n  /accesslog/sp9: b'\"'"
+  }
+}
 ```
 
 The aminer detected a new type of log event (NewMatchPathValueDetector) and the value 200 for the status (NewMatchPathValueDetector). Great! Now it's time to create our own detector. We start by creating the following file:
@@ -515,6 +587,69 @@ The first two lines fit our known sequences, i.e., the last POST /nag/task/save.
 Anomaly found!
 ```
 
-TODO: build and print anomaly, persist and load data.
+Our next task is to obtain the output in a standardized format that is understandable for humans and supports automatic processing by programs. Remember that we configured the StreamPrinterEventHandler in the config.yml to produce output in json format. Telling this event handler to output our anomalies as json objects is as simple as calling a method. All we have to do is prepare all the information that we want to output in the json object and pass it to the handler. For this, replace the previous code block that contained the `print('Anomaly found!')` command with the following code.
+
+```python
+        if self.current_sequence not in self.sequences:
+            if self.auto_include_flag is True:
+                self.sequences.add(self.current_sequence)
+            if self.output_log_line:
+                sorted_log_lines = [log_atom.parser_match.match_element.annotate_match('')]
+            else:
+                sorted_log_lines = [log_atom.raw_data]
+            analysis_component = {'AffectedLogAtomPaths': [self.target_path_list], 'AffectedLogAtomValues': list(self.current_sequence)}
+            event_data = {'AnalysisComponent': analysis_component}
+            for listener in self.anomaly_event_handlers:
+                listener.receive_event('Analysis.%s' % self.__class__.__name__, 'New sequence detected', sorted_log_lines, event_data, log_atom, self)
+```
+
+Instead of printing a simple string, we now tell every event handler to output an anomaly in the last line of the code. We provide them with the class name of our detector, a simple message that describes our detection, a list of affected log lines, additional data on the anomaly as event_data, the log_atom that triggered the anomaly, and a reference to our detector. In the lines before that, we define the missing variables: First, we assign the variable sorted_log_lines a fully parsed log line in case that self.output_log_line is True, and the raw log data otherwise. We could store a list with the most recently processed log lines to provide all affected log lines of the sequence, but we will skip that for simplicity. We then define a nested dictionary for the event_data that holds the list of affected paths as well as the list of affected values. That's it! Now we run the aminer again and see how that affected the ouput, which is shown in the following.
+
+```json
+...
+2021-01-12 15:11:10 New sequence detected
+SequenceDetector: "SequenceDetector2" (1 lines)
+  {
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": 2,
+    "AnalysisComponentType": "SequenceDetector",
+    "AnalysisComponentName": "SequenceDetector2",
+    "Message": "New sequence detected",
+    "PersistenceFileName": "Default",
+    "AffectedLogAtomPaths": [
+      [
+        "/accesslog/method",
+        "/accesslog/request"
+      ]
+    ],
+    "AffectedLogAtomValues": [
+      [
+        "0",
+        "/services/portal/"
+      ],
+      [
+        "0",
+        "/kronolith/"
+      ],
+      [
+        "0",
+        "/nag/"
+      ]
+    ]
+  },
+  "LogData": {
+    "RawLogData": [
+      "192.168.10.190 - - [29/Feb/2020:14:00:17 +0000] \"GET /nag/ HTTP/1.1\" 200 25623 \"-\" \"-\""
+    ],
+    "Timestamps": [
+      1610464270.7
+    ],
+    "LogLinesCount": 1,
+    "AnnotatedMatchElement": "/accesslog: b'192.168.10.190 - - [29/Feb/2020:14:00:17 +0000] \"GET /nag/ HTTP/1.1\" 200 25623 \"-\" \"-\"'\n  /accesslog/host: b'192.168.10.190'\n  /accesslog/sp0: b' '\n  /accesslog/ident: b'-'\n  /accesslog/sp1: b' '\n  /accesslog/user: b'-'\n  /accesslog/sp2: b' '\n  /accesslog/time_model: b'[29/Feb/2020:14:00:17 +0000]'\n    /accesslog/time_model/time: 1582984817\n    /accesslog/time_model/sign: 0\n    /accesslog/time_model/tz: 0\n    /accesslog/time_model/bracket: b']'\n  /accesslog/sp3: b' \"'\n  /accesslog/method: 0\n  /accesslog/sp4: b' '\n  /accesslog/request: b'/nag/'\n  /accesslog/sp5: b' HTTP/'\n  /accesslog/version: b'1.1'\n  /accesslog/sp6: b'\" '\n  /accesslog/status: 200\n  /accesslog/sp7: b' '\n  /accesslog/size: 25623\n  /accesslog/sp8: b' \"-\" \"'\n  /accesslog/useragent: b'-'\n  /accesslog/sp9: b'\"'"
+  }
+}
+```
+
+As expected, the output now consist of valid json objects that contain the information we provided. These json objects could now be forwared to SIEMs for further analysis using the KafkaEventHandler, however, this is a topic for another wiki. Our detector is still not complete! One of features of the aminer is that the knowledge base that is learned during the training phase can be stored to disk and reused as well as extended in subsequent runs of the aminer. To do this, we have to implement the do_persist method as follows.
 
 [1] Forrest, S., Hofmeyr, S. A., Somayaji, A., & Longstaff, T. A. (1996, May). A sense of self for unix processes. In Proceedings of the 1996 IEEE Symposium on Security and Privacy (pp. 120-128). IEEE.
