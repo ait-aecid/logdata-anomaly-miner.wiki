@@ -514,7 +514,7 @@ Running the aminer with this method will yield the following output:
 
 So, what happened here? Well, the aminer replaces the match_object with something that is easy to handle - in this case, the index of a list. When you open the ApacheAccessModel that is used to parse the data, you will find that the all allowed request methods are stored in a list. Therefore, the aminer uses '0' for GET and '1' for POST requests. But that's okay, since we are still able to differentiate them. Also, our code created tupels containing the request method along with the request for each log line! Fantastic! Now we can finally get to generating some sequences!
 
-First, add a variable with an empty set that stores all the learned sequences. We also need a variable that holds the currently built sequence. Generate both variables in the __init__ method.
+First, add a variable with an empty set that stores all the learned sequences. We use a set rather than a list, because we have to assume that in real world applications, a large number of sequences are possible, and a set allows for a faster lookup than lists. Designing code that supports efficient execution is key when it comes to analyzing large streaming data, such as logs. We also need a variable that holds the currently built sequence. Generate both variables in the __init__ method.
 
 ```
 self.sequences = set()
@@ -682,8 +682,21 @@ The directory /var/lib/aminer stores all persisted data by default. In the direc
 
 This code first attemts to load the persisted data from the persistence file. If this is successful, i.e., the file is available and thus the loaded data is not None, we iterate over all loaded sequences and store them into the sequences variable that we use to determine whether a new sequence has been observed or not. Thereby, it is necessary to convert the loaded data into tuples, since json uses lists instead of tuples for storing data as visible in the /var/lib/aminer/SequenceDetector/Default file.
 
-Now, our detector is usable for application on real log data, right? Well, we could probably still come up with some improvements. 
+Now, our detector is usable for application on real log data, right? Well, we could probably still come up with some improvements. For example, imagine that more than one users access a web server at the same time. Then, their sequences might overlap and it could look to our algorithm as if new sequences were generated. See the following input data as an example, where two users from two different hosts, that correspond to the IP addresses at the beginning of the lines, generate logs.
 
-TODO: Overlapping user behavior
+```
+192.168.10.190 - - [29/Feb/2020:16:02:02 +0000] "GET /services/portal/ HTTP/1.1" 200 6642 "-" "-"
+192.168.10.4 - - [29/Feb/2020:16:02:33 +0000] "GET /services/portal/ HTTP/1.1" 200 7275 "-" "-"
+192.168.10.190 - - [29/Feb/2020:16:03:35 +0000] "GET /nag/ HTTP/1.1" 200 1137 "-" "-"
+192.168.10.4 - - [29/Feb/2020:16:03:51 +0000] "GET /kronolith/ HTTP/1.1" 200 77254 "-" "-"
+192.168.10.190 - - [29/Feb/2020:16:03:53 +0000] "POST /nag/task/save.php HTTP/1.1" 200 2751 "-" "-"
+192.168.10.4 - - [29/Feb/2020:16:03:59 +0000] "GET /services/portal/ HTTP/1.1" 200 7427 "-" "-"
+192.168.10.4 - - [29/Feb/2020:16:04:08 +0000] "GET /nag/ HTTP/1.1" 200 2242 "-" "-"
+192.168.10.190 - - [29/Feb/2020:16:04:28 +0000] "GET /services/portal/ HTTP/1.1" 200 3562 "-" "-"
+```
+
+Only looking at the requests and request methods, it now looks like there is a transition from /kronolith/ to /nag/task/save.php, even though these pages are visited by different users. To solve this issue, it is necessary to differentiate sequences by the IP address that corresponds to parser path /accesslog/host. But do not forget that the IP address itself should not be part of the sequence, otherwise our sequences will only apply for that one user and our learned data is not generally applicable. Are you up for the challenge?
+
+It is planned that a component called EventSequenceDetector that implements this functionality is released with aminer version 2.3.0. Check it out to compare your solution with our detector! If you made some improvements or come up with your own detector that is useful for a common type of log data, the aminer team would be happy to hear from you - just contact us at aecid@ait.ac.at
 
 [1] Forrest, S., Hofmeyr, S. A., Somayaji, A., & Longstaff, T. A. (1996, May). A sense of self for unix processes. In Proceedings of the 1996 IEEE Symposium on Security and Privacy (pp. 120-128). IEEE.
