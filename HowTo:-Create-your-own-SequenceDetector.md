@@ -455,23 +455,6 @@ And running the aminer with this code yields the following results:
 
 We successfully got our values that we want to analyze! However, note that target_path_list does not necessarily only contain a single path, but possibly more than one. In this case, we want to analyze the combined occurrence sequences of all match_objects that correspond to the desired paths. This could come in handy when one match_object alone is not sufficient to describe the event. In our example, we could add the request method, e.g., GET, POST, etc., as a second path. This means that the occurrence of GET /nag/ would be different to the occurrence of POST /nag/, and therefore allow to learn more specific sequences. Alright, so let's adjust the code once more.
 
-```python
-    def receive_atom(self, log_atom):
-        match_element = log_atom.parser_match.get_match_dictionary().get(self.target_path_list[0])
-        if match_element is not None:
-            print(match_element.match_object.decode())
-```
-
-To check whether this code works as expected, we should add another path in the config. As mentioned before, we want to use the request method in addition to the request itself. This should look like this:
-
-```yaml
-Analysis:
-        - type: "SequenceDetector"
-          paths: ["/accesslog/method", "/accesslog/request"]
-          seq_len: 3
-          learn_mode: True
-```
-
 We update the code as follows. We iterate over all paths specified in the target_path_list and see if we can find them in the match_dictionary. As long as we find match_elements, we want to append their values to a list. Depending on whether the match_object is a byte string or not, we decode them and then add them to the values array. Once this is done and at least one values has been found, we print the result.
 
 ```python
@@ -494,6 +477,16 @@ We update the code as follows. We iterate over all paths specified in the target
             return
         log_event = tuple(values)
         print(log_event)
+```
+
+To check whether this code works as expected, we should add another path in the config. As mentioned before, we want to use the request method in addition to the request itself. This should look like this:
+
+```yaml
+Analysis:
+        - type: "SequenceDetector"
+          paths: ["/accesslog/method", "/accesslog/request"]
+          seq_len: 3
+          learn_mode: True
 ```
 
 Running the aminer with this method will yield the following output:
