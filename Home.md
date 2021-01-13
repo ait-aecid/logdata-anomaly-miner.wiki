@@ -6,6 +6,7 @@
 * [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial))
 * [AMiner Tutorial: TryItOut](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/AMiner-TryItOut)
 * [HowTo: MissingMatchPathValueDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo-MissingMatchPathValueDetector)
+* [HowTo: Create your own SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-detector)
 
 # Developer Guide
 * [Installing a development environment](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Installing-a-development-environment)
