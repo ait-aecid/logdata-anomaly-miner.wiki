@@ -1,4 +1,4 @@
-The following tutorial assumes that you are familiar with the overall principles of aminer component development. If this is the first time you develop aminer code, you may want to start with the [HowTo: Create your own SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-SequenceDetector) wiki page that contains detailed explanations on the steps that are required to set up a new detector. 
+The following tutorial assumes that you are familiar with the overall principles of aminer component development, which includes cloning and adapting the sources and re-installing the aminer. If this is the first time you develop aminer code, you may want to start with the [HowTo: Create your own SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-SequenceDetector) wiki page that contains detailed explanations on the steps that are required to set up a new detector. 
 
 Log events usually occur with in certain patterns. In many types of systems, especially those where mostly autonomous processes and few human actors are present, log events are expected to occur with more or less steady regularity. This means that we can count how often certain events appear in a specific time interval, and expect that in any interval of the same size a similar amount of log lines corresponding to that event type will occur. If at some point the number of these log lines increase or decrease drastically, we have to assume that something in the system has changed - an anomaly has occured. The FrequencyDetector outlined in this wiki is capable of performing this detection task automatically.
 
@@ -21,9 +21,9 @@ Consider the following Apache Access logs.
 192.168.10.190 - - [29/Feb/2020:15:04:17 +0000] "GET /nag/ HTTP/1.1" 200 25623 "-" "-"
 ```
 
-Most of the logs origin from host 192.168.10.190. Looking at the timestamps, it becomes apparent that in the first minute - 15:00:00 to 15:01:00 - three events occur. The same amount occurs in the time span 15:01:00 to 15:02:00. Then, only a single line from that host and one more line from host 192.168.10.4 occurs between 15:02:00 and 15:03:00. Next, 192.168.10.190 generates four lines between 15:03:00 and 15:04:00, followed by one more line afterwards. This is obviously a highly simplified example, but assuming that the steady behavior in the first two minutes with three lines per minute is considered normal behavior, we could expect this frequency to continue and be surprised to see only a single line or four lines per minute afterwards. We will use this data to test our detector.
+Most of the logs origin from host 192.168.10.190. Looking at the timestamps, it becomes apparent that in the first minute - 15:00:00 to 15:01:00 - three events occur. The same amount occurs in the time span 15:01:00 to 15:02:00. Then, only a single line from that host and one more line from host 192.168.10.4 occurs between 15:02:00 and 15:03:00. Next, 192.168.10.190 generates four lines between 15:03:00 and 15:04:00, followed by one more line afterwards. This is obviously a highly simplified example, but assuming that the steady behavior in the first two minutes with three lines per minute is considered normal behavior, we could expect this frequency to continue and be surprised to see only a single line or four lines per minute afterwards. We will use this data to test our detector, so store them in the file /home/ubuntu/apache.log.
 
-Just as for the SequenceDetector, we start with an empty template which looks as follows.
+Just as for the SequenceDetector, we start with an empty template that we store in the file /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/analysis/EventFrequencyDetector.py which looks as follows.
 
 ```python
 import time
@@ -43,7 +43,7 @@ from aminer.analysis import CONFIG_KEY_LOG_LINE_PREFIX
 class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, EventSourceInterface):
     """This class creates events when new value sequences were found."""
 
-    def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, window_size=600, alpha=0.5, persistence_id='Default',
+    def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, window_size=600, alpha=0.05, persistence_id='Default',
                  auto_include_flag=False, output_log_line=True):
         """Initialize the detector."""
         self.target_path_list = target_path_list
@@ -90,3 +90,56 @@ class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, E
         pass
 ```
 
+We already know from the SequenceDetector that we also have to adapt the __init__.py file as well as two files that define the config.yml. First, add the following line to __init__.py:
+
+```python
+from aminer.analysis.EventFrequencyDetector import EventFrequencyDetector 
+```
+
+Then, add the parameter definitions in the YamlSchema.py file. We have two new parameters: (1) window_size, which defines the length of the time window where we want to count the events, and (2) confidence_factor, which we will use to determine whether we consider a deviation from the expected event frequency as either an anomaly that needs to be reported or a random fluctuation that is too weak to be of interest.
+
+```
+'window_size': {'type': 'integer', 'required': False, 'default': 600},
+'confidence_factor': {'type': 'float', 'required': False, 'default': 0.5},
+```
+
+In the YamlConf.py, the following code must be inserted in the section where all analysis components are placed:
+
+```python
+elif item['type'].name == 'EventFrequencyDetector':
+                tmp_analyser = func(analysis_context.aminer_config, item['paths'], anomaly_event_handlers, persistence_id=item['persistence_id'],
+                                    window_size=item['window_size'], confidence_factor=item['confidence_factor'], auto_include_flag=learn,
+                                    output_log_line=item['output_logline'])
+```
+
+We are then able to add the detector to our standard config.yml, which should look like this:
+
+```yaml
+LearnMode: True # optional
+  
+LogResourceList:
+        - 'file:///home/ubuntu/apache.log'
+
+Parser:
+        - id: 'START'
+          start: True
+          type: ApacheAccessModel
+          name: 'apache'
+
+Input:
+        timestamp_paths: "/accesslog/time"
+        verbose: True
+
+Analysis:
+        - type: "EventFrequencyDetector"
+          paths: ["/accesslog/host"]
+          window_size: 60
+          confidence_factor: 0.5
+
+EventHandlers:
+        - id: "stpe"
+          json: true
+          type: "StreamPrinterEventHandler"
+```
+
+Compared to the SequenceDetector, we use our newly created input test file apache.log. Moreover, we define the EventFrequencyDetector component and set the observed path to /accesslog/host, so that we count the occurrences of each event per IP address as mentioned in the example above, set the window_size to 60 seconds, and the confidence_factor to 0.5. We can later change these parameters and see how they affect the results
