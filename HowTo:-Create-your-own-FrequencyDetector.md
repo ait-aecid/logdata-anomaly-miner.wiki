@@ -18,7 +18,7 @@ Consider the following Apache Access logs.
 192.168.10.190 - - [29/Feb/2020:15:03:48 +0000] "GET /services/portal/ HTTP/1.1" 200 1211 "-" "-"
 192.168.10.4 - - [29/Feb/2020:15:03:50 +0000] "GET /nag/ HTTP/1.1" 200 6616 "-" "-"
 192.168.10.190 - - [29/Feb/2020:15:03:53 +0000] "GET /kronolith/ HTTP/1.1" 200 3452 "-" "-"
-192.168.10.190 - - [29/Feb/2020:15:04:17 +0000] "GET /nag/ HTTP/1.1" 200 25623 "-" "-"
+192.168.10.190 - - [29/Feb/2020:15:05:17 +0000] "GET /nag/ HTTP/1.1" 200 25623 "-" "-"
 ```
 
 Most of the logs origin from host 192.168.10.190. Looking at the timestamps, it becomes apparent that in the first minute - 15:00:00 to 15:01:00 - three events occur. The same amount occurs in the time span 15:01:00 to 15:02:00. Then, only a single line from that host and one more line from host 192.168.10.4 occurs between 15:02:00 and 15:03:00. Next, 192.168.10.190 generates four lines between 15:03:00 and 15:04:00, followed by one more line afterwards. This is obviously a highly simplified example, but assuming that the steady behavior in the first two minutes with three lines per minute is considered normal behavior, we could expect this frequency to continue and be surprised to see only a single line or four lines per minute afterwards. We will use this data to test our detector, so store them in the file /home/ubuntu/apache.log.
@@ -170,4 +170,53 @@ The log atom timestamp is 1582988633
 The log atom timestamp is 1582988657
 ```
 
-As expected, we receive all the timestamps of all log lines in Unix format. We can now make use of these timestamps to determine when the time interval window_size has passed. Note that it is recommended to use the timestamps extracted from the log lines rather than the real time, which could be accomplished using the do_timer method. The reason for this is that we want to analyze the logs as if they were generated in live operation, however, the aminer will process them much faster, i.e., the sample logs that span over multiple minutes are parsed in less than a second. For forensic log file analysis, it is therefore necessary
+As expected, we receive all the timestamps of all log lines in Unix format. We can now make use of these timestamps to determine when the time interval window_size has passed. Note that it is recommended to use the timestamps extracted from the log lines rather than the real time, which could be accomplished using the do_timer method. The reason for this is that we want to analyze the logs in hindsight as if they were generated in live operation. Obviously, the aminer will process the lines much faster, i.e., the sample logs that span over multiple minutes are parsed in less than a second. Accordingly, forensic log analysis requires that log time rather than real time is employed.
+
+For the implementation, we need a variable which keeps track when the time specified by window_size passed. Create the following variable in the `__init__` method:
+
+```python
+self.next_check_time = None
+```
+
+Then update the code in the receive_atom method as follows:
+
+```python
+    def receive_atom(self, log_atom):
+        print('The log atom timestamp is ' + str(log_atom.atom_time))
+        if self.next_check_time is None:
+            # First processed log atom, initialize next check time.
+            self.next_check_time = log_atom.atom_time + self.window_size
+        elif log_atom.atom_time >= self.next_check_time:
+            # Log atom exceeded next check time; time window is complete.
+            self.next_check_time = self.next_check_time + self.window_size
+            if log_atom.atom_time >= self.next_check_time:
+                print('Skipped at least one time window.')
+                self.next_check_time = log_atom.atom_time + self.window_size
+            else:
+                print(str(self.window_size) + ' seconds have passed...')
+```
+
+Initially, the variable self.next_check_time is None and is thus set to the timestamp of the first log atom plus the size of the time window, i.e., self.next_check_time marks the end of our monitored interval where we want to do the counting of events. In each subsequent run, we check whether the timestamp of the currently processed log event exceeds the end of that interval. If this is the case, we define the new interval by moving its end a period of window_size ahead. However, if this new ending time is still lower than the timestamp of the currently processed log atom, we know that we missed at least one interval, in which case we set the next_check_time to window_size ahead of the timestamp of the currently processed log atom. Run the aminer to obtain the following output:
+
+```
+The log atom timestamp is 1582988400
+The log atom timestamp is 1582988425
+The log atom timestamp is 1582988455
+The log atom timestamp is 1582988472
+60 seconds have passed...
+The log atom timestamp is 1582988496
+The log atom timestamp is 1582988503
+The log atom timestamp is 1582988549
+60 seconds have passed...
+The log atom timestamp is 1582988565
+The log atom timestamp is 1582988581
+60 seconds have passed...
+The log atom timestamp is 1582988590
+The log atom timestamp is 1582988628
+The log atom timestamp is 1582988630
+The log atom timestamp is 1582988633
+The log atom timestamp is 1582988717
+Skipped at least one time window.
+```
+
+As expected, we get the output that 60 seconds have passed after the first log event that exceeds the interval length. At the end, we receive the message that at least one time window was skipped, which is reasonable since no log events occur between 15:04:00 and 15:05:00.
