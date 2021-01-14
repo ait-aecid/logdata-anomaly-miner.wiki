@@ -12,11 +12,11 @@ Consider the following Apache Access logs.
 192.168.10.190 - - [29/Feb/2020:15:01:36 +0000] "GET /kronolith/ HTTP/1.1" 200 24703 "-" "-"
 192.168.10.190 - - [29/Feb/2020:15:01:43 +0000] "GET /services/portal/ HTTP/1.1" 200 3456 "-" "-"
 192.168.10.190 - - [29/Feb/2020:15:02:29 +0000] "GET /services/portal/ HTTP/1.1" 200 4526 "-" "-"
-192.168.10.4 - - [29/Feb/2020:15:02:45 +0000] "GET /services/portal/ HTTP/1.1" 200 5326"-" "-"
+192.168.10.4 - - [29/Feb/2020:15:02:45 +0000] "GET /services/portal/ HTTP/1.1" 200 5326 "-" "-"
 192.168.10.190 - - [29/Feb/2020:15:03:01 +0000] "GET /nag/ HTTP/1.1" 200 1131 "-" "-"
 192.168.10.190 - - [29/Feb/2020:15:03:10 +0000] "POST /nag/task/save.php HTTP/1.1" 200 8754 "-" "-"
 192.168.10.190 - - [29/Feb/2020:15:03:48 +0000] "GET /services/portal/ HTTP/1.1" 200 1211 "-" "-"
-192.168.10.4 - - [29/Feb/2020:15:03:50 +0000] "GET /nag/ HTTP/1.1" 200 6616"-" "-"
+192.168.10.4 - - [29/Feb/2020:15:03:50 +0000] "GET /nag/ HTTP/1.1" 200 6616 "-" "-"
 192.168.10.190 - - [29/Feb/2020:15:03:53 +0000] "GET /kronolith/ HTTP/1.1" 200 3452 "-" "-"
 192.168.10.190 - - [29/Feb/2020:15:04:17 +0000] "GET /nag/ HTTP/1.1" 200 25623 "-" "-"
 ```
@@ -90,7 +90,7 @@ class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, E
         pass
 ```
 
-We already know from the SequenceDetector that we also have to adapt the __init__.py file as well as two files that define the config.yml. First, add the following line to __init__.py:
+Note that we placed a single print statement in the receive_atom method, which processes every log line and outputs its timestamp. We already know from the SequenceDetector that we also have to adapt the __init__.py file as well as two files that define the config.yml. First, add the following line to __init__.py:
 
 ```python
 from aminer.analysis.EventFrequencyDetector import EventFrequencyDetector 
@@ -127,7 +127,7 @@ Parser:
           name: 'apache'
 
 Input:
-        timestamp_paths: "/accesslog/time"
+        timestamp_paths: ["/accesslog/time_model/time"]
         verbose: True
 
 Analysis:
@@ -142,4 +142,32 @@ EventHandlers:
           type: "StreamPrinterEventHandler"
 ```
 
-Compared to the SequenceDetector, we use our newly created input test file apache.log. Moreover, we define the EventFrequencyDetector component and set the observed path to /accesslog/host, so that we count the occurrences of each event per IP address as mentioned in the example above, set the window_size to 60 seconds, and the confidence_factor to 0.5. We can later change these parameters and see how they affect the results
+Compared to the SequenceDetector, we use our newly created input test file /home/ubuntu/apache.log. Moreover, we define the EventFrequencyDetector component and set the observed path to /accesslog/host, so that we count the occurrences of each event per IP address as mentioned in the example above, set the window_size to 60 seconds, and the confidence_factor to 0.5. We can later change these parameters and see how they affect the results. Note that it is important that the timestamp_paths parameter of the Input section contains the path to the DateTimeModelElement of the parser, otherwise the time of the log atoms is not correctly set.
+
+As with the SequenceDetector, we install the aminer with the changed source code and then run it using the following commands (do not forget that this is required every time you want your changes to take effect):
+
+```bash
+root@user-1:/home/ubuntu/aminer# sudo ansible-playbook /home/ubuntu/aminer/playbook.yml
+root@user-1:/home/ubuntu/aminer# aminer -C -f
+```
+
+The aminer will output the following:
+
+```
+The log atom timestamp is 1582988400
+The log atom timestamp is 1582988425
+The log atom timestamp is 1582988455
+The log atom timestamp is 1582988472
+The log atom timestamp is 1582988496
+The log atom timestamp is 1582988503
+The log atom timestamp is 1582988549
+The log atom timestamp is 1582988565
+The log atom timestamp is 1582988581
+The log atom timestamp is 1582988590
+The log atom timestamp is 1582988628
+The log atom timestamp is 1582988630
+The log atom timestamp is 1582988633
+The log atom timestamp is 1582988657
+```
+
+As expected, we receive all the timestamps of all log lines in Unix format. We can now make use of these timestamps to determine when the time interval window_size has passed. Note that it is recommended to use the timestamps extracted from the log lines rather than the real time, which could be accomplished using the do_timer method. The reason for this is that we want to analyze the logs as if they were generated in live operation, however, the aminer will process them much faster, i.e., the sample logs that span over multiple minutes are parsed in less than a second. For forensic log file analysis, it is therefore necessary
