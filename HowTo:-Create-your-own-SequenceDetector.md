@@ -73,7 +73,8 @@ Parser:
           name: 'apache'
 
 Input:
-        timestamp_paths: "/accesslog/time"
+        timestamp_paths: ["/accesslog/time_model/time"]
+        verbose: True
 
 Analysis:
         - type: "NewMatchPathValueDetector"
