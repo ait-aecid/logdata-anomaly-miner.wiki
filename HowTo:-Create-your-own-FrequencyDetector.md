@@ -43,7 +43,7 @@ from aminer.analysis import CONFIG_KEY_LOG_LINE_PREFIX
 class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, EventSourceInterface):
     """This class creates events when new value sequences were found."""
 
-    def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, window_size=600, alpha=0.05, persistence_id='Default',
+    def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, window_size=600, confidence_factor=2, persistence_id='Default',
                  auto_include_flag=False, output_log_line=True):
         """Initialize the detector."""
         self.target_path_list = target_path_list
@@ -100,7 +100,7 @@ Then, add the parameter definitions in the YamlSchema.py file. We have two new p
 
 ```
 'window_size': {'type': 'integer', 'required': False, 'default': 600},
-'confidence_factor': {'type': 'float', 'required': False, 'default': 0.5},
+'confidence_factor': {'type': 'float', 'required': False, 'default': 2},
 ```
 
 In the YamlConf.py, the following code must be inserted in the section where all analysis components are placed:
@@ -221,7 +221,7 @@ Skipped at least one time window.
 
 As expected, we get the output that 60 seconds have passed after the first log event that exceeds the interval length. At the end, we receive the message that at least one time window was skipped, which is reasonable since no log events occur between 15:04:00 and 15:05:00.
 
-Now that we know our code works, let's remove the print statements and extend the code for counting events. The first part of the following code is identical to the code used in the SequenceDetector to extract the values occurring in paths of the target_path_list as tuples, which will define our log events. At the end of the code, we see a simple counter where the values of a dictionary increased for the corresponding log event key. 
+Now that we know our code works, let's remove the print statements and extend the code for counting events. The first part of the following code is identical to the code used in the SequenceDetector to extract the values occurring in paths of the target_path_list as tuples, which will define our log events. At the end of the code, we see a simple counter where the values of a dictionary increased for the corresponding log event key. For this, create the variable `self.count = {}` in the `__init__` method. 
 
 ```python
     def receive_atom(self, log_atom):
@@ -257,3 +257,25 @@ Now that we know our code works, let's remove the print statements and extend th
             self.counts[log_event] = 1
         print(self.counts)
 ```
+
+Running the aminer with this code yields the following output:
+
+```
+{('192.168.10.190',): 1}
+{('192.168.10.190',): 2}
+{('192.168.10.190',): 3}
+{('192.168.10.190',): 4}
+{('192.168.10.190',): 5}
+{('192.168.10.190',): 6}
+{('192.168.10.190',): 7}
+{('192.168.10.190',): 7, ('192.168.10.4',): 1}
+{('192.168.10.190',): 8, ('192.168.10.4',): 1}
+{('192.168.10.190',): 9, ('192.168.10.4',): 1}
+{('192.168.10.190',): 10, ('192.168.10.4',): 1}
+{('192.168.10.190',): 10, ('192.168.10.4',): 2}
+{('192.168.10.190',): 11, ('192.168.10.4',): 2}
+{('192.168.10.190',): 12, ('192.168.10.4',): 2}
+```
+
+Each log event increases the respective counter. Cool! Now all we have to do is reset this counter after each completed time window. Also, we have to save the counts of the previous interval to be able to compare them with the current results. For this, create variable `self.counts_prev = {}` in the `__init__` method. The code that needs to be changed concerns the following section:
+
