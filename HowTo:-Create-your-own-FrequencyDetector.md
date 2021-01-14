@@ -134,7 +134,7 @@ Analysis:
         - type: "EventFrequencyDetector"
           paths: ["/accesslog/host"]
           window_size: 60
-          confidence_factor: 0.5
+          confidence_factor: 1.1
 
 EventHandlers:
         - id: "stpe"
@@ -142,7 +142,7 @@ EventHandlers:
           type: "StreamPrinterEventHandler"
 ```
 
-Compared to the SequenceDetector, we use our newly created input test file /home/ubuntu/apache.log. Moreover, we define the EventFrequencyDetector component and set the observed path to /accesslog/host, so that we count the occurrences of each event per IP address as mentioned in the example above, set the window_size to 60 seconds, and the confidence_factor to 0.5. We can later change these parameters and see how they affect the results. Note that it is important that the timestamp_paths parameter of the Input section contains the path to the DateTimeModelElement of the parser, otherwise the time of the log atoms is not correctly set.
+Compared to the SequenceDetector, we use our newly created input test file /home/ubuntu/apache.log. Moreover, we define the EventFrequencyDetector component and set the observed path to /accesslog/host, so that we count the occurrences of each event per IP address as mentioned in the example above, set the window_size to 60 seconds, and the confidence_factor to 1.1. We can later change these parameters and see how they affect the results. Note that it is important that the timestamp_paths parameter of the Input section contains the path to the DateTimeModelElement of the parser, otherwise the time of the log atoms is not correctly set.
 
 As with the SequenceDetector, we install the aminer with the changed source code and then run it using the following commands (do not forget that this is required every time you want your changes to take effect):
 
