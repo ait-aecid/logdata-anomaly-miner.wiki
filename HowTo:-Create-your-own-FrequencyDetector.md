@@ -220,3 +220,40 @@ Skipped at least one time window.
 ```
 
 As expected, we get the output that 60 seconds have passed after the first log event that exceeds the interval length. At the end, we receive the message that at least one time window was skipped, which is reasonable since no log events occur between 15:04:00 and 15:05:00.
+
+Now that we know our code works, let's remove the print statements and extend the code for counting events. The first part of the following code is identical to the code used in the SequenceDetector to extract the values occurring in paths of the target_path_list as tuples, which will define our log events. At the end of the code, we see a simple counter where the values of a dictionary increased for the corresponding log event key. 
+
+```python
+    def receive_atom(self, log_atom):
+        values = []
+        all_values_none = True
+        for path in self.target_path_list:
+            match = log_atom.parser_match.get_match_dictionary().get(path)
+            if match is None:
+                continue
+            if isinstance(match.match_object, bytes):
+                value = match.match_object.decode()
+            else:
+                value = str(match.match_object)
+            if value is not None:
+                all_values_none = False
+            values.append(value)
+        if all_values_none is True:
+            return
+        log_event = tuple(values)
+
+        if self.next_check_time is None:
+            # First processed log atom, initialize next check time.
+            self.next_check_time = log_atom.atom_time + self.window_size
+        elif log_atom.atom_time >= self.next_check_time:
+            # Log atom exceeded next check time; time window is complete.
+            self.next_check_time = self.next_check_time + self.window_size
+            if log_atom.atom_time >= self.next_check_time:
+                self.next_check_time = log_atom.atom_time + self.window_size
+
+        if log_event in self.counts:
+            self.counts[log_event] += 1
+        else:
+            self.counts[log_event] = 1
+        print(self.counts)
+```
