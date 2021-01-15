@@ -138,7 +138,8 @@ Analysis:
         - type: "EventFrequencyDetector"
           paths: ["/accesslog/host"]
           window_size: 60
-          confidence_factor: 1.1
+          confidence_factor: 2
+          learn_mode: True
 
 EventHandlers:
         - id: "stpe"
@@ -146,7 +147,7 @@ EventHandlers:
           type: "StreamPrinterEventHandler"
 ```
 
-Compared to the SequenceDetector, we use our newly created input test file /home/ubuntu/apache.log. Moreover, we define the EventFrequencyDetector component and set the observed path to /accesslog/host, so that we count the occurrences of each event per IP address as mentioned in the example above, set the window_size to 60 seconds, and the confidence_factor to 1.1. We can later change these parameters and see how they affect the results. Note that it is important that the timestamp_paths parameter of the Input section contains the path to the DateTimeModelElement of the parser, otherwise the time of the log atoms is not correctly set.
+Compared to the SequenceDetector, we use our newly created input test file /home/ubuntu/apache.log. Moreover, we define the EventFrequencyDetector component and set the observed path to /accesslog/host, so that we count the occurrences of each event per IP address as mentioned in the example above, set the window_size to 60 seconds, and the confidence_factor to 2. Note that it is important that the timestamp_paths parameter of the Input section contains the path to the DateTimeModelElement of the parser, otherwise the time of the log atoms is not correctly set.
 
 As with the SequenceDetector, we install the aminer with the changed source code and then run it using the following commands (do not forget that this is required every time you want your changes to take effect):
 
@@ -307,12 +308,13 @@ Each log event increases the respective counter. Cool! Now all we have to do is 
                 # Compare log event frequency of previous and current time window
                 if occurrences < self.counts_prev[log_ev] / self.confidence_factor or occurrences > self.counts_prev[log_ev] * self.confidence_factor:
                     print(str(log_ev) + ' occurred ' + str(occurrences) + ' instead of ' + str(self.counts_prev[log_ev]) + ' times in the last ' + str(self.window_size) + ' seconds!')
-            self.counts_prev = self.counts
+            if self.auto_include_flag is True:
+                self.counts_prev = self.counts
             self.counts = {}
         ...
 ```
 
-The code now goes over all log event counts of the previous time interval and compares them with the current count dictionary. In case that one of the current counts lies below or above the previous count of the same log event that is scaled by the confidence_factor, we print a message stating the exact number of occurrences. We also print a message when one or more time windows were skipped, since a count of 0 is never within the allowed range. Frequent occurrences of skipped time window messages indicate that the window_size is too short and should be adjusted by the user, since no stable behavior can be learned. Finally, we set the count dictionaries one time window ahead to prepare them for the next iteration. Running the aminer with this code yields the following output.
+The code now goes over all log event counts of the previous time interval and compares them with the current count dictionary. In case that one of the current counts lies below or above the previous count of the same log event that is scaled by the confidence_factor, we print a message stating the exact number of occurrences. We also print a message when one or more time windows were skipped, since a count of 0 is never within the allowed range. Frequent occurrences of skipped time window messages indicate that the window_size is too short and should be adjusted by the user, since no stable behavior can be learned. Finally, if we want to adjust the count dictionary that is used for comparison continuously, i.e., self.auto_include_flag is set to True, we reset self.counts_prev. In any case, we reset the count dictionary for the next iteration. Running the aminer with this code yields the following output.
 
 ```
 {('192.168.10.190',): 1}
@@ -339,3 +341,86 @@ As expected, the self.count variable is resetted after each completed time windo
 Note that this code assumes that log lines are processed chronologically, i.e., it is not possible that a log event is received with a timestamp that lies before one of the previously received log atoms. Accordingly, this detector only has limited applicability in log files where time stamp order is not guaranteed. One possibility to resolve this issue is to keep a backlog of log lines stored in the detector, and only process them with a certain time delay. For simplicity, we do not consider this case in this wiki and assume that log lines arrive chronologically. 
 
 Another downside of the current implementation is that anomalies are only produced when a log event is received that exceeds the end of the current time interval. This mainly causes a small delay in detection, but means that no anomalies are produced if no log events are received anymore at some point, e.g., because the logging infrastructure was stopped as part of an attack. We could resolve this issue by doing regular checks in the do_timer method, however, for the purpose of this wiki we assume that there are other detectors in place that are capable of detecting such severe intrusions.
+
+## The aminer output format
+
+We already know from the SequenceDetector that proper aminer output is generated by passing event data to the anomaly handlers. The following code passes anomaly event information for both cases where frequency deviations are too strong as well as time windows are skipped. Note that in both cases, we provide a different amount of information: While we only have the affected paths available when time windows are skipped, we can provide the expected and actual frequencies in the json object when frequency anomalies are detected. In addition, we compute a confidence score that informs users about the severity of the deviation, i.e., stronger deviations have a larger confidence score.
+
+```python
+    def receive_atom(self, log_atom):
+        ...
+        if self.next_check_time is None:
+            # First processed log atom, initialize next check time.
+            self.next_check_time = log_atom.atom_time + self.window_size
+        elif log_atom.atom_time >= self.next_check_time:
+            # Log atom exceeded next check time; time window is complete.
+            self.next_check_time = self.next_check_time + self.window_size
+            if log_atom.atom_time >= self.next_check_time:
+                self.next_check_time = log_atom.atom_time + self.window_size
+                analysis_component = {'AffectedLogAtomPaths': [self.target_path_list]}
+                event_data = {'AnalysisComponent': analysis_component}
+                for listener in self.anomaly_event_handlers:
+                    listener.receive_event('Analysis.%s' % self.__class__.__name__, 'No log events received in time window',
+                                           [''], event_data, log_atom, self)
+            for log_ev in self.counts_prev:
+                # Get log event frequency in previous time window
+                occurrences = 0
+                if log_ev in self.counts:
+                    occurrences = self.counts[log_ev]
+                # Compare log event frequency of previous and current time window
+                if occurrences < self.counts_prev[log_ev] / self.confidence_factor or occurrences > self.counts_prev[log_ev] * self.confidence_factor:
+                    #print(str(log_ev) + ' occurred ' + str(occurrences) + ' instead of ' + str(self.counts_prev[log_ev]) + ' times in the last ' + str(self.window_size) + ' seconds!')
+                    if self.output_log_line:
+                        sorted_log_lines = [log_atom.parser_match.match_element.annotate_match('')]
+                    else:
+                        sorted_log_lines = [log_atom.raw_data]
+                    confidence = 1 - min(self.counts[log_ev], self.counts_prev[log_ev]) / max(self.counts[log_ev], self.counts_prev[log_ev])
+                    analysis_component = {'AffectedLogAtomPaths': self.target_path_list, 'AffectedLogAtomValues': list(log_ev)}
+                    frequency_info = {'ExpectedLogAtomValuesFrequency': self.counts_prev[log_ev], 'LogAtomValuesFrequency': self.counts[log_ev],
+                                      'ConfidenceFactor': self.confidence_factor,
+                                      'Confidence': confidence}
+                    event_data = {'AnalysisComponent': analysis_component, 'FrequencyData': frequency_info}
+                    for listener in self.anomaly_event_handlers:
+                        listener.receive_event('Analysis.%s' % self.__class__.__name__, 'Frequency anomaly detected', sorted_log_lines, event_data, log_atom, self)
+            if self.auto_include_flag is True:
+                self.counts_prev = self.counts
+            self.counts = {}
+        ...
+```
+
+Running the aminer yields proper json-formatted anomalies. The following examples shows one of them, where the frequency of a particular log event increased from 1 to 4 corresponding to the examples mentioned above.
+
+```json
+EventFrequencyDetector: "EventFrequencyDetector2" (1 lines)
+  {
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": 2,
+    "AnalysisComponentType": "EventFrequencyDetector",
+    "AnalysisComponentName": "EventFrequencyDetector2",
+    "Message": "Frequency anomaly detected",
+    "PersistenceFileName": "Default",
+    "AffectedLogAtomPaths": [
+      "/accesslog/host"
+    ],
+    "AffectedLogAtomValues": [
+      "192.168.10.190"
+    ]
+  },
+  "FrequencyData": {
+    "ExpectedLogAtomValuesFrequency": 1,
+    "LogAtomValuesFrequency": 4,
+    "ConfidenceFactor": 2,
+    "Confidence": 0.75
+  },
+  "LogData": {
+    "RawLogData": [
+      "192.168.10.190 - - [29/Feb/2020:15:05:17 +0000] \"GET /nag/ HTTP/1.1\" 200 25623 \"-\" \"-\""
+    ],
+    "Timestamps": [
+      1582988717
+    ],
+    "LogLinesCount": 1,
+    "AnnotatedMatchElement": "/accesslog: b'192.168.10.190 - - [29/Feb/2020:15:05:17 +0000] \"GET /nag/ HTTP/1.1\" 200 25623 \"-\" \"-\"'\n  /accesslog/host: b'192.168.10.190'\n  /accesslog/sp0: b' '\n  /accesslog/ident: b'-'\n  /accesslog/sp1: b' '\n  /accesslog/user: b'-'\n  /accesslog/sp2: b' '\n  /accesslog/time_model: b'[29/Feb/2020:15:05:17 +0000]'\n    /accesslog/time_model/time: 1582988717\n    /accesslog/time_model/sign: 0\n    /accesslog/time_model/tz: 0\n    /accesslog/time_model/bracket: b']'\n  /accesslog/sp3: b' \"'\n  /accesslog/method: 0\n  /accesslog/sp4: b' '\n  /accesslog/request: b'/nag/'\n  /accesslog/sp5: b' HTTP/'\n  /accesslog/version: b'1.1'\n  /accesslog/sp6: b'\" '\n  /accesslog/status: 200\n  /accesslog/sp7: b' '\n  /accesslog/size: 25623\n  /accesslog/sp8: b' \"-\" \"'\n  /accesslog/useragent: b'-'\n  /accesslog/sp9: b'\"'"
+  }
+}
+```
