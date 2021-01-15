@@ -1,5 +1,7 @@
 The following tutorial assumes that you are familiar with the overall principles of aminer component development, which includes cloning and adapting the sources and re-installing the aminer. If this is the first time you develop aminer code, you may want to start with the [HowTo: Create your own SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-SequenceDetector) wiki page that contains detailed explanations on the steps that are required to set up a new detector. 
 
+## Sample scenario
+
 Log events usually occur with in certain patterns. In many types of systems, especially those where mostly autonomous processes and few human actors are present, log events are expected to occur with more or less steady regularity. This means that we can count how often certain events appear in a specific time interval, and expect that in any interval of the same size a similar amount of log lines corresponding to that event type will occur. If at some point the number of these log lines increase or decrease drastically, we have to assume that something in the system has changed - an anomaly has occured. The FrequencyDetector outlined in this wiki is capable of performing this detection task automatically.
 
 Consider the following Apache Access logs.
@@ -22,6 +24,8 @@ Consider the following Apache Access logs.
 ```
 
 Most of the logs origin from host 192.168.10.190. Looking at the timestamps, it becomes apparent that in the first minute - 15:00:00 to 15:01:00 - three events occur. The same amount occurs in the time span 15:01:00 to 15:02:00. Then, only a single line from that host and one more line from host 192.168.10.4 occurs between 15:02:00 and 15:03:00. Next, 192.168.10.190 generates four lines between 15:03:00 and 15:04:00, followed by one more line afterwards. This is obviously a highly simplified example, but assuming that the steady behavior in the first two minutes with three lines per minute is considered normal behavior, we could expect this frequency to continue and be surprised to see only a single line or four lines per minute afterwards. We will use this data to test our detector, so store them in the file /home/ubuntu/apache.log.
+
+## Creating a new detector
 
 Just as for the SequenceDetector, we start with an empty template that we store in the file /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/analysis/EventFrequencyDetector.py which looks as follows.
 
@@ -170,7 +174,11 @@ The log atom timestamp is 1582988633
 The log atom timestamp is 1582988657
 ```
 
-As expected, we receive all the timestamps of all log lines in Unix format. We can now make use of these timestamps to determine when the time interval window_size has passed. Note that it is recommended to use the timestamps extracted from the log lines rather than the real time, which could be accomplished using the do_timer method. The reason for this is that we want to analyze the logs in hindsight as if they were generated in live operation. Obviously, the aminer will process the lines much faster, i.e., the sample logs that span over multiple minutes are parsed in less than a second. Accordingly, forensic log analysis requires that log time rather than real time is employed.
+As expected, we receive all the timestamps of all log lines in Unix format. 
+
+## Developing an analysis method
+
+We can now make use of these timestamps to determine when the time interval window_size has passed. Note that it is recommended to use the timestamps extracted from the log lines rather than the real time, which could be accomplished using the do_timer method. The reason for this is that we want to analyze the logs in hindsight as if they were generated in live operation. Obviously, the aminer will process the lines much faster, i.e., the sample logs that span over multiple minutes are parsed in less than a second. Accordingly, forensic log analysis requires that log time rather than real time is employed.
 
 For the implementation, we need a variable which keeps track when the time specified by window_size passed. Create the following variable in the `__init__` method:
 
@@ -279,3 +287,51 @@ Running the aminer with this code yields the following output:
 
 Each log event increases the respective counter. Cool! Now all we have to do is reset this counter after each completed time window. Also, we have to save the counts of the previous interval to be able to compare them with the current results. For this, create variable `self.counts_prev = {}` in the `__init__` method. The code that needs to be changed concerns the following section:
 
+```python
+    def receive_atom(self, log_atom):
+        ...
+        if self.next_check_time is None:
+            # First processed log atom, initialize next check time.
+            self.next_check_time = log_atom.atom_time + self.window_size
+        elif log_atom.atom_time >= self.next_check_time:
+            # Log atom exceeded next check time; time window is complete.
+            self.next_check_time = self.next_check_time + self.window_size
+            if log_atom.atom_time >= self.next_check_time:
+                print('Skipped at least one time window.')
+                self.next_check_time = log_atom.atom_time + self.window_size
+            for log_ev in self.counts_prev:
+                # Get log event frequency in previous time window
+                occurrences = 0
+                if log_ev in self.counts:
+                    occurrences = self.counts[log_ev]
+                # Compare log event frequency of previous and current time window
+                if occurrences < self.counts_prev[log_ev] / self.confidence_factor or occurrences > self.counts_prev[log_ev] * self.confidence_factor:
+                    print(str(log_ev) + ' occurred ' + str(occurrences) + ' instead of ' + str(self.counts_prev[log_ev]) + ' times in the last ' + str(self.window_size) + ' seconds!')
+            self.counts_prev = self.counts
+            self.counts = {}
+        ...
+```
+
+```
+{('192.168.10.190',): 1}
+{('192.168.10.190',): 2}
+{('192.168.10.190',): 3}
+{('192.168.10.190',): 1}
+{('192.168.10.190',): 2}
+{('192.168.10.190',): 3}
+{('192.168.10.190',): 1}
+{('192.168.10.190',): 1, ('192.168.10.4',): 1}
+('192.168.10.190',) occurred 1 instead of 3 times in the last 60 seconds!
+{('192.168.10.190',): 1}
+{('192.168.10.190',): 2}
+{('192.168.10.190',): 3}
+{('192.168.10.190',): 3, ('192.168.10.4',): 1}
+{('192.168.10.190',): 4, ('192.168.10.4',): 1}
+Skipped at least one time window.
+('192.168.10.190',) occurred 4 instead of 1 times in the last 60 seconds!
+{('192.168.10.190',): 1}
+```
+
+Note that this code assumes that log lines are processed chronologically, i.e., it is not possible that a log event is received with a timestamp that lies before one of the previously received log atoms. Accordingly, this detector only has limited applicability in log files where time stamp order is not guaranteed. One possibility to resolve this issue is to keep a backlog of log lines stored in the detector, and only process them with a certain time delay. For simplicity, we do not consider this case in this wiki and assume that log lines arrive chronologically. 
+
+Another downside of the current implementation is that anomalies are only produced when a log event is received that exceeds the end of the current time interval. This mainly causes a small delay in detection, but means that no anomalies are produced if no log events are received anymore at some point, e.g., because the logging infrastructure was stopped as part of an attack. We could resolve this issue by doing regular checks in the do_timer method, however, for the purpose of this wiki we assume that there are other detectors in place that are capable of detecting such severe intrusions.
