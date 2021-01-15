@@ -26,7 +26,7 @@ Apache Access logs document which pages were requested from a web server. In thi
 
 Notice that in the example above, the user repeats the page sequence (1) /services/portal/, (2) /nag/, (3) /nag/task/save.php twice. It makes sense to split the overall sequence into smaller chunks to avoid overfitting during learning, i.e., to avoid creating overly specific sequences and instead learn more generally valid sequences, such as moving from the portal to the task list and create a new task. For a subsequence length of 3, the following subsequences are derived from the example above: (1) ["/services/portal/", "/nag/", "/nag/task/save.php"], (2) ["/nag/", "/nag/task/save.php", "/services/portal/"], (3) ["/nag/task/save.php", "/services/portal/", "/kronolith/"], (4) ["/services/portal/", "/kronolith/", "/services/portal/"], (5) ["/kronolith/", "/services/portal/", "/nag/"]. Note that subsequences that repeat are only stored a single time. Assuming that all these subsequences were observed during normal behavior, all newly occurring subsequences can be flagged as anomalous and potentially malicious. Obviously, the training data should be much bigger to actually reflect all possible movements between pages that users usually perform.
 
-## Setup and run aminer from sources
+## Installing and running aminer from sources
 
 Let's realize this detection method as an aminer detector. First, make sure that you are familiar with the aminer installation as outlined in the [Getting Started](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)). For this tutorial, we assume that aminer V2.2.0 is used:
 
@@ -228,7 +228,7 @@ NewMatchPathValueDetector: "NewMatchPathValueDetector3" (1 lines)
 
 In the following, whenever we do any changes to the code and then start the aminer, make sure to execute the commands `sudo ansible-playbook /home/ubuntu/aminer/playbook.yml` followed by `aminer -C -f`. The output shows that the aminer detected a new type of log event (NewMatchPathValueDetector) and the value 200 for the status (NewMatchPathValueDetector). Great! 
 
-## Create a new detector
+## Creating a new detector
 
 Now it's time to create our own detector. We start by creating the following file:
 
