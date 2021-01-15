@@ -1,5 +1,7 @@
 This wiki details the development of a custom detector for the aminer. In particular, we will create a detector that learns sequences of values occurring in particular positions (token) of log events during the training phase. Then, the detector recognizes all new value sequences in a subsequent detection phase. This technique is based on the STIDE (sequence time-delay embedding) as proposed by Forrest et al [1]. 
 
+## Sample
+
 Let's start with an example that we can also use for testing our detector. Create and open a new file with the commands
 
 ```bash
@@ -24,6 +26,8 @@ Apache Access logs document which pages were requested from a web server. In thi
 
 Notice that in the example above, the user repeats the page sequence (1) /services/portal/, (2) /nag/, (3) /nag/task/save.php twice. It makes sense to split the overall sequence into smaller chunks to avoid overfitting during learning, i.e., to avoid creating overly specific sequences and instead learn more generally valid sequences, such as moving from the portal to the task list and create a new task. For a subsequence length of 3, the following subsequences are derived from the example above: (1) ["/services/portal/", "/nag/", "/nag/task/save.php"], (2) ["/nag/", "/nag/task/save.php", "/services/portal/"], (3) ["/nag/task/save.php", "/services/portal/", "/kronolith/"], (4) ["/services/portal/", "/kronolith/", "/services/portal/"], (5) ["/kronolith/", "/services/portal/", "/nag/"]. Note that subsequences that repeat are only stored a single time. Assuming that all these subsequences were observed during normal behavior, all newly occurring subsequences can be flagged as anomalous and potentially malicious. Obviously, the training data should be much bigger to actually reflect all possible movements between pages that users usually perform.
 
+## Setup and run aminer from sources
+
 Let's realize this detection method as an aminer detector. First, make sure that you are familiar with the aminer installation as outlined in the [Getting Started](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)). For this tutorial, we assume that aminer V2.2.0 is used:
 
 ```bash
@@ -46,7 +50,7 @@ One possibility to extend the aminer is to install the aminer as outlined in the
 root@user-1:/home/ubuntu# ./aminer_install.sh "https://github.com/ait-aecid/logdata-anomaly-miner.git" "/home/ubuntu/aminer"
 ```
 
-You will now find the aminer sources in /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner. Every time you change something in these sources, reinstall the aminer with the following commands:
+You will now find the aminer sources in /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner. We will use ansible version 2.5.1 to install the aminer. Every time you change something in these sources, reinstall the aminer with the following commands:
 
 ```bash
 root@user-1:/home/ubuntu/aminer# sudo ansible-playbook /home/ubuntu/aminer/playbook.yml
@@ -222,7 +226,11 @@ NewMatchPathValueDetector: "NewMatchPathValueDetector3" (1 lines)
 }
 ```
 
-In the following, whenever we do any changes to the code and then start the aminer, make sure to execute the commands `sudo ansible-playbook /home/ubuntu/aminer/playbook.yml` followed by `aminer -C -f`. The output shows that the aminer detected a new type of log event (NewMatchPathValueDetector) and the value 200 for the status (NewMatchPathValueDetector). Great! Now it's time to create our own detector. We start by creating the following file:
+In the following, whenever we do any changes to the code and then start the aminer, make sure to execute the commands `sudo ansible-playbook /home/ubuntu/aminer/playbook.yml` followed by `aminer -C -f`. The output shows that the aminer detected a new type of log event (NewMatchPathValueDetector) and the value 200 for the status (NewMatchPathValueDetector). Great! 
+
+## Create a new detector
+
+Now it's time to create our own detector. We start by creating the following file:
 
 ```bash
 root@user-1:/home/ubuntu/aminer# touch /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/analysis/SequenceDetector.py
@@ -386,7 +394,11 @@ Detector template received a log atom!
 Detector template received a log atom!
 ```
 
-In addition to the output that we already observed before, the aminer prints eight times the debug message "Detector template received a log atom!". This means that each of our input log events was parsed and transmitted to the receive_atom method of the SequenceDetector. Now we can run some analysis methods on that data. But how exactly does the parsed data look like? Well, let's just see by printing out information about each received log atom. Insert the following code in the receive_atom method of the SequenceDetector.
+In addition to the output that we already observed before, the aminer prints eight times the debug message "Detector template received a log atom!". This means that each of our input log events was parsed and transmitted to the receive_atom method of the SequenceDetector. 
+
+## Developing an analysis method
+
+Now we can run some analysis methods on that data. But how exactly does the parsed data look like? Well, let's just see by printing out information about each received log atom. Insert the following code in the receive_atom method of the SequenceDetector.
 
 ```python
     def receive_atom(self, log_atom):
@@ -581,6 +593,8 @@ The first two lines fit our known sequences, i.e., the last POST /nag/task/save.
 Anomaly found!
 ```
 
+## The aminer output format
+
 Our next task is to obtain the output in a standardized format that is understandable for humans and supports automatic processing by programs. Remember that we configured the StreamPrinterEventHandler in the config.yml to produce output in json format. Telling this event handler to output our anomalies as json objects is as simple as calling a method. All we have to do is prepare all the information that we want to output in the json object and pass it to the handler. For this, replace the previous code block that contained the `print('Anomaly found!')` command with the following code.
 
 ```python
@@ -643,6 +657,8 @@ SequenceDetector: "SequenceDetector2" (1 lines)
   }
 }
 ```
+
+## Persisting learned data
 
 As expected, the output now consist of valid json objects that contain the information we provided. These json objects could now be forwared to SIEMs for further analysis using the KafkaEventHandler, however, this is a topic for another wiki. Our detector is still not complete! One of features of the aminer is that the knowledge base that is learned during the training phase can be stored to disk and reused as well as extended in subsequent runs of the aminer. To do this, we have to implement the do_persist method as follows.
 
