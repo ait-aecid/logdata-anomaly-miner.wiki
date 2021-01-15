@@ -312,6 +312,8 @@ Each log event increases the respective counter. Cool! Now all we have to do is 
         ...
 ```
 
+The code now goes over all log event counts of the previous time interval and compares them with the current count dictionary. In case that one of the current counts lies below or above the previous count of the same log event that is scaled by the confidence_factor, we print a message stating the exact number of occurrences. We also print a message when one or more time windows were skipped, since a count of 0 is never within the allowed range. Frequent occurrences of skipped time window messages indicate that the window_size is too short and should be adjusted by the user, since no stable behavior can be learned. Finally, we set the count dictionaries one time window ahead to prepare them for the next iteration. Running the aminer with this code yields the following output.
+
 ```
 {('192.168.10.190',): 1}
 {('192.168.10.190',): 2}
@@ -331,6 +333,8 @@ Skipped at least one time window.
 ('192.168.10.190',) occurred 4 instead of 1 times in the last 60 seconds!
 {('192.168.10.190',): 1}
 ```
+
+As expected, the self.count variable is resetted after each completed time window. First, the number of events by host 192.168.10.190 drop from 3 to 1 per minute between 15:02:00 and 15:03:00, causing an anomaly. Another anomaly occurs when no events occur in period 15:04:00 - 15:05:00. Only when the last event occurs, period 15:03:00 - 15:04:00 is evaluated and another anomaly informs the user that host 192.168.10.190 produced 4 events instead of 1, which was the last known event count from period 15:02:00 and 15:03:00.
 
 Note that this code assumes that log lines are processed chronologically, i.e., it is not possible that a log event is received with a timestamp that lies before one of the previously received log atoms. Accordingly, this detector only has limited applicability in log files where time stamp order is not guaranteed. One possibility to resolve this issue is to keep a backlog of log lines stored in the detector, and only process them with a certain time delay. For simplicity, we do not consider this case in this wiki and assume that log lines arrive chronologically. 
 
