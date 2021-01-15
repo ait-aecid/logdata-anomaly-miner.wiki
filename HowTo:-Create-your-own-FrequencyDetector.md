@@ -27,7 +27,7 @@ Most of the logs origin from host 192.168.10.190. Looking at the timestamps, it 
 
 ## Creating a new detector
 
-Just as for the SequenceDetector, we start with an empty template that we store in the file /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/analysis/EventFrequencyDetector.py which looks as follows.
+Just as for the SequenceDetector, we start with an empty template that we store in the file /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/analysis/FrequencyDetector.py which looks as follows.
 
 ```python
 import time
@@ -97,7 +97,7 @@ class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, E
 Note that we placed a single print statement in the receive_atom method, which processes every log line and outputs its timestamp. We already know from the SequenceDetector that we also have to adapt the __init__.py file as well as two files that define the config.yml. First, add the following line to __init__.py:
 
 ```python
-from aminer.analysis.EventFrequencyDetector import EventFrequencyDetector 
+from aminer.analysis.FrequencyDetector import FrequencyDetector 
 ```
 
 Then, add the parameter definitions in the YamlSchema.py file. We have two new parameters: (1) window_size, which defines the length of the time window where we want to count the events, and (2) confidence_factor, which we will use to determine whether we consider a deviation from the expected event frequency as either an anomaly that needs to be reported or a random fluctuation that is too weak to be of interest.
@@ -110,7 +110,7 @@ Then, add the parameter definitions in the YamlSchema.py file. We have two new p
 In the YamlConf.py, the following code must be inserted in the section where all analysis components are placed:
 
 ```python
-elif item['type'].name == 'EventFrequencyDetector':
+elif item['type'].name == 'FrequencyDetector':
                 tmp_analyser = func(analysis_context.aminer_config, item['paths'], anomaly_event_handlers, persistence_id=item['persistence_id'],
                                     window_size=item['window_size'], confidence_factor=item['confidence_factor'], auto_include_flag=learn,
                                     output_log_line=item['output_logline'])
@@ -135,7 +135,7 @@ Input:
         verbose: True
 
 Analysis:
-        - type: "EventFrequencyDetector"
+        - type: "FrequencyDetector"
           paths: ["/accesslog/host"]
           window_size: 60
           confidence_factor: 2
@@ -147,7 +147,7 @@ EventHandlers:
           type: "StreamPrinterEventHandler"
 ```
 
-Compared to the SequenceDetector, we use our newly created input test file /home/ubuntu/apache.log. Moreover, we define the EventFrequencyDetector component and set the observed path to /accesslog/host, so that we count the occurrences of each event per IP address as mentioned in the example above, set the window_size to 60 seconds, and the confidence_factor to 2. Note that it is important that the timestamp_paths parameter of the Input section contains the path to the DateTimeModelElement of the parser, otherwise the time of the log atoms is not correctly set.
+Compared to the SequenceDetector, we use our newly created input test file /home/ubuntu/apache.log. Moreover, we define the FrequencyDetector component and set the observed path to /accesslog/host, so that we count the occurrences of each event per IP address as mentioned in the example above, set the window_size to 60 seconds, and the confidence_factor to 2. Note that it is important that the timestamp_paths parameter of the Input section contains the path to the DateTimeModelElement of the parser, otherwise the time of the log atoms is not correctly set.
 
 As with the SequenceDetector, we install the aminer with the changed source code and then run it using the following commands (do not forget that this is required every time you want your changes to take effect):
 
@@ -369,14 +369,13 @@ We already know from the SequenceDetector that proper aminer output is generated
                     occurrences = self.counts[log_ev]
                 # Compare log event frequency of previous and current time window
                 if occurrences < self.counts_prev[log_ev] / self.confidence_factor or occurrences > self.counts_prev[log_ev] * self.confidence_factor:
-                    #print(str(log_ev) + ' occurred ' + str(occurrences) + ' instead of ' + str(self.counts_prev[log_ev]) + ' times in the last ' + str(self.window_size) + ' seconds!')
                     if self.output_log_line:
                         sorted_log_lines = [log_atom.parser_match.match_element.annotate_match('')]
                     else:
                         sorted_log_lines = [log_atom.raw_data]
-                    confidence = 1 - min(self.counts[log_ev], self.counts_prev[log_ev]) / max(self.counts[log_ev], self.counts_prev[log_ev])
+                    confidence = 1 - min(occurrences, self.counts_prev[log_ev]) / max(occurrences, self.counts_prev[log_ev])
                     analysis_component = {'AffectedLogAtomPaths': self.target_path_list, 'AffectedLogAtomValues': list(log_ev)}
-                    frequency_info = {'ExpectedLogAtomValuesFrequency': self.counts_prev[log_ev], 'LogAtomValuesFrequency': self.counts[log_ev],
+                    frequency_info = {'ExpectedLogAtomValuesFrequency': self.counts_prev[log_ev], 'LogAtomValuesFrequency': occurrences,
                                       'ConfidenceFactor': self.confidence_factor,
                                       'Confidence': confidence}
                     event_data = {'AnalysisComponent': analysis_component, 'FrequencyData': frequency_info}
@@ -391,12 +390,12 @@ We already know from the SequenceDetector that proper aminer output is generated
 Running the aminer yields proper json-formatted anomalies. The following examples shows one of them, where the frequency of a particular log event increased from 1 to 4 corresponding to the examples mentioned above.
 
 ```json
-EventFrequencyDetector: "EventFrequencyDetector2" (1 lines)
+FrequencyDetector: "FrequencyDetector2" (1 lines)
   {
   "AnalysisComponent": {
     "AnalysisComponentIdentifier": 2,
-    "AnalysisComponentType": "EventFrequencyDetector",
-    "AnalysisComponentName": "EventFrequencyDetector2",
+    "AnalysisComponentType": "FrequencyDetector",
+    "AnalysisComponentName": "FrequencyDetector2",
     "Message": "Frequency anomaly detected",
     "PersistenceFileName": "Default",
     "AffectedLogAtomPaths": [
@@ -424,3 +423,39 @@ EventFrequencyDetector: "EventFrequencyDetector2" (1 lines)
   }
 }
 ```
+
+## Persisting learned data
+
+Just as the SequenceDetector, the FrequencyDetector is designed to work continuously, i.e., it will learn the frequencies of log events on the fly and use them for detection. However, it would be convenient to set a ground truth for stable systems that is known to represent the expected number of events to avoid that incorrect frequencies are learned and used for comparison. We already implemented this using the self.auto_include_flag, however, we still have to implement the code that loads the ground truth from disk. We first add the following line in the do_persist method:
+
+```python
+def do_persist(self):
+        """Immediately write persistence data to storage."""
+        persist_data = []
+        for log_ev, freq in self.counts_prev.items():
+            persist_data.append((log_ev, freq))
+        PersistenceUtil.store_json(self.persistence_file_name, persist_data)
+        self.next_persist_time = None
+```
+
+This code iterates through the log events and their respectives frequencies and stores them in lists rather than dictionaries, which is required to store them. We use the self.counts_prev dictionary to ensure that we use the counts of a complete time window, since self.counts is constantly being updated and it is not guaranteed that the aminer calls the do_persist method at the end of a time window. Running the aminer with this code stores the last known frequencies to disk. You can review the persistence file as follows:
+
+```bash
+root@user-1:/home/ubuntu/aminer# cat /var/lib/aminer/FrequencyDetector/Default 
+[[["string:192.168.10.190"], 4], [["string:192.168.10.4"], 1]]
+```
+
+As expected, we obtain list of log events defined by the target_path_list and their frequencies. Now we only have to load them from disk in the `__init__` method as follows.
+
+```python
+        persistence_data = PersistenceUtil.load_json(self.persistence_file_name)
+        if persistence_data is not None:
+            for entry in persistence_data:
+                log_event = entry[0]
+                frequency = entry[1]
+                self.counts_prev[tuple(log_event)] = frequency
+```
+
+Try to run the aminer again and check the output. Since the persisted data defines that one event of host 192.168.10.4 should occur per minute, it should result in an additional anomaly generated in the first minute since no event of that host occurs there. 
+
+It is planned that a component called EventFrequencyDetector that largely implements the features described in this wiki is released with aminer version 2.3.0. Check it out to compare your solution with our detector! If you made some improvements or come up with your own detector that is useful for a common type of log data, the aminer team would be happy to hear from you - just contact us at aecid@ait.ac.at
