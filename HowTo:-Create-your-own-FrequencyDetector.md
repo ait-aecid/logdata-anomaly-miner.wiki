@@ -47,7 +47,7 @@ from aminer.analysis import CONFIG_KEY_LOG_LINE_PREFIX
 class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, EventSourceInterface):
     """This class creates events when new value sequences were found."""
 
-    def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, window_size=600, confidence_factor=2, persistence_id='Default',
+    def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, window_size=600, confidence_factor=0.5, persistence_id='Default',
                  auto_include_flag=False, output_log_line=True):
         """Initialize the detector."""
         self.target_path_list = target_path_list
@@ -104,7 +104,7 @@ Then, add the parameter definitions in the YamlSchema.py file. We have two new p
 
 ```
 'window_size': {'type': 'integer', 'required': False, 'default': 600},
-'confidence_factor': {'type': 'float', 'required': False, 'default': 2},
+'confidence_factor': {'type': 'float', 'required': False, 'default': 0.5},
 ```
 
 In the YamlConf.py, the following code must be inserted in the section where all analysis components are placed:
@@ -138,7 +138,7 @@ Analysis:
         - type: "FrequencyDetector"
           paths: ["/accesslog/host"]
           window_size: 60
-          confidence_factor: 2
+          confidence_factor: 0.5
           learn_mode: True
 
 EventHandlers:
@@ -147,7 +147,7 @@ EventHandlers:
           type: "StreamPrinterEventHandler"
 ```
 
-Compared to the SequenceDetector, we use our newly created input test file /home/ubuntu/apache.log. Moreover, we define the FrequencyDetector component and set the observed path to /accesslog/host, so that we count the occurrences of each event per IP address as mentioned in the example above, set the window_size to 60 seconds, and the confidence_factor to 2. Note that it is important that the timestamp_paths parameter of the Input section contains the path to the DateTimeModelElement of the parser, otherwise the time of the log atoms is not correctly set.
+Compared to the SequenceDetector, we use our newly created input test file /home/ubuntu/apache.log. Moreover, we define the FrequencyDetector component and set the observed path to /accesslog/host, so that we count the occurrences of each event per IP address as mentioned in the example above, set the window_size to 60 seconds, and the confidence_factor to 0.5. Note that it is important that the timestamp_paths parameter of the Input section contains the path to the DateTimeModelElement of the parser, otherwise the time of the log atoms is not correctly set.
 
 As with the SequenceDetector, we install the aminer with the changed source code and then run it using the following commands (do not forget that this is required every time you want your changes to take effect):
 
@@ -306,7 +306,7 @@ Each log event increases the respective counter. Cool! Now all we have to do is 
                 if log_ev in self.counts:
                     occurrences = self.counts[log_ev]
                 # Compare log event frequency of previous and current time window
-                if occurrences < self.counts_prev[log_ev] / self.confidence_factor or occurrences > self.counts_prev[log_ev] * self.confidence_factor:
+                if occurrences < self.counts_prev[log_ev] * self.confidence_factor or occurrences > self.counts_prev[log_ev] / self.confidence_factor:
                     print(str(log_ev) + ' occurred ' + str(occurrences) + ' instead of ' + str(self.counts_prev[log_ev]) + ' times in the last ' + str(self.window_size) + ' seconds!')
             if self.auto_include_flag is True:
                 self.counts_prev = self.counts
@@ -314,7 +314,9 @@ Each log event increases the respective counter. Cool! Now all we have to do is 
         ...
 ```
 
-The code now goes over all log event counts of the previous time interval and compares them with the current count dictionary. In case that one of the current counts lies below or above the previous count of the same log event that is scaled by the confidence_factor, we print a message stating the exact number of occurrences. We also print a message when one or more time windows were skipped, since a count of 0 is never within the allowed range. Frequent occurrences of skipped time window messages indicate that the window_size is too short and should be adjusted by the user, since no stable behavior can be learned. Finally, if we want to adjust the count dictionary that is used for comparison continuously, i.e., self.auto_include_flag is set to True, we reset self.counts_prev. In any case, we reset the count dictionary for the next iteration. Running the aminer with this code yields the following output.
+The code now goes over all log event counts of the previous time interval and compares them with the current count dictionary. In case that one of the current counts lies below or above the previous count of the same log event that is scaled by the confidence_factor, we print a message stating the exact number of occurrences. In other words, the range in which the measured frequency of a log event must lie in order to be considered non-anomalous is specified as [previous_frequency * confidence_factor, previous_frequency / confidence_factor]. We used 0.5 as a default value for confidence_factor, meaning that a ground truth frequency of 3 would result in an range of [1.5, 6] for expected frequency measurements. Higher values for confidence_factor will narrow down this range and make it easier to detect anomalies, however also increase the amount of false positives, and vice versa.
+
+We also print a message when one or more time windows were skipped, since a count of 0 is never within the allowed range. Frequent occurrences of skipped time window messages indicate that the window_size is too short and should be adjusted by the user, since no stable behavior can be learned. Finally, if we want to adjust the count dictionary that is used for comparison continuously, i.e., self.auto_include_flag is set to True, we reset self.counts_prev. In any case, we reset the count dictionary for the next iteration. Running the aminer with this code yields the following output.
 
 ```
 {('192.168.10.190',): 1}
@@ -368,7 +370,7 @@ We already know from the SequenceDetector that proper aminer output is generated
                 if log_ev in self.counts:
                     occurrences = self.counts[log_ev]
                 # Compare log event frequency of previous and current time window
-                if occurrences < self.counts_prev[log_ev] / self.confidence_factor or occurrences > self.counts_prev[log_ev] * self.confidence_factor:
+                if occurrences < self.counts_prev[log_ev] * self.confidence_factor or occurrences > self.counts_prev[log_ev] / self.confidence_factor:
                     if self.output_log_line:
                         sorted_log_lines = [log_atom.parser_match.match_element.annotate_match('')]
                     else:
@@ -408,7 +410,7 @@ FrequencyDetector: "FrequencyDetector2" (1 lines)
   "FrequencyData": {
     "ExpectedLogAtomValuesFrequency": 1,
     "LogAtomValuesFrequency": 4,
-    "ConfidenceFactor": 2,
+    "ConfidenceFactor": 0.5,
     "Confidence": 0.75
   },
   "LogData": {
