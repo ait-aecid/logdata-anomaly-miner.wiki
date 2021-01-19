@@ -12,3 +12,4 @@
 # Developer Guide
 * [Installing a development environment](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Installing-a-development-environment)
 * [Contributing: git development workflow](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Git-development-workflow)
+* [Testing: How to use the AECID-testsuite](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/How-to-use-the-AECID-testsuite)
