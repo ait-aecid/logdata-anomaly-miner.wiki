@@ -70,8 +70,8 @@ alice@ubuntu1804:~$
 Even though Debian packages exist for the AMiner, this tutorial works with a simple installation script that utilizes Ansible and installs the AMiner from sources.
 
 ```bash
-alice@ubuntu1804:~$ wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/master/scripts/aminer_install.sh
---2020-11-05 12:46:10--  https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/master/scripts/aminer_install.sh
+alice@ubuntu1804:~$ wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/main/scripts/aminer_install.sh
+--2020-11-05 12:46:10--  https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/main/scripts/aminer_install.sh
 Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 151.101.112.133
 Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|151.101.112.133|:443... connected.
 HTTP request sent, awaiting response... 200 OK
@@ -694,5 +694,5 @@ The combination of "method/path/user-agent" is different this time, because we u
 
 This tutorial showed how to install and configure the AMiner in order to detect anomalies in logfiles. Even though the AMiner ships with different parser-models, it might be necessary for some use-cases to write custom parser-models or use different analysis modules. Feel free to have a look at the following resources to dig deeper:
 
-* (https://github.com/ait-aecid/logdata-anomaly-miner/tree/master/source/root/etc/aminer/conf-available/generic)
-* (https://github.com/ait-aecid/logdata-anomaly-miner/tree/master/source/root/usr/share/doc/logdata-anomaly-miner/aminer)
+* (https://github.com/ait-aecid/logdata-anomaly-miner/tree/main/source/root/etc/aminer/conf-available/generic)
+* (https://github.com/ait-aecid/logdata-anomaly-miner/tree/main/source/root/usr/share/doc/logdata-anomaly-miner/aminer)

@@ -40,7 +40,7 @@ root@user-1:/home/ubuntu/git# aminer -v
 Get the aminer installation script and set the permissions using the commands
 
 ```bash
-root@user-1:/home/ubuntu# wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/master/scripts/aminer_install.sh
+root@user-1:/home/ubuntu# wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/main/scripts/aminer_install.sh
 root@user-1:/home/ubuntu# chmod +x aminer_install.sh
 ```
 

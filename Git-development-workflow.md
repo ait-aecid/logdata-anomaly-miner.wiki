@@ -1,6 +1,6 @@
 # Contributing: git development workflow
 
-The master-branch always represents the latest release. All development actions happen in the "development"-branch. The workflow for contributions is following:
+The main-branch always represents the latest release. All development actions happen in the "development"-branch. The workflow for contributions is following:
 1. Fork the logdata-anomaly-miner repository
 2. Clone the forked repository to your development machine
 3. Create a feature branch
