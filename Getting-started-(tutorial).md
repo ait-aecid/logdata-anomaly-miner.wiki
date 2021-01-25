@@ -165,7 +165,7 @@ If we start the AMiner now, it will read the access.log and learn all the parser
 alice@ubuntu1804:/etc/aminer/conf-enabled# sudo cat /var/log/apache2/access.log 
 ::1 - - [05/Nov/2020:12:36:28 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"
 alice@ubuntu1804:/etc/aminer/conf-enabled# sudo rm -rf /var/lib/aminer/*
-alice@ubuntu1804:/etc/aminer/conf-enabled# sudo aminer --Config /etc/aminer/config.yml
+alice@ubuntu1804:/etc/aminer/conf-enabled# sudo aminer --config /etc/aminer/config.yml
 WARNING: SECURITY: Open should use O_PATH, but not yet available in python
 WARNING: SECURITY: No secure open yet due to missing openat in python!
 WARNING: SECURITY: No checking for backdoor access via POSIX ACLs, use "getfacl" from "acl" package to check manually.
@@ -383,7 +383,7 @@ alice@ubuntu1804:~# sudo cat /var/log/apache2/access.log
 Make sure that the "LearnMode" is set to "False" in /etc/aminer/config.yml and fire up AMiner again:
 
 ```
-alice@ubuntu1804:~# sudo aminer --Config /etc/aminer/config.yml
+alice@ubuntu1804:~# sudo aminer --config /etc/aminer/config.yml
 2020-11-05 12:56:35 New value(s) detected
 NewMatchPathValueDetector: "NewMatchPathValueDetector1" (1 lines)
   /accesslog: b'::1 - - [05/Nov/2020:12:55:21 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"'
@@ -475,7 +475,7 @@ alice@ubuntu1804:/etc/aminer/conf-enabled$ sudo rm -rf /var/lib/aminer/*
 After we cleaned up the persistence files of the AMiner, we can start to learn:
 
 ```
-alice@ubuntu1804:~$ sudo aminer --Config /etc/aminer/config.yml
+alice@ubuntu1804:~$ sudo aminer --config /etc/aminer/config.yml
 2020-11-05 13:08:26 New value combination(s) detected
 NewMatchPathValueComboDetector: "NewMatchPathValueComboDetector2" (1 lines)
   /accesslog: b'::1 - - [05/Nov/2020:12:36:28 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
@@ -637,7 +637,7 @@ LearnMode: False # optional
 Now let us fire up the AMiner:
 
 ```
-alice@ubuntu1804:~$ sudo aminer --Config /etc/aminer/config.yml
+alice@ubuntu1804:~$ sudo aminer --config /etc/aminer/config.yml
 ```
 
 Just to verify, we will try to access "/doesnotexist" like we did in the previous section in another terminal session:
@@ -657,7 +657,7 @@ alice@ubuntu1804:~$ wget -qO- --method=POST http://localhost/doesntexist
 This time the AMiner reported an anomaly:
 
 ```
-alice@ubuntu1804:~$ sudo aminer --Config /etc/aminer/config.yml
+alice@ubuntu1804:~$ sudo aminer --config /etc/aminer/config.yml
 2020-11-05 13:11:58 New value combination(s) detected
 NewMatchPathValueComboDetector: "NewMatchPathValueComboDetector2" (1 lines)
   /accesslog: b'::1 - - [05/Nov/2020:13:11:57 +0000] "POST /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"'
