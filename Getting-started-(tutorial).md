@@ -643,7 +643,7 @@ alice@ubuntu1804:~$ sudo aminer --config /etc/aminer/config.yml
 Just to verify, we will try to access "/doesnotexist" like we did in the previous section in another terminal session:
 
 ```
-wget -qO- http://localhost/doesntexist
+alice@ubuntu1804:~$ wget -qO- http://localhost/doesntexist
 ```
 
 In the AMiner session, no anomalies were detected. **Perfect!**
