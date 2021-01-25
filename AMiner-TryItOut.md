@@ -143,7 +143,7 @@ EventHandlers:
 
 Once the configuration is ready, it is easy to run the AMiner from console. Note that running the AMiner with ``sudo`` is necessary, because data has to be persisted in directories of the user ``aminer``. Use the following command to start the AMiner in foreground using the previously created configuration file.
 ```
-sudo aminer --Config /etc/aminer/config.yml
+sudo aminer --config /etc/aminer/config.yml
 ```
 
 The AMiner will immediately report some anomalies. The reason for this is that until that point no log lines have been observed, so each new type of log line is an anomaly. These anomalies are reported by the ``NewPathDetector`` that is always active and monitors all paths defined in the parser model. Due to the fact that the Apache Access parsing model is relatively simple, the AMiner soon learns all possible paths and does not report any new anomalies. 
@@ -153,7 +153,10 @@ Since no other detectors that raise anomalies were added to the pipeline, each l
 Count report (1 lines)
 {
   "StatusInfo": {
-    "/parser/model/status_code": 97476
+    "/parser/model/status_code": {
+      "CurrentProcessedLines": 37324,
+      "TotalProcessedLines": 97577
+    }
   },
   "FromTime": 1596457890.205487,
   "ToTime": 1596457900.205512
