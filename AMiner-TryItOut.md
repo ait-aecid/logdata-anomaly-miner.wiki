@@ -620,8 +620,8 @@ This concludes the AMiner try-it-out. The final configuration that was increment
 
 ```python
 LearnMode: True
-AMinerUser: 'aminer'
-AMinerGroup: 'aminer'
+AminerUser: 'aminer'
+AminerGroup: 'aminer'
 
 LogResourceList:
         #- 'file:///home/ubuntu/data/mail.cup.com-train/daemon.log'
@@ -636,7 +636,7 @@ LogResourceList:
 
 # Read and store information to be used between multiple invocations
 # of AMiner in this directory. The directory must only be accessible
-# to the 'AMinerUser' but not group/world readable. On violation,
+# to the 'AminerUser' but not group/world readable. On violation,
 # AMiner will refuse to start. When undefined, '/var/lib/aminer'
 # is used.
 # Core.PersistenceDir: '/tmp/lib/aminer'
