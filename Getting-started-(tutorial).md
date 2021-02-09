@@ -1,10 +1,10 @@
-The AMiner (logdata-anomaly-miner) allows to create log analysis pipelines to analyze log data streams and detect violations or anomalies in it. It can be run from console, as daemon with e-mail alerting or embedded as library into own programs. It was designed to run analysis with limited resources and lowest possible permissions to make it suitable for production server use. 
+The aminer (logdata-anomaly-miner) allows to create log analysis pipelines to analyze log data streams and detect violations or anomalies in it. It can be run from console, as daemon with e-mail alerting or embedded as library into own programs. It was designed to run analysis with limited resources and lowest possible permissions to make it suitable for production server use. 
 
-Since analysis of log lines depends on the parser, the configuration of the AMiner can be a bit overwhelming. This tutorial introduces the AMiner by using a very simple configuration for apache access logs.
+Since analysis of log lines depends on the parser, the configuration of the aminer can be a bit overwhelming. This tutorial introduces the aminer by using a very simple configuration for apache access logs.
 
 ## Requirements
 
-We will setup the AMiner  on a fresh installation of Ubuntu Bionic:
+We will setup the aminer  on a fresh installation of Ubuntu Bionic:
 
 ```bash
 alice@ubuntu1804:~$ lsb_release -a
@@ -67,7 +67,7 @@ alice@ubuntu1804:~$
 
 ## Installation
 
-Even though Debian packages exist for the AMiner, this tutorial works with a simple installation script that utilizes Ansible and installs the AMiner from sources.
+Even though Debian packages exist for the aminer, this tutorial works with a simple installation script that utilizes Ansible and installs the aminer from sources.
 
 ```bash
 alice@ubuntu1804:~$ wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/main/scripts/aminer_install.sh
@@ -132,7 +132,7 @@ alice@ubuntu1804:/etc/aminer/conf-enabled# sudo ln -s /etc/aminer/conf-available
 alice@ubuntu1804:/etc/aminer/conf-enabled#
 ```
 
-In previous versions of the AMiner we had to write the config-files in python. In current versions we can use configurations written in yaml. Now create and edit the file /etc/aminer/config.yml:
+In previous versions of the aminer we had to write the config-files in python. In current versions we can use configurations written in yaml. Now create and edit the file /etc/aminer/config.yml:
 
 ```yaml
 LearnMode: True # optional
@@ -158,8 +158,8 @@ EventHandlers:
           type: "StreamPrinterEventHandler"
 ```
 
-If we start the AMiner now, it will read the access.log and learn all the parser-paths. 
-(Please note that you can terminate the AMiner with CTRL+c)
+If we start the aminer now, it will read the access.log and learn all the parser-paths. 
+(Please note that you can terminate the aminer with CTRL+c)
 
 ```
 alice@ubuntu1804:/etc/aminer/conf-enabled# sudo cat /var/log/apache2/access.log 
@@ -229,7 +229,7 @@ NewMatchPathValueDetector: "NewMatchPathValueDetector1" (1 lines)
 {'/accesslog/status': 200}
 b'::1 - - [05/Nov/2020:12:36:28 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
 ```
-After we trained the AMiner (with just one single log line) we can now switch off the "LearnMode":
+After we trained the aminer (with just one single log line) we can now switch off the "LearnMode":
 
 ```yaml
 LearnMode: False
@@ -280,14 +280,13 @@ It seems that we configured the "ApacheAccessModel". This is a custom model that
 ```python
 """This module defines a parser for apache2 access.log."""
 
-from aminer.parsing import DateTimeModelElement
-from aminer.parsing import DecimalIntegerValueModelElement
-from aminer.parsing import FixedDataModelElement
-from aminer.parsing import SequenceModelElement
-from aminer.parsing import VariableByteDataModelElement
-from aminer.parsing import AnyByteDataModelElement
-from aminer.parsing import FixedWordlistDataModelElement
-from aminer.parsing import DebugModelElement
+from aminer.parsing.DateTimeModelElement import DateTimeModelElement
+from aminer.parsing.DecimalIntegerValueModelElement import DecimalIntegerValueModelElement
+from aminer.parsing.FixedDataModelElement import FixedDataModelElement
+from aminer.parsing.SequenceModelElement import SequenceModelElement
+from aminer.parsing.VariableByteDataModelElement import VariableByteDataModelElement
+from aminer.parsing.AnyByteDataModelElement import AnyByteDataModelElement
+from aminer.parsing.FixedWordlistDataModelElement import FixedWordlistDataModelElement
 
 def get_model():
 
@@ -340,7 +339,7 @@ The SequenceModelElement is a container that holds other model elements. This se
 ```
 ::1 - - [05/Nov/2020:12:36:28 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"
 ```
-Now we compare this log line with the output of the AMiner:
+Now we compare this log line with the output of the aminer:
 
 ```
   /accesslog: b'::1 - - [05/Nov/2020:12:36:28 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.19.4 (linux-gnu)"'
@@ -371,7 +370,7 @@ Now we compare this log line with the output of the AMiner:
 {'/accesslog/status': 200}
 ```
 
-As we can see, the AMiner parses the log line accordingly to the parser-model. Nothing is unparsed. Every value of the log line fits into the parser-model. We can also see that the path to the HTTP-status with the value "200" is *"/accesslog/status"*. The AMiner learned that "/acesslog/status" has to be "200". We learned only on a single log line. So, any other value than 200 would be an anomaly. We can create a log line with a different HTTP-status by requesting a page that does not exist:
+As we can see, the aminer parses the log line accordingly to the parser-model. Nothing is unparsed. Every value of the log line fits into the parser-model. We can also see that the path to the HTTP-status with the value "200" is *"/accesslog/status"*. The aminer learned that "/acesslog/status" has to be "200". We learned only on a single log line. So, any other value than 200 would be an anomaly. We can create a log line with a different HTTP-status by requesting a page that does not exist:
 
 ```
 alice@ubuntu1804:~$ wget -qO- http://localhost/doesntexist
@@ -380,7 +379,7 @@ alice@ubuntu1804:~# sudo cat /var/log/apache2/access.log
 ::1 - - [05/Nov/2020:12:55:21 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"
 ```
 
-Make sure that the "LearnMode" is set to "False" in /etc/aminer/config.yml and fire up AMiner again:
+Make sure that the "LearnMode" is set to "False" in /etc/aminer/config.yml and fire up aminer again:
 
 ```
 alice@ubuntu1804:~# sudo aminer --config /etc/aminer/config.yml
@@ -415,7 +414,7 @@ NewMatchPathValueDetector: "NewMatchPathValueDetector1" (1 lines)
 b'::1 - - [05/Nov/2020:12:55:21 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.19.4 (linux-gnu)"'
 ```
 
-The AMiner output shows that a new value was detected using the "NewMatchPathValueDetector" and that */accesslog/status* holds now the value "404". Since we restarted the AMiner after we turned off the "LearnMode", the AMiner iterated through all log lines and ignored everything that has already been learned. 
+The aminer output shows that a new value was detected using the "NewMatchPathValueDetector" and that */accesslog/status* holds now the value "404". Since we restarted the aminer after we turned off the "LearnMode", the aminer iterated through all log lines and ignored everything that has already been learned. 
 
 **Great! We detected our first anomaly.**
 
@@ -466,13 +465,13 @@ EventHandlers:
 
 ```
 
-We kept the "NewMatchPathValueDetector" from the previous section to illustrate the use of many different detectors. The "NewMatchPathValueComboDetector" has to be configured with all the paths to monitor. In the previous section we already learned about the output of the AMiner and how to find out the paths of a parser-model. Before we start the AMiner, we will delete the persistence files (because we still have them from the previous example):
+We kept the "NewMatchPathValueDetector" from the previous section to illustrate the use of many different detectors. The "NewMatchPathValueComboDetector" has to be configured with all the paths to monitor. In the previous section we already learned about the output of the aminer and how to find out the paths of a parser-model. Before we start the aminer, we will delete the persistence files (because we still have them from the previous example):
 
 ```
 alice@ubuntu1804:/etc/aminer/conf-enabled$ sudo rm -rf /var/lib/aminer/*
 ```
 
-After we cleaned up the persistence files of the AMiner, we can start to learn:
+After we cleaned up the persistence files of the aminer, we can start to learn:
 
 ```
 alice@ubuntu1804:~$ sudo aminer --config /etc/aminer/config.yml
@@ -627,14 +626,14 @@ NewMatchPathValueComboDetector: "NewMatchPathValueComboDetector2" (1 lines)
 b'::1 - - [05/Nov/2020:13:00:45 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5"'
 ```
 
-Please note that this time we trained the AMiner that "/doesntexist" has status-code "404". It will not detect this as an anomaly anymore.
-So let us stop the training mode by entering "CTRL + c" to terminate the AMiner and then edit /etc/aminer/config.yml to turn off the ``LearnMode'':
+Please note that this time we trained the aminer that "/doesntexist" has status-code "404". It will not detect this as an anomaly anymore.
+So let us stop the training mode by entering "CTRL + c" to terminate the aminer and then edit /etc/aminer/config.yml to turn off the ``LearnMode'':
 
 ```
 LearnMode: False # optional
 ```
 
-Now let us fire up the AMiner:
+Now let us fire up the aminer:
 
 ```
 alice@ubuntu1804:~$ sudo aminer --config /etc/aminer/config.yml
@@ -646,7 +645,7 @@ Just to verify, we will try to access "/doesnotexist" like we did in the previou
 alice@ubuntu1804:~$ wget -qO- http://localhost/doesntexist
 ```
 
-In the AMiner session, no anomalies were detected. **Perfect!**
+In the aminer session, no anomalies were detected. **Perfect!**
 
 Now let's try to change the HTTP-method to POST:
 
@@ -654,7 +653,7 @@ Now let's try to change the HTTP-method to POST:
 alice@ubuntu1804:~$ wget -qO- --method=POST http://localhost/doesntexist
 ```
 
-This time the AMiner reported an anomaly:
+This time the aminer reported an anomaly:
 
 ```
 alice@ubuntu1804:~$ sudo aminer --config /etc/aminer/config.yml
@@ -692,7 +691,7 @@ The combination of "method/path/user-agent" is different this time, because we u
 
 ## What's next?
 
-This tutorial showed how to install and configure the AMiner in order to detect anomalies in logfiles. Even though the AMiner ships with different parser-models, it might be necessary for some use-cases to write custom parser-models or use different analysis modules. Feel free to have a look at the following resources to dig deeper:
+This tutorial showed how to install and configure the aminer in order to detect anomalies in logfiles. Even though the aminer ships with different parser-models, it might be necessary for some use-cases to write custom parser-models or use different analysis modules. Feel free to have a look at the following resources to dig deeper:
 
 * (https://github.com/ait-aecid/logdata-anomaly-miner/tree/main/source/root/etc/aminer/conf-available/generic)
 * (https://github.com/ait-aecid/logdata-anomaly-miner/tree/main/source/root/usr/share/doc/logdata-anomaly-miner/aminer)
