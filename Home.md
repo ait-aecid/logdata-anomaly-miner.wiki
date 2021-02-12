@@ -4,7 +4,7 @@
 * [Installation using Docker](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Deployment-with-Docker)
 # Getting Started
 * [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial))
-* [AMiner Tutorial: TryItOut](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/AMiner-TryItOut)
+* [AMiner Tutorial: TryItOut](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/aminer-TryItOut)
 * [HowTo: Use the MissingMatchPathValueDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo-MissingMatchPathValueDetector)
 * [HowTo: Create your own detector: SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-SequenceDetector)
 * [HowTo: Create your own detector: FrequencyDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-FrequencyDetector)
