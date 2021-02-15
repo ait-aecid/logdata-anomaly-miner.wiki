@@ -782,6 +782,7 @@ Analysis:
            allow_missing_values: False
            learn_mode: True
 
+         # commented analysis components
          #- type: 'EventCorrelationDetector'
          #  paths: ['/parser/model/fm/request/method', '/parser/model/fm/request/request']
          #  max_observations: 200
