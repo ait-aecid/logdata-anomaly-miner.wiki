@@ -5,8 +5,8 @@ This wiki details the development of a custom detector for the aminer. In partic
 Let's start with an example that we can also use for testing our detector. Create and open a new file with the commands
 
 ```bash
-root@user-1:/home/ubuntu/git# touch access.log
-root@user-1:/home/ubuntu/git# vim access.log
+root@user-1:/home/ubuntu# touch access.log
+root@user-1:/home/ubuntu# vim access.log
 ```
 
 And copy the following Apache Access log lines into the file:
@@ -68,7 +68,7 @@ And we also use the same configuration as in the Getting Started, with the addit
 LearnMode: True # optional
 
 LogResourceList:
-        - 'file:///var/log/apache2/access.log'
+        - 'file:///home/ubuntu/access.log'
 
 Parser:
         - id: 'START'
