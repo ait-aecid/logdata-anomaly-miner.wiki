@@ -336,13 +336,13 @@ When parsing the config.yml, the aminer needs to know how to interpret the param
 root@user-1:/home/ubuntu/aminer# vim /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/schemas/normalisation/AnalysisNormalisationSchema.py 
 ```
 
-There are already a high number of parameters defined and we can reuse them for our component. The SequenceDetector only introduces one new parameter: seq_len. Anywhere in the parameters of the 'Analysis' section, add a definition for that parameter as follows.
+There are already a high number of parameters defined and we can reuse them for our component. The SequenceDetector does not introduce any new parameters. However, consider the following definition for the parameter seq_len.
 
 ```
 'seq_len': {'type': 'integer', 'required': False, 'default': 3},
 ```
 
-Next, add the parameters that are specific to this detector into their own schema. For this, open the validation schema definition as follows.
+Note that definitions of new parameters can be made anywhere in the parameters of the 'Analysis' section. Next, add the parameters that are specific to this detector into their own schema. For this, open the validation schema definition as follows.
 
 ```bash
 root@user-1:/home/ubuntu/aminer# vim /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/schemas/validation/AnalysisValidationSchema.py
