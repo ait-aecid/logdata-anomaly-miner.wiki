@@ -38,7 +38,7 @@ Parser:
           name: 'apache'
 
 Input:
-        TimestampPath: "/accesslog/time"
+        timestamp_paths: "/accesslog/time"
 
 Analysis:
         - type: "MissingMatchPathValueDetector"

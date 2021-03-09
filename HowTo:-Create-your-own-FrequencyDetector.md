@@ -107,7 +107,7 @@ In the AnalysisValidationSchema.py, add the block of parameters for this detecto
 ```
           {
               'id': {'type': 'string', 'nullable': True},
-              'type': {'type': 'string', 'allowed': ['SequenceDetector'], 'required': True},
+              'type': {'type': 'string', 'allowed': ['FrequencyDetector'], 'required': True},
               'paths': {'type': 'list', 'schema': {'type': 'string'}, 'nullable': True},
               'window_size': {'type': ['integer', 'float'], 'min': 0.001},
               'confidence_factor': {'type': 'float', 'min': 0, 'max': 1},
