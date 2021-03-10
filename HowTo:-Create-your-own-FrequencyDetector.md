@@ -56,7 +56,7 @@ class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, E
         self.output_log_line = output_log_line
         self.aminer_config = aminer_config
         self.window_size = window_size
-        self.alpha = alpha
+        self.confidence_factor = confidence_factor
         self.persistence_id = persistence_id
 
         self.persistence_file_name = AminerConfig.build_persistence_file_name(aminer_config, self.__class__.__name__, persistence_id)
