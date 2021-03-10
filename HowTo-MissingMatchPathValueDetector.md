@@ -34,6 +34,7 @@ LogResourceList:
 
 Parser:
         - id: 'START'
+          start: True
           type: ApacheAccessModel
           name: 'apache'
 
