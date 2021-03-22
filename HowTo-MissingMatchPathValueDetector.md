@@ -1,4 +1,4 @@
-In contrast to the detectors from the [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)) which tell you if something unexpected happens, the MissingMatchPathValueDetector is a convenient way to get informed if something expected did *not* happen, such as a specific type of event with a specific value at a specific path did not show up within a certain time period.
+In contrast to the detectors from the [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)) which tell you if something unexpected happens, the MissingMatchPathValueDetector is a convenient way to get informed if something expected did *not* happen, such as a specific type of event with a specific value at a specific path or paths did not show up within a certain time period.
 
 In this tutorial, we use again the same setup as in the [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)). So, we are going to parse and process access logs from Apache2, to which we will issue some sorts of requests with wget.
 
@@ -43,12 +43,13 @@ Input:
 
 Analysis:
         - type: "MissingMatchPathValueDetector"
-          path: "/accesslog/useragent"
+          paths: 
+            - "/accesslog/useragent"
           check_interval: 5
           realert_interval: 30
 ```
 
-This detector requires three configuration parameters: the `path` where to look for values, the interval in which pre-set or learned values need to appear (`check_interval`) and the interval in which the AMiner should alert us about missing token values (`realert_interval`). For example, you could use the AMiner to check for a specific value in `/accesslog/useragent` every 5 seconds and in case the access event with the learned value does not appear it drops an alert message. However, you would not want to be alerted every 5 seconds, but just once, and if the condition of the missing event is still met, you would probably want further alert messages, e.g. every 30 seconds. This is what the `realert_interval` is meant for, which you would usually set much higher than the `check_interval`.
+This detector requires three configuration parameters: the `paths` where to look for values, the interval in which pre-set or learned values need to appear (`check_interval`) and the interval in which the AMiner should alert us about missing token values (`realert_interval`). For example, you could use the AMiner to check for a specific value in `/accesslog/useragent` every 5 seconds and in case the access event with the learned value does not appear it drops an alert message. However, you would not want to be alerted every 5 seconds, but just once, and if the condition of the missing event is still met, you would probably want further alert messages, e.g. every 30 seconds. This is what the `realert_interval` is meant for, which you would usually set much higher than the `check_interval`.
 
 Let’s try this out.
 
