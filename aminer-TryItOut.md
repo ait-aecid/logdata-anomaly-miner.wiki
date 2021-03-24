@@ -506,6 +506,224 @@ Run the aminer on the test file to obtain all anomalies. One of them is displaye
 
 As visible, several new paths have been observed by the detector in the raw log line stated above. The reason for this is that this line is present in the parser model, but never occurred in the training file. This is because it is a legitimate line, but in this context used for brute force guessing user names using the VRFY command (The VRFY command of the SMTP protocol is explained in detail in the RFC5321 accessible at https://tools.ietf.org/html/rfc5321). Accordingly, this anomaly is correctly triggered.
 
+## Suricata event logs
+
+Suricata event logs contain information on network communication. The logs mainly consist of netflows, but also contain statistics and alerts detected by suricata during log generation. The logs are available in json format - however, there is exactly one json object per line, it is possible to parse it just as any other log data. Note that multi-line json logs are more easily parsed using the JsonModelElement.
+
+Alerts that occur in logs are not necessarily linked to attacks. In particular, misconfigurations or otherwise unusual user behavior may be reported as anomalies, but considered as perfectly normal by administrators. Accordingly, alerts can be processed by the aminer just as any other log line - through parsing and subsequent analysis of values. In the following, the number of alerts occurring within a certain time window is considered as an indicator for strange system behavior. As mentioned before, a certain "baseline" of occurring alerts can be considered normal if it occurs consistently over time. However, a sudden increase of alerts is clearly a sign that something changed in the system, and should thus be reported by the aminer.   
+
+### Try it out: Split suricata event logs into training and test files
+
+Use the following command to split the suricata event logs into two files. This generates the training file ``eve_00`` and the test file ``eve_01`` with 312634 lines.
+
+```
+cd /home/ubuntu/data/mail.cup.com/suricata
+split -d -l 620055 eve.json eve_
+```
+
+### Try it out: Run aminer on suricata event logs with the frequency detector
+
+Make sure that path to the input file points to ``eve_00`` that was just created before. To parse suricata event logs, a predefined parser is provided together with the aminer. To load the ``SuricataEventParsingModel``, add the following code to the parser section of the ``config.yml``.
+
+```yaml
+Parser:
+  - id: 'suricataEventModel'
+    type: SuricataEventParsingModel
+    name: 'suricataEvent'
+    args: 'suricataEvent'
+
+  - id: 'startModel'
+    start: True
+    type: SequenceModelElement
+    name: 'parser'
+    args: suricataEventModel
+```
+
+The following code adds the ``EventFrequencyDetector`` to the aminer pipeline. The detector is configured to monitor the frequencies of destination IP addresses (parameter ``paths`` points to the corresponding parser path), i.e., it adds up all occurrences of each IP address within a time window and checks whether the resulting sums are constant over time. The idea behind this is that different IP addresses may be responsible for different amounts of alerts, and monitoring each of them separately allows more precise detection and further immediately shows the analyst which IP address is connected to an anomaly if on of the monitored sums is suspiciously high or low. Note that it would also be possible to use more than a single path here - in this case, the combined occurrences of values would be monitored and counted. If no paths are provided, the aminer counts the number of occurring events, i.e., the number of logs corresponding to particular sets of parser paths. 
+
+Since user behavior is relatively unstable over the day (there is usually more activity during the day than the night), the size of the time window is selected to be 86400 seconds (24 hours) so that any daily patterns are evened out. 
+
+```yaml
+Analysis:
+  - type: 'EventFrequencyDetector'
+    paths:
+            - '/model/model/event_type/alert/conn/ip/ipv4/dest_ip'
+    window_size: 86400
+    confidence_factor: 0.01
+    learn_mode: True
+```
+
+```yaml
+  - type: 'ParserCount'
+    paths: 
+      - '/parser/model/event_type_str' # Audit
+```
+
+```
+2020-03-05 08:28:49 Frequency anomaly detected
+EventFrequencyDetector: "EventFrequencyDetector3" (1 lines)
+  {
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": 3,
+    "AnalysisComponentType": "EventFrequencyDetector",
+    "AnalysisComponentName": "EventFrequencyDetector3",
+    "Message": "Frequency anomaly detected",
+    "PersistenceFileName": "Default",
+    "AffectedLogAtomPaths": [
+      "/parser/model/event_type/alert/conn/ip/ipv4/dest_ip"
+    ],
+    "AffectedLogAtomValues": [
+      "3232238234"
+    ]
+  },
+  "FrequencyData": {
+    "ExpectedLogAtomValuesFrequency": 24,
+    "LogAtomValuesFrequency": 6458,
+    "ConfidenceFactor": 0.01,
+    "Confidence": 0.9962836791576339
+  },
+  "LogData": {
+    "RawLogData": [
+      "{\"timestamp\":\"2020-03-05T08:28:49.752121+0000\",\"flow_id\":6836384253615,\"in_iface\":\"eth0\",\"event_type\":\"alert\",\"src_ip\":\"192.168.10.190\",\"src_port\":49130,\"dest_ip\":\"192.168.10.154\",\"dest_port\":80,\"proto\":\"TCP\",\"tx_id\":0,\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":2012887,\"rev\":3,\"signature\":\"ET POLICY Http Client Body contains pass= in cleartext\",\"category\":\"Potential Corporate Privacy Violation\",\"severity\":1},\"http\":{\"hostname\":\"mail.cup.com\",\"url\":\"\\/login.php\",\"http_user_agent\":\"Mozilla\\/5.0 (X11; Ubuntu; Linux x86_64; rv:73.0) Gecko\\/20100101 Firefox\\/73.0\",\"http_content_type\":\"text\\/html\",\"http_refer\":\"http:\\/\\/mail.cup.com\\/login.php\",\"http_method\":\"POST\",\"protocol\":\"HTTP\\/1.1\",\"status\":302,\"redirect\":\"\\/services\\/portal\\/\",\"length\":20}}"
+    ],
+    "Timestamps": [
+      1583396929.75
+    ],
+    "DetectionTimestamp": 1616599420.32,
+    "LogLinesCount": 1
+  }
+}
+```
+
+## Messages log file
+
+### Try it out: Split messages log file into training and test files
+
+```
+cd /home/ubuntu/data/mail.cup.com
+split -d -l 22968 messages messages_
+```
+
+## Try it out: Run aminer on messages log file with the sequence detector
+
+```yaml
+Parser:
+  - id: 'syslogModel'
+    type: SyslogParsingModel
+    name: 'syslog'
+    args: 'syslog'
+
+  - id: 'startModel'
+    start: True
+    type: SequenceModelElement
+    name: 'parser'
+    args: syslogModel
+```
+
+```yaml
+Analysis:
+  - type: 'EventSequenceDetector'
+    seq_len: 3
+    learn_mode: False
+```
+
+```yaml
+- type: 'ParserCount'
+  paths: 
+    - '/parser/model/host'
+```
+
+```
+2020-03-04 19:27:08 New sequence detected
+EventSequenceDetector: "EventSequenceDetector3" (1 lines)
+  {
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": 3,
+    "AnalysisComponentType": "EventSequenceDetector",
+    "AnalysisComponentName": "EventSequenceDetector3",
+    "Message": "New sequence detected",
+    "PersistenceFileName": "Default",
+    "AffectedLogAtomPaths": [
+      [
+        "/parser",
+        "/parser/model",
+        "/parser/model/time",
+        "/parser/model/sp1",
+        "/parser/model/host",
+        "/parser/model/service/horde",
+        "/parser/model/service/horde/horde_str",
+        "/parser/model/service/horde/horde/imp",
+        "/parser/model/service/horde/to_str",
+        "/parser/model/service/horde/pid",
+        "/parser/model/service/horde/line_str",
+        "/parser/model/service/horde/line",
+        "/parser/model/service/horde/of_str",
+        "/parser/model/service/horde/path",
+        "/parser/model/service/horde/brack_str",
+        "/parser/model/service/horde/horde/imp/succ_str",
+        "/parser/model/service/horde/horde/imp/imp/auth_failed",
+        "/parser/model/service/horde/horde/imp/imp/auth_failed/auth_failed_str"
+      ],
+      [
+        "/parser",
+        "/parser/model",
+        "/parser/model/time",
+        "/parser/model/sp1",
+        "/parser/model/host",
+        "/parser/model/service/horde",
+        "/parser/model/service/horde/horde_str",
+        "/parser/model/service/horde/horde/imp",
+        "/parser/model/service/horde/to_str",
+        "/parser/model/service/horde/pid",
+        "/parser/model/service/horde/line_str",
+        "/parser/model/service/horde/line",
+        "/parser/model/service/horde/of_str",
+        "/parser/model/service/horde/path",
+        "/parser/model/service/horde/brack_str",
+        "/parser/model/service/horde/horde/imp/succ_str",
+        "/parser/model/service/horde/horde/imp/imp/login_failed",
+        "/parser/model/service/horde/horde/imp/imp/login_failed/succ_str",
+        "/parser/model/service/horde/horde/imp/imp/login_failed/user",
+        "/parser/model/service/horde/horde/imp/imp/login_failed/brack_str1",
+        "/parser/model/service/horde/horde/imp/imp/login_failed/ip",
+        "/parser/model/service/horde/horde/imp/imp/login_failed/to_str",
+        "/parser/model/service/horde/horde/imp/imp/login_failed/imap_addr",
+        "/parser/model/service/horde/horde/imp/imp/login_failed/brack_str2"
+      ],
+      [
+        "/parser",
+        "/parser/model",
+        "/parser/model/time",
+        "/parser/model/sp1",
+        "/parser/model/host",
+        "/parser/model/service/horde",
+        "/parser/model/service/horde/horde_str",
+        "/parser/model/service/horde/horde/imp",
+        "/parser/model/service/horde/to_str",
+        "/parser/model/service/horde/pid",
+        "/parser/model/service/horde/line_str",
+        "/parser/model/service/horde/line",
+        "/parser/model/service/horde/of_str",
+        "/parser/model/service/horde/path",
+        "/parser/model/service/horde/brack_str",
+        "/parser/model/service/horde/horde/imp/succ_str",
+        "/parser/model/service/horde/horde/imp/imp/auth_failed",
+        "/parser/model/service/horde/horde/imp/imp/auth_failed/auth_failed_str"
+      ]
+    ]
+  },
+  "LogData": {
+    "RawLogData": [
+      "Mar  4 19:27:08 mail HORDE: [imp] [login] Authentication failed. [pid 6742 on line 730 of \"/var/www/mail.cup.com/imp/lib/Imap.php\"]"
+    ],
+    "Timestamps": [
+      1583350028
+    ],
+    "DetectionTimestamp": 1616596765.5,
+    "LogLinesCount": 1
+  }
+}
+```
 
 ## Audit logs
 
