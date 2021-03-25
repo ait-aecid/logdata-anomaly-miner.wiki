@@ -1,4 +1,4 @@
-This wiki outlines the practical application of the aminer for log analysis and anomaly detection. The demonstration will involve setting up a simple log analysis pipeline containing detectors for unparsed log lines, new log event types, values, and value combinations. All described analyses will be carried out using several data sets contained in the AIT-LDSv1.1 (https://zenodo.org/record/4264796). A final version of the configuration that is incrementally built throughout this section is available at the end of this page. Note that this tutorial assumes that the aminer is correctly installed as outlined in Getting Started (https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)) and that readers are already familiar with basic aminer configurations. Just as the Getting Started, this tutorial is carried out on Ubuntu Bionic:
+This wiki outlines the practical application of the aminer for log analysis and anomaly detection. The demonstration will involve setting up a simple log analysis pipeline containing detectors for unparsed log lines, new log event types, values, and value combinations. All described analyses will be carried out using several data sets contained in the AIT-LDSv1.1 (https://zenodo.org/record/4264796). A final version of the configuration that is incrementally built throughout this section is available at the end of this page. Note that this tutorial assumes that the aminer is correctly installed as outlined in [Getting Started](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)) and that readers are already familiar with basic aminer configurations. Just as the Getting Started, this tutorial is carried out on Ubuntu Bionic:
 
 ```bash
 alice@ubuntu1804:~$ lsb_release -a
@@ -514,11 +514,11 @@ Alerts that occur in logs are not necessarily linked to attacks. In particular, 
 
 ### Try it out: Split suricata event logs into training and test files
 
-Use the following command to split the suricata event logs into two files. This generates the training file ``eve_00`` and the test file ``eve_01`` with 312634 lines.
+Use the following command to split the suricata event logs into two files. This generates the training file ``eve_00`` and the test file ``eve_01`` with 306764 lines.
 
 ```
 cd /home/ubuntu/data/mail.cup.com/suricata
-split -d -l 620055 eve.json eve_
+split -d -l 625925 eve.json eve_
 ```
 
 ### Try it out: Run aminer on suricata event logs with the frequency detector
@@ -539,25 +539,35 @@ Parser:
     args: suricataEventModel
 ```
 
-The following code adds the ``EventFrequencyDetector`` to the aminer pipeline. The detector is configured to monitor the frequencies of destination IP addresses (parameter ``paths`` points to the corresponding parser path), i.e., it adds up all occurrences of each IP address within a time window and checks whether the resulting sums are constant over time. The idea behind this is that different IP addresses may be responsible for different amounts of alerts, and monitoring each of them separately allows more precise detection and further immediately shows the analyst which IP address is connected to an anomaly if on of the monitored sums is suspiciously high or low. Note that it would also be possible to use more than a single path here - in this case, the combined occurrences of values would be monitored and counted. If no paths are provided, the aminer counts the number of occurring events, i.e., the number of logs corresponding to particular sets of parser paths. 
+The following code adds the ``EventFrequencyDetector`` to the aminer pipeline. The detector is configured to monitor the frequencies of source IP addresses (parameter ``paths`` points to the corresponding parser path), i.e., it adds up all occurrences of each IP address within a time window and checks whether the resulting sums are constant over time. The idea behind this is that different IP addresses may be responsible for different amounts of alerts, and monitoring each of them separately allows more precise detection and further immediately shows the analyst which IP address is connected to an anomaly if on of the monitored sums is suspiciously high or low. Note that it would also be possible to use more than a single path here - in this case, the combined occurrences of values would be monitored and counted. If no paths are provided, the aminer counts the number of occurring events, i.e., the number of logs corresponding to particular sets of parser paths. 
 
-Since user behavior is relatively unstable over the day (there is usually more activity during the day than the night), the size of the time window is selected to be 86400 seconds (24 hours) so that any daily patterns are evened out. 
+Since user behavior is relatively unstable over the day (there is usually more activity during the day than the night), the size of the time window is selected to be 86400 seconds (24 hours) so that any daily patterns are evened out. The confidence factor is set to the relatively low value of 0.01 so that only strong anomalies are reported and any fluctuations caused by normal user behavior (i.e., false positives) are less likely to result in anomalies. More precisely, the observed frequencies of values needs to be 1 / 0.01 = 100 times smaller or larger than the expected frequencies to trigger anomalies. More information on the detection technique of the frequency detector can be found in the [HowTo: FrequencyDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-FrequencyDetector)).
 
 ```yaml
 Analysis:
   - type: 'EventFrequencyDetector'
     paths:
-            - '/model/model/event_type/alert/conn/ip/ipv4/dest_ip'
+            - '/model/model/event_type/alert/conn/ip/ipv4/src_ip'
     window_size: 86400
     confidence_factor: 0.01
     learn_mode: True
 ```
+
+The ParserCount should also be adapted as follows so that the number of parsed lines from the suricata event logs is correctly displayed.
 
 ```yaml
   - type: 'ParserCount'
     paths: 
       - '/parser/model/event_type_str' # Audit
 ```
+
+Then, run the aminer and wait until all lines have been processed, i.e., the number of currently processed lines reported by the ParserCount reaches 0. Stop the aminer so that all models are persisted and then check the occurrence sums learned by the frequency detector with the command ``cat /var/lib/aminer/EventFrequencyDetector/Default``. The result is as follows:
+
+```
+[[["string:3232238270"], 21], [["string:3232238318"], 5]]
+```
+
+This means that in the last time window, two different IP addresses (stored in decimal notation) were observed causing alerts: IP 192.168.10.190 occurred with 21 alerts and IP 192.168.10.238 occurred with 5 alerts. Now, switch the input log file to ``eve_01`` and set the ``learn_mode`` of the frequency detector to ``False`` before starting the aminer again. Ignore the anomalies reported by the unparsed detector and look out for anomalies from the frequency detector, which should look as follows.
 
 ```
 2020-03-05 08:28:49 Frequency anomaly detected
@@ -570,17 +580,17 @@ EventFrequencyDetector: "EventFrequencyDetector3" (1 lines)
     "Message": "Frequency anomaly detected",
     "PersistenceFileName": "Default",
     "AffectedLogAtomPaths": [
-      "/parser/model/event_type/alert/conn/ip/ipv4/dest_ip"
+      "/model/model/event_type/alert/conn/ip/ipv4/src_ip"
     ],
     "AffectedLogAtomValues": [
-      "3232238234"
+      "3232238318"
     ]
   },
   "FrequencyData": {
-    "ExpectedLogAtomValuesFrequency": 24,
-    "LogAtomValuesFrequency": 6458,
+    "ExpectedLogAtomValuesFrequency": 5,
+    "LogAtomValuesFrequency": 6431,
     "ConfidenceFactor": 0.01,
-    "Confidence": 0.9962836791576339
+    "Confidence": 0.9992225159384233
   },
   "LogData": {
     "RawLogData": [
@@ -589,15 +599,21 @@ EventFrequencyDetector: "EventFrequencyDetector3" (1 lines)
     "Timestamps": [
       1583396929.75
     ],
-    "DetectionTimestamp": 1616599420.32,
+    "DetectionTimestamp": 1616658696.46,
     "LogLinesCount": 1
   }
 }
 ```
 
+The anomaly shows that IP address 192.168.10.238 (denoted in decimal notation as 3232238318 in the field AffectedLogAtomValues) occurred 6431 times in the monitored time window, largely exceeding the expected amount of 5 occurrences and also the limit for reporting, 5 * 100 = 500 occurrences. Since this deviation is relatively large, the computed confidence of the anomaly is also relatively high around 0.999. The high increase of alerts is caused by the vulnerability scan that generates a large number of suspicious lines within a short period of time. While alerts occur regularly, this burst of alerts is particularly suspicious and thus correctly detected an anomaly. However, it is important to point out that this is just an exemplary use of the frequency detector - all values or value combinations that occur with regular frequencies are well suited to be monitored with this detector. In addition, it is also possible to monitor the occurrence frequencies of events rather than values by omitting the ``paths`` parameter. Working with events rather than values is demonstrated in the following section.
+
 ## Messages log file
 
+The messages log file contains diverse events, including error messages, information on sent mails between users, login and logout events, etc. A closer look shows that some of the messages appear in particular constellations: A user logging in usually two consecutive events by the horde and imp service, error messages usually occur in specific batches, and so on. Even though some of these events are sometimes interleaving, it is possible to learn the sequences of event occurrences and use this information for anomaly detection. In this section, the sequence detector is used for this purpose.
+
 ### Try it out: Split messages log file into training and test files
+
+First, generate a training and test file using the following commands. The training file is named ``messages_00`` and the test file is named ``messages_01``, comprising 11299 lines. 
 
 ```
 cd /home/ubuntu/data/mail.cup.com
@@ -605,6 +621,8 @@ split -d -l 22968 messages messages_
 ```
 
 ## Try it out: Run aminer on messages log file with the sequence detector
+
+Messages are logged in the same syntax as syslog. Accordingly, the ``SyslogParsingModel`` that comes predefined with the aminer can be used for parsing. Add the model as follows and make sure that the path to the input file is correctly set to the location of ``messages_00``.
 
 ```yaml
 Parser:
@@ -620,18 +638,24 @@ Parser:
     args: syslogModel
 ```
 
+Then, add the sequence detector as follows. Note that the length of the sequences to be learned is set to 3, which means that the event types of 3 consecutive messages are analyzed. In case that these 3 types have not been observed before in that order, the learned model is adapted or anomalies are reported. For for information on the sequence detector, check out the [HowTo: SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-SequenceDetector)).
+
 ```yaml
 Analysis:
   - type: 'EventSequenceDetector'
     seq_len: 3
-    learn_mode: False
+    learn_mode: True
 ```
+
+As before, add the following path to the parser count component to see the number of processed lines from the messages log file.
 
 ```yaml
 - type: 'ParserCount'
   paths: 
     - '/parser/model/host'
 ```
+
+Then, run the aminer and wait until all lines are processed. During training, the aminer should already report a number of anomalies from the sequence detector. The reason for this is that in the beginning, no sequences are known and every newly observed sequence triggers an anomaly when being added to the learned model. After some time, the number of reported anomalies should stabilize and fewer anomalies should be reported. Once the training phase is complete, switch to the ``messages_01`` input file and set the ``learn_mode`` of the sequence detector to ``False``. Run the aminer again and review the generated anomalies. Some false positives are generated, which can be explained by the fact that the generation of these messages is not fully deterministic, and the training phase thus does not cover all possible sequences that can occur during normal behavior. However, the most anomalies are generated around 19:15-19:30 and correspond to certain steps of the attack. For example, consider the following anomaly.
 
 ```
 2020-03-04 19:27:08 New sequence detected
@@ -724,6 +748,10 @@ EventSequenceDetector: "EventSequenceDetector3" (1 lines)
   }
 }
 ```
+
+The ``AffectedLogAtomPaths`` show that the involved event types all correspond to authentication failures and failed login events. Since login failures are rather uncommon, this sequence of back-to-back failed login attempts never occurred in the training phase. However, the brute-force login attack step caused several login failures within a short period of time and thus generated this new sequence, which was correctly detected by the sequence detector. 
+
+Note that in addition to analyzing event type sequences, it is also possible to analyze sequences of values or value combinations. Just as for the frequency detector, this depends on the presence of the ``paths`` parameter of the sequence detector configuration. This is more thoroughly demonstrated in the [HowTo: SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-SequenceDetector)).
 
 ## Audit logs
 
