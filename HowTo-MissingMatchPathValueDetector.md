@@ -148,7 +148,7 @@ debian@debian10:~$ ./getAlice.sh
 Now let’s see what our AMiner does with the new log lines. Start the AMiner in a separate terminal window while the `getAlice.sh` script is running:
 
 ```
-debian@debian10:~$ sudo AMiner --Foreground --Config /etc/aminer/config.yml
+debian@debian10:~$ sudo aminer --config /etc/aminer/config.yml
 ```
 
 NO anomalies. Good! The MissingMatchPathValue detector expects the value "alice" at least every 5 seconds in Apache access log events at the path `accesslog/useragent` – and we give it exactly that.
