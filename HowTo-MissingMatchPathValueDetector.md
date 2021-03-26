@@ -27,27 +27,28 @@ We clean up a bit after our first experiments
 Next we configure the AMiner by modifying the `config.yml` file. In particular we enable the MissingMatchPathValueDetector and set the AMiner to learn mode. Notice that of course you can combine different detectors and configurations, however, in order to demonstrate the power of this detector, we will just enable this one.
 
 ```yaml
-LearnMode: true # optional
+LearnMode: True # optional
 
 LogResourceList:
         - 'file:///var/log/apache2/access.log'
 
 Parser:
         - id: 'START'
+          start: True
           type: ApacheAccessModel
           name: 'apache'
 
 Input:
-        TimestampPath: "/accesslog/time"
+          timestamp_paths: "/accesslog/time"
 
 Analysis:
         - type: "MissingMatchPathValueDetector"
-          path: "/accesslog/useragent"
+          paths: ["/accesslog/useragent"]
           check_interval: 5
           realert_interval: 30
 ```
 
-This detector requires three configuration parameters: the `path` where to look for values, the interval in which pre-set or learned values need to appear (`check_interval`) and the interval in which the AMiner should alert us about missing token values (`realert_interval`). For example, you could use the AMiner to check for a specific value in `/accesslog/useragent` every 5 seconds and in case the access event with the learned value does not appear it drops an alert message. However, you would not want to be alerted every 5 seconds, but just once, and if the condition of the missing event is still met, you would probably want further alert messages, e.g. every 30 seconds. This is what the `realert_interval` is meant for, which you would usually set much higher than the `check_interval`.
+This detector requires three configuration parameters: the `paths` where to look for values, the interval in which pre-set or learned values need to appear (`check_interval`) and the interval in which the AMiner should alert us about missing token values (`realert_interval`). For example, you could use the AMiner to check for a specific value in `/accesslog/useragent` every 5 seconds and in case the access event with the learned value does not appear it drops an alert message. However, you would not want to be alerted every 5 seconds, but just once, and if the condition of the missing event is still met, you would probably want further alert messages, e.g. every 30 seconds. This is what the `realert_interval` is meant for, which you would usually set much higher than the `check_interval`.
 
 Let’s try this out.
 
@@ -70,11 +71,7 @@ debian@debian10:~$ sudo cat /var/log/apache2/access.log
 Now, fire up the AMiner and let it learn the specific value of the path `/accesslog/useragent`.
 
 ```
-debian@debian10:~$ sudo AMiner --Foreground --Config /etc/aminer/config.yml
-WARNING: SECURITY: No secure open yet due to missing openat in python!
-WARNING: SECURITY: Open should use O_PATH, but not yet available in python
-WARNING: SECURITY: No secure open yet due to missing openat in python!
-WARNING: SECURITY: No checking for backdoor access via POSIX ACLs, use "getfacl" from "acl" package to check manually.
+debian@debian10:~$ sudo aminer --config /etc/aminer/config.yml
 2020-07-18 19:44:29 New path(es) detected
 NewMatchPathDetector: "NewMatchPathDetector0" (1 lines)
   /accesslog: b'::1 - - [18/Jul/2020:19:43:18 +0000] "GET / HTTP/1.1" 200 11012 "-" "alice"'
@@ -121,7 +118,7 @@ debian@debian10:~$sudo cat /var/lib/aminer/NewMatchPathDetector/Default
 Now disable the learn mode again:
 
 ```yaml
-LearnMode: false # optional
+LearnMode: False # optional
 ```
 
 We are now ready for some experiments.
@@ -152,10 +149,6 @@ Now let’s see what our AMiner does with the new log lines. Start the AMiner in
 
 ```
 debian@debian10:~$ sudo AMiner --Foreground --Config /etc/aminer/config.yml
-WARNING: SECURITY: No secure open yet due to missing openat in python!
-WARNING: SECURITY: Open should use O_PATH, but not yet available in python
-WARNING: SECURITY: No secure open yet due to missing openat in python!
-WARNING: SECURITY: No checking for backdoor access via POSIX ACLs, use "getfacl" from "acl" package to check manually.
 ```
 
 NO anomalies. Good! The MissingMatchPathValue detector expects the value "alice" at least every 5 seconds in Apache access log events at the path `accesslog/useragent` – and we give it exactly that.
@@ -181,14 +174,10 @@ debian@debian10:~$ ./getBob.sh
 
 Still no anomalies! Notice, the NewMatchPathValue detector would have notified us by now about a new value "bob", because just "alice" has been learned as user agent. However, we did not enable the NewMatchPathValueDetector. So everything is good.
 
-Let’s check what happens if we stop the `getAlice.sh` script. Press `CTRL+C` in the respective terminal window and switch to the AMiner output terminal:
+Let’s check what happens if we stop the `getAlice.sh` script (Note: leave the script `getBob.sh` running, because only new arriving log lines trigger the processing pipeline). Press `CTRL+C` in the respective terminal window and switch to the AMiner output terminal:
 
 ```
-debian@debian10:~$ sudo AMiner --Foreground --Config /etc/aminer/config.yml
-WARNING: SECURITY: No secure open yet due to missing openat in python!
-WARNING: SECURITY: Open should use O_PATH, but not yet available in python
-WARNING: SECURITY: No secure open yet due to missing openat in python!
-WARNING: SECURITY: No checking for backdoor access via POSIX ACLs, use "getfacl" from "acl" package to check manually.
+debian@debian10:~$ sudo aminer --config /etc/aminer/config.yml
 2020-07-18 19:58:59 Interval too large between values
 MissingMatchPathValueDetector: "MissingMatchPathValueDetector1" (1 lines)
     /accesslog/useragent: 'alice' overdue 0.01177215576171875s (interval 5)/accesslog: b'::1 - - [18/Jul/2020:19:58:59 +0000] "GET / HTTP/1.1" 200 11012 "-" "bob"'
@@ -339,7 +328,7 @@ Let’s tidy up:
 * Clear the persistency of the MissingMatchPathValueDetector: `debian@debian10:~$ sudo rm -rf /var/lib/aminer/MissingMatchPathValueDetector/*` You may keep the learned values of other detectors, such as the NewMatchPathDetector in /var/lib/aminer/NewMatchPathDetector/*
 * Clear apache logs: `debian@debian10:~$ sudo rm -r /var/log/apache2/access.log`
 * restart Apache, so that it creates a new empty logfile: debian@debian10:~$ sudo service apache2 restart
-* set `LearnMode: true` in the config.yml
+* set `LearnMode: True` in the config.yml
 * start our `getAlice.sh` and `getBob.sh` scripts
 
 Check the Apache logs. We can see requests in one second intervals from both user agents "alice" and "bob":
