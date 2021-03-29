@@ -34,14 +34,13 @@ import time
 import os
 import logging
 
-from aminer import AMinerConfig
-from aminer.AMinerConfig import STAT_LEVEL, STAT_LOG_NAME
+from aminer import AminerConfig
+from aminer.AminerConfig import STAT_LEVEL, STAT_LOG_NAME
 from aminer.AnalysisChild import AnalysisContext
-from aminer.events import EventSourceInterface
-from aminer.input import AtomHandlerInterface
+from aminer.events.EventInterfaces import EventSourceInterface
+from aminer.input.InputInterfaces import AtomHandlerInterface
+from aminer.util.TimeTriggeredComponentInterface import TimeTriggeredComponentInterface
 from aminer.util import PersistenceUtil
-from aminer.util import TimeTriggeredComponentInterface
-from aminer.analysis import CONFIG_KEY_LOG_LINE_PREFIX
 
 
 class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, EventSourceInterface):
@@ -57,11 +56,11 @@ class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, E
         self.output_log_line = output_log_line
         self.aminer_config = aminer_config
         self.window_size = window_size
-        self.alpha = alpha
+        self.confidence_factor = confidence_factor
         self.persistence_id = persistence_id
 
+        self.persistence_file_name = AminerConfig.build_persistence_file_name(aminer_config, self.__class__.__name__, persistence_id)
         PersistenceUtil.add_persistable_component(self)
-        self.persistence_file_name = AMinerConfig.build_persistence_file_name(aminer_config, self.__class__.__name__, persistence_id)
 
     def receive_atom(self, log_atom):
         """Receive a log atom from a source."""
@@ -94,17 +93,29 @@ class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, E
         pass
 ```
 
-Note that we placed a single print statement in the receive_atom method, which processes every log line and outputs its timestamp. We already know from the SequenceDetector that we also have to adapt the __init__.py file as well as two files that define the config.yml. First, add the following line to __init__.py:
+Note that we placed a single print statement in the receive_atom method, which processes every log line and outputs its timestamp.
 
-```python
-from aminer.analysis.FrequencyDetector import FrequencyDetector 
-```
-
-Then, add the parameter definitions in the YamlSchema.py file. We have two new parameters: (1) window_size, which defines the length of the time window where we want to count the events, and (2) confidence_factor, which we will use to determine whether we consider a deviation from the expected event frequency as either an anomaly that needs to be reported or a random fluctuation that is too weak to be of interest.
+Add the parameter definitions in the AnalysisNormalisationSchema.py file. We have two new parameters: (1) window_size, which defines the length of the time window where we want to count the events, and (2) confidence_factor, which we will use to determine whether we consider a deviation from the expected event frequency as either an anomaly that needs to be reported or a random fluctuation that is too weak to be of interest.
 
 ```
 'window_size': {'type': 'integer', 'required': False, 'default': 600},
 'confidence_factor': {'type': 'float', 'required': False, 'default': 0.5},
+```
+
+In the AnalysisValidationSchema.py, add the block of parameters for this detector as follows.
+
+```
+          {
+              'id': {'type': 'string', 'nullable': True},
+              'type': {'type': 'string', 'allowed': ['FrequencyDetector'], 'required': True},
+              'paths': {'type': 'list', 'schema': {'type': 'string'}, 'nullable': True},
+              'window_size': {'type': ['integer', 'float'], 'min': 0.001},
+              'confidence_factor': {'type': 'float', 'min': 0, 'max': 1},
+              'persistence_id': {'type': 'string'},
+              'learn_mode': {'type': 'boolean'},
+              'output_logline': {'type': 'boolean'},
+              'output_event_handlers': {'type': 'list', 'nullable': True},
+          },
 ```
 
 In the YamlConf.py, the following code must be inserted in the section where all analysis components are placed:

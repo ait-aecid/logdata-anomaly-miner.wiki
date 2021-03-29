@@ -1,4 +1,4 @@
-In contrast to the detectors from the [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)) which tell you if something unexpected happens, the MissingMatchPathValueDetector is a convenient way to get informed if something expected did *not* happen, such as a specific type of event with a specific value at a specific path did not show up within a certain time period.
+In contrast to the detectors from the [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)) which tell you if something unexpected happens, the MissingMatchPathValueDetector is a convenient way to get informed if something expected did *not* happen, such as a specific type of event with a specific value at a specific path or paths did not show up within a certain time period.
 
 In this tutorial, we use again the same setup as in the [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)). So, we are going to parse and process access logs from Apache2, to which we will issue some sorts of requests with wget.
 
@@ -39,11 +39,12 @@ Parser:
           name: 'apache'
 
 Input:
-          timestamp_paths: "/accesslog/time"
+        timestamp_paths: "/accesslog/time"
 
 Analysis:
         - type: "MissingMatchPathValueDetector"
-          paths: ["/accesslog/useragent"]
+          paths: 
+            - "/accesslog/useragent"
           check_interval: 5
           realert_interval: 30
 ```

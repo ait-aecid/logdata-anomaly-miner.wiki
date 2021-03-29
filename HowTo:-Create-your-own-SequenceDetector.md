@@ -53,7 +53,7 @@ root@user-1:/home/ubuntu# ./aminer_install.sh "https://github.com/ait-aecid/logd
 You will now find the aminer sources in /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner. We will use ansible version 2.5.1 to install the aminer. Every time you change something in these sources, reinstall the aminer with the following commands:
 
 ```bash
-root@user-1:/home/ubuntu/aminer# sudo ansible-playbook /home/ubuntu/aminer/playbook.yml
+root@user-1:/home/ubuntu# sudo ansible-playbook /home/ubuntu/aminer/playbook.yml
 ```
 
 This will install the aminer from the sources located in /home/ubuntu/aminer. Now make sure that the aminer runs as expected. We will use the same parsing model as in the Getting Started:
@@ -243,14 +243,13 @@ import time
 import os
 import logging
 
-from aminer import AMinerConfig
-from aminer.AMinerConfig import STAT_LEVEL, STAT_LOG_NAME
+from aminer import AminerConfig
+from aminer.AminerConfig import STAT_LEVEL, STAT_LOG_NAME, CONFIG_KEY_LOG_LINE_PREFIX
 from aminer.AnalysisChild import AnalysisContext
-from aminer.events import EventSourceInterface
-from aminer.input import AtomHandlerInterface
 from aminer.util import PersistenceUtil
-from aminer.util import TimeTriggeredComponentInterface
-from aminer.analysis import CONFIG_KEY_LOG_LINE_PREFIX
+from aminer.events.EventInterfaces import EventSourceInterface
+from aminer.input.InputInterfaces import AtomHandlerInterface
+from aminer.util.TimeTriggeredComponentInterface import TimeTriggeredComponentInterface
 
 
 class SequenceDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, EventSourceInterface):
@@ -268,8 +267,8 @@ class SequenceDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, Ev
         self.seq_len = seq_len
         self.persistence_id = persistence_id
 
+        self.persistence_file_name = AminerConfig.build_persistence_file_name(aminer_config, self.__class__.__name__, persistence_id)
         PersistenceUtil.add_persistable_component(self)
-        self.persistence_file_name = AMinerConfig.build_persistence_file_name(aminer_config, self.__class__.__name__, persistence_id)
 
     def receive_atom(self, log_atom):
         """Receive a log atom from a source."""
@@ -330,28 +329,37 @@ Analysis:
 
 We pass three parameters to the SequenceDetector: The paths to be analyzed, which is set to the path of the request in the log event. The length of the sequence, which we set to 3 to correspond to our example above. Finally, we set the learn_mode to true, indicating that we want to build our model and not just detect anomalies.
 
-You also have to make sure that the aminer is able to import the newly generated class. For this, open the following file for edit.
+When parsing the config.yml, the aminer needs to know how to interpret the parameters. First, open the schema for the config.yml as follows.
 
 ```bash
-root@user-1:/home/ubuntu/aminer# vim /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/analysis/__init__.py
+root@user-1:/home/ubuntu/aminer# vim /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/schemas/normalisation/AnalysisNormalisationSchema.py 
 ```
 
-The file contains several imports for all analysis component. Add the import for the SequenceDetector as follows at the bottom of the file.
-
-```python
-from aminer.analysis.SequenceDetector import SequenceDetector
-```
-
-When parsing the config.yml, the aminer needs to know how to interpret the parameters. First, open the YamlSchema.py as follows.
-
-```bash
-root@user-1:/home/ubuntu/aminer# vim /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/YamlSchema.py 
-```
-
-Locate the 'Analysis' section that comprises all parameters of analysis components. There are already a high number of parameters defined and we can reuse them for our component. The SequenceDetector only introduces one new parameter: seq_len. Anywhere in the parameters of the 'Analysis' section, add a definition for that parameter as follows.
+There are already a high number of parameters defined and we can reuse them for our component. The SequenceDetector does not introduce any new parameters. However, consider the following definition for the parameter seq_len.
 
 ```
 'seq_len': {'type': 'integer', 'required': False, 'default': 3},
+```
+
+Note that definitions of new parameters can be made anywhere in the parameters of the 'Analysis' section. Next, add the parameters that are specific to this detector into their own schema. For this, open the validation schema definition as follows.
+
+```bash
+root@user-1:/home/ubuntu/aminer# vim /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/schemas/validation/AnalysisValidationSchema.py
+```
+
+There are already a number of blocks defined. Add the following block to the list at an arbitrary position.
+
+```
+          {
+              'id': {'type': 'string', 'nullable': True},
+              'type': {'type': 'string', 'allowed': ['SequenceDetector'], 'required': True},
+              'paths': {'type': 'list', 'schema': {'type': 'string'}, 'nullable': True},
+              'seq_len': {'type': 'integer', 'min': 1},
+              'persistence_id': {'type': 'string'},
+              'learn_mode': {'type': 'boolean'},
+              'output_logline': {'type': 'boolean'},
+              'output_event_handlers': {'type': 'list', 'nullable': True},
+          },
 ```
 
 It is also necessary to tell the aminer to which analysis component this parameter belongs. For this, open the YamlConfig.py using the following command.
@@ -373,8 +381,7 @@ This line takes the parameters defined by the YamlSchema.py and passes it to the
 Now everything is set and the aminer can be installed with the modified sources. As before, execute the following commands to install the aminer. The old installation is automatically replaced.
 
 ```bash
-root@user-1:/home/ubuntu# cd /home/ubuntu/aminer
-root@user-1:/home/ubuntu/aminer# sudo ansible-playbook playbook.yml
+root@user-1:/home/ubuntu# sudo ansible-playbook /home/ubuntu/aminer/playbook.yml
 ```
 
 Once installation completed successfully, run the aminer as before. You should obtain the following output:
