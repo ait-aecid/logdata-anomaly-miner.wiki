@@ -547,7 +547,7 @@ Since user behavior is relatively unstable over the day (there is usually more a
 Analysis:
   - type: 'EventFrequencyDetector'
     paths:
-            - '/model/model/event_type/alert/conn/ip/ipv4/src_ip'
+            - '/parser/model/event_type/alert/conn/ip/ipv4/src_ip'
     window_size: 86400
     confidence_factor: 0.01
     learn_mode: True
@@ -558,7 +558,7 @@ The ParserCount should also be adapted as follows so that the number of parsed l
 ```yaml
   - type: 'ParserCount'
     paths: 
-      - '/parser/model/event_type_str' # Audit
+      - '/parser/model/event_type_str'
 ```
 
 Then, run the aminer and wait until all lines have been processed, i.e., the number of currently processed lines reported by the ParserCount reaches 0. Stop the aminer so that all models are persisted and then check the occurrence sums learned by the frequency detector with the command ``cat /var/lib/aminer/EventFrequencyDetector/Default``. The result is as follows:
@@ -580,7 +580,7 @@ EventFrequencyDetector: "EventFrequencyDetector3" (1 lines)
     "Message": "Frequency anomaly detected",
     "PersistenceFileName": "Default",
     "AffectedLogAtomPaths": [
-      "/model/model/event_type/alert/conn/ip/ipv4/src_ip"
+      "/parser/model/event_type/alert/conn/ip/ipv4/src_ip"
     ],
     "AffectedLogAtomValues": [
       "3232238318"
