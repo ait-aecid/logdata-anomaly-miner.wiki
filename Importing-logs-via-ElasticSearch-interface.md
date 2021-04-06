@@ -4,6 +4,8 @@ This wiki describes how to use the aelastic component to read logs from an Elast
 
 First, make sure that the aminer is installed. Instructions on how to install the aminer are provided in the [Getting Started](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)). Next, follow the installation guidelines of [aminer-aelastic](https://github.com/ait-aecid/aminer-aelastic) to install the interface component that queries your ElasticSearch database and provides the logs to the aminer. Also make sure that you have an ElasticSearch database containing log data up and running. In our case, a simple filebeat is used to write Apache access logs as well as syslogs into an index called filebeat.
 
+## Configuration
+
 Open the configuration for the aelastic daemon (available in `/etc/aminer/elasticsearch.conf`) and set the correct parameters for the IP address of your ElasticSearch database as well as the index name. In the following example, the IP is set to localhost and the name of the index is aminertest:
 
 ```
@@ -18,6 +20,8 @@ timestamp = @timestamp
 ```
 
 Moreover, the logs should be sorted when read from the database. Sorting is based on the timestamp, which is stored in the field @timestamp in ElasticSearch. As you can see in the config, this field is set by default; however, you may have to change it accordingly in case that your logstash and ElasticSearch setup produces different database entries.
+
+## Parsing
 
 Speaking about database entries, let's have a look on the result of a sample query of size 2, which are shown in the following.
 
@@ -291,7 +295,11 @@ EventHandlers:
           type: "StreamPrinterEventHandler"
 ```
 
-Store the config in `/etc/aminer/config.yml`. You are now ready to start the aelastic daemon. There are two possibilities to do that: Either start the script directly using the command
+Store the config in `/etc/aminer/config.yml`. 
+
+## Running
+
+You are now ready to start the aelastic daemon. There are two possibilities to do that: Either start the script directly using the command
 
 ```
 ubuntu@user-0:$ sudo -u aminer /usr/lib/aelastic/aelasticd.py 
