@@ -8,11 +8,13 @@ First, make sure that the aminer is installed. Instructions on how to install th
 
 Open the configuration for the aelastic daemon and set the correct parameters for the IP address of your ElasticSearch database as well as the index name. In the following example, the IP is set to localhost and the name of the index is aminertest:
 
-`[DEFAULT]`
-`unixpath = /var/lib/aelastic/aminer.sock`
-`host = http://localhost:9200`
-`searchsize = 100`
-`index = aminertest`
-`savestate = False`
-`output = False`
-`timestamp = @timestamp`
+```
+[DEFAULT]
+unixpath = /var/lib/aelastic/aminer.sock
+host = http://localhost:9200
+searchsize = 100
+index = aminertest
+savestate = False
+output = False
+timestamp = @timestamp
+```
