@@ -1,7 +1,6 @@
-# Work In Progress
-
 This article describes how to build and run the logdata-anomaly-miner inside a docker-container. It will not explain how to configure the logdata-anomaly-miner. 
 For further information about running the logdata-anomaly-miner, please read the [Getting Started](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)).
+
 
 **All docker-run commands in this article use the parameter "--rm". The container will be deleted after a run.**
 
@@ -98,6 +97,7 @@ options:
   -v, --Version                       	print version-string
 ```
 
+
 ### AminerRemoteControl
 
 We can also run the aminerremotecontrol with custom parameters:
@@ -118,3 +118,7 @@ Usage: /usr/lib/logdata-anomaly-miner/aminerremotecontrol.py [arguments]
   For further information read the man pages running 'man AMinerRemoteControl'.
 ```
 
+
+## Configuration
+
+The _/etc/aminer_-directory can be mounted via a volume into the container. The docker container supports all features of the logdata-anomaly-miner and can be configured almost the same as logdata-anomaly-miner. There is only one difference: **symbolic links might not work** inside the container therefor it might be necessary to **copy the files** from conf-available to conf-enabled. See [Getting Started](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)) for further informations about the configuration.
