@@ -122,3 +122,12 @@ Usage: /usr/lib/logdata-anomaly-miner/aminerremotecontrol.py [arguments]
 ## Configuration
 
 The _/etc/aminer_-directory can be mounted via a volume into the container. The docker container supports all features of the logdata-anomaly-miner and can be configured almost the same as logdata-anomaly-miner. There is only one difference: **symbolic links might not work** inside the container therefore it might be necessary to **copy the files** from conf-available to conf-enabled. See [Getting Started](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)) for further informations about the configuration.
+
+# Building the documentation
+
+It is possible to create a documentation of logdata-anomaly-miner using the docker-image:
+
+```
+$ mkdir _build
+$ docker run --rm -v _build:/docs/_build aecid/logdata-anomaly-miner mkdocs
+```
