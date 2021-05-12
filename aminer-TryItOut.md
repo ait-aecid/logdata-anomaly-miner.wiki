@@ -90,7 +90,13 @@ sudo cp /etc/aminer/template_config.yml /etc/aminer/config.yml
 sudo vim /etc/aminer/config.yml
 ```
 
-The configuration is structured into several sections. First, it is necessary to define the input log file. In the first part of this try-it-out section, only logs from the Apache Access log file will be considered. Set the path to the correct file of the extracted AIT-LDSv1.1, e.g., 
+The configuration is structured into several sections. First, it is necessary to define the learn mode that specifies whether we want to train the models or start detection. Since we are just getting started and have not trained the models so far, we set the learn mode to true as follows.
+
+```yaml
+LearnMode: True
+```
+
+Next, we have to specify input log file. In the first part of this try-it-out section, only logs from the Apache Access log file will be considered. Set the path to the correct file of the extracted AIT-LDSv1.1, e.g., 
 ```yaml
 LogResourceList:
     - 'file:///home/ubuntu/data/mail.cup.com/apache2/access_00'

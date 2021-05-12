@@ -95,7 +95,7 @@ class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, E
 
 Note that we placed a single print statement in the receive_atom method, which processes every log line and outputs its timestamp.
 
-Add the parameter definitions in the AnalysisNormalisationSchema.py file. We have two new parameters: (1) window_size, which defines the length of the time window where we want to count the events, and (2) confidence_factor, which we will use to determine whether we consider a deviation from the expected event frequency as either an anomaly that needs to be reported or a random fluctuation that is too weak to be of interest.
+Add the parameter definitions in the AnalysisNormalisationSchema.py file. We have two new parameters: (1) window_size, which defines the length of the time window where we want to count the events, and (2) confidence_factor, which we will use to determine whether we consider a deviation from the expected event frequency as either an anomaly that needs to be reported or a random fluctuation that is too weak to be of interest. Note that in later version of the AMiner (>= 2.3.1), these parameters already exist - just make sure that they are there and do not add anything.
 
 ```
 'window_size': {'type': 'integer', 'required': False, 'default': 600},
@@ -454,7 +454,7 @@ def do_persist(self):
 This code iterates through the log events and their respectives frequencies and stores them in lists rather than dictionaries, which is required to store them. We use the self.counts_prev dictionary to ensure that we use the counts of a complete time window, since self.counts is constantly being updated and it is not guaranteed that the aminer calls the do_persist method at the end of a time window. Running the aminer with this code stores the last known frequencies to disk. You can review the persistence file as follows:
 
 ```bash
-root@user-1:/home/ubuntu/aminer# cat /var/lib/aminer/FrequencyDetector/Default 
+root@user-1:/home/ubuntu/aminer# sudo cat /var/lib/aminer/FrequencyDetector/Default 
 [[["string:192.168.10.190"], 4], [["string:192.168.10.4"], 1]]
 ```
 
@@ -469,6 +469,6 @@ As expected, we obtain list of log events defined by the target_path_list and th
                 self.counts_prev[tuple(log_event)] = frequency
 ```
 
-Try to run the aminer again and check the output. Since the persisted data defines that one event of host 192.168.10.4 should occur per minute, it should result in an additional anomaly generated in the first minute since no event of that host occurs there. 
+Try to run the aminer again and check the output. Since the persisted data defines that one event of host 192.168.10.4 should occur per minute, it should result in an additional anomaly generated in the first minute since no event of that host occurs there. Note that you must not use the -C flag when starting the AMiner if you want to load the data from the persistency, since -C will clear all learned data before starting the AMiner!
 
 It is planned that a component called EventFrequencyDetector that largely implements the features described in this wiki is released with aminer version 2.3.0. Check it out to compare your solution with our detector! If you made some improvements or come up with your own detector that is useful for a common type of log data, the aminer team would be happy to hear from you - just contact us at aecid@ait.ac.at
