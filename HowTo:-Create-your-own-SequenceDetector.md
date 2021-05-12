@@ -50,7 +50,7 @@ One possibility to extend the aminer is to install the aminer as outlined in the
 root@user-1:/home/ubuntu# ./aminer_install.sh "https://github.com/ait-aecid/logdata-anomaly-miner.git" "/home/ubuntu/aminer"
 ```
 
-You will now find the aminer sources in /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner. We will use ansible version 2.5.1 to install the aminer. Every time you change something in these sources, reinstall the aminer with the following commands:
+You will now find the aminer sources in /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner. Since this method of installing the AMiner is mainly intended for developers, the development branch is installed by default. Change the branch in the aminer_install.sh script if you want to check out the main branch instead. We will now use ansible version 2.5.1 to install the aminer. Every time you change something in these sources, reinstall the aminer with the following commands:
 
 ```bash
 root@user-1:/home/ubuntu# sudo ansible-playbook /home/ubuntu/aminer/playbook.yml
@@ -341,7 +341,7 @@ There are already a high number of parameters defined and we can reuse them for 
 'seq_len': {'type': 'integer', 'required': False, 'default': 3},
 ```
 
-Note that definitions of new parameters can be made anywhere in the parameters of the 'Analysis' section. Next, add the parameters that are specific to this detector into their own schema. For this, open the validation schema definition as follows.
+Note that definitions of new parameters can be made anywhere in the parameters of the 'Analysis' section. Note that in later version of the AMiner (>= 2.3.1), this parameter already exists - just make sure that it is there and do not add anything. Next, add the parameters that are specific to this detector into their own schema. For this, open the validation schema definition as follows.
 
 ```bash
 root@user-1:/home/ubuntu/aminer# vim /home/ubuntu/aminer/source/root/usr/lib/logdata-anomaly-miner/aminer/schemas/validation/AnalysisValidationSchema.py
