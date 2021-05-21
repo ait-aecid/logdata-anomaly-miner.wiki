@@ -23,7 +23,7 @@ We prepared a simple installer script that runs all the installation tasks. Plea
 cd $HOME
 wget https://raw.githubusercontent.com/ait-aecid/logdata-anomaly-miner/development/scripts/aminer_install.sh
 chmod +x aminer_install.sh
-./aminer_install.sh git@github.com:<YOURGITACCOUNT>/logdata-anomaly-miner.git $HOME/logdata-anomaly-miner
+./aminer_install.sh -b development -u git@github.com:<YOURGITACCOUNT>/logdata-anomaly-miner.git -d $HOME/logdata-anomaly-miner
 ```
 
 Now you have the source-tree in $HOME/logdata-anomaly-miner and a working aminer-installation on your machine.
