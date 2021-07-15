@@ -114,7 +114,8 @@ Parser:
     start: True
     type: FirstMatchModelElement
     name: 'parser'
-    args: apacheAccessModel
+    args: 
+      - apacheAccessModel
 ```
 
 Further configurations on the input are as follows. Note that ``MultiSource`` input is set to ``True``, in case that more input files are added later. 
