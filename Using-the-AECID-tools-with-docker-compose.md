@@ -70,3 +70,5 @@ $ tail -f persistency/log/aminer.out
   }
 }
 ```
+
+For further information about configuring the logdata-anomaly-miner please read https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial) and https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Deployment-with-Docker
