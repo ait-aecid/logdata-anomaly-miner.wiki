@@ -2,6 +2,7 @@
 
 # Installation
 * [Installation using Docker](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Deployment-with-Docker)
+* [Using the AECID-tools with docker-compose](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Using-the-AECID-tools-with-docker-compose)
 # Getting Started
 * [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial))
 * [AMiner Tutorial: TryItOut](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/aminer-TryItOut)
