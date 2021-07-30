@@ -37,8 +37,36 @@ Before running docker-compose it is necessary to bootstrap the initial configura
 $ scripts/prep-docker-compose.sh
 ```
 
-The initial logdata-anomaly-miner configuration can parse apache access.logs and is located at **aminercfg/config.yml**. To start the kafka-importer and logdata-anomaly-miner the following command can be used:
+The initial logdata-anomaly-miner configuration can parse apache access.logs and is located at **aminercfg/config.yml**. In order to see the aminer-output it is recommended to define the output_file_path on the Eventhandler in **aminer/config.yml** as follows:
+
+```yaml
+EventHandlers:
+        - id: "stpe"
+          json: true # optional default: false
+          type: "StreamPrinterEventHandler"
+          output_file_path: "/var/lib/aminer/log/aminer.out"
+```
+
+
+
+To start the kafka-importer and logdata-anomaly-miner the following command can be used:
 
 ```
 $ docker-compose up -d
+```
+
+The following command can be used to monitor of the output of logdata-anomaly-miner:
+
+```
+tail -f persistency/log/aminer.out
+    "LogLinesCount": 1
+  },
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": null,
+    "AnalysisComponentType": "VerboseUnparsedAtomHandler",
+    "AnalysisComponentName": null,
+    "Message": "Unparsed atom received",
+    "PersistenceFileName": null
+  }
+}
 ```
