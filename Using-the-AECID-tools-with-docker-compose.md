@@ -58,7 +58,7 @@ $ docker-compose up -d
 The following command can be used to monitor of the output of logdata-anomaly-miner:
 
 ```
-tail -f persistency/log/aminer.out
+$ tail -f persistency/log/aminer.out
     "LogLinesCount": 1
   },
   "AnalysisComponent": {
