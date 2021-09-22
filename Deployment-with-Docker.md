@@ -54,6 +54,14 @@ Mountpoint  | Description | Access-Mode
 /logs | The directory where the logdata-anomaly-miner finds the logresources | ro
 
 
+## Run logdata-anomaly-miner with supervisord
+
+If you run logdata-anomaly-miner with supervisord then you might want to mount /var/lib/supervisor in order to access the supervisor-unix-socket:
+
+```
+docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs -v $PWD/supervisor:/var/lib/supervisor --rm -it aecid/logdata-anomaly-miner supervisor
+```
+
 
 ## Runmodes
 
