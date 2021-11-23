@@ -4,4 +4,16 @@ Of course, we first need to find out the exact occurrence probabilities of each 
 
 We really liked this idea and therefore implemented the EntropyDetector for the AMiner. Since the AMiner parses the log data and then applies detection on the extracted values, it is very easy to get started detecting random strings with the default frequency table. However, the real power of the AMiner is semi-supervised learning - we generate a frequency table for the data we analyze on the fly and at the same time check whether new values fit the character distributions observed up to this point. This means that the resulting frequency table fits the monitored data extremely well, and new values that do not fit the learned patterns are detected as anomalies. 
 
-Let's have a look at an example. [test](files/entropy_train.log)
+Let's have a look at an example. In the following, we will use Apache access logs to learn the frequency table from the file [entropy_train.log](files/entropy_train.log) and use it to detect an attack in the file [entropy_test.log](files/entropy_test.log). You can download both files from the links. The first lines of the entropy_train.log file look like this:
+
+`root@user-5:/home/ubuntu/entropy# head entropy_train.log`
+`10.35.34.242 - - [30/Sep/2021:12:52:49 +0000] "GET / HTTP/1.1" 200 6122 "-" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0"`
+`10.35.35.75 - - [30/Sep/2021:12:52:55 +0000] "GET / HTTP/1.1" 200 9028 "-" "WordPress/5.8.1; https://intranet.price.fox.org"`
+`10.35.34.242 - - [30/Sep/2021:12:52:55 +0000] "GET /wp-includes/css/dist/block-library/style.min.css?ver=5.8.1 HTTP/1.1" 200 10846 "http://intranet.price.fox.org/" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0"`
+`10.35.34.242 - - [30/Sep/2021:12:52:55 +0000] "GET /wp-content/themes/go/dist/css/design-styles/style-traditional.min.css?ver=1.4.4 HTTP/1.1" 200 1490 "http://intranet.price.fox.org/" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0"`
+`10.35.34.242 - - [30/Sep/2021:12:52:55 +0000] "GET /wp-includes/js/jquery/jquery-migrate.min.js?ver=3.3.2 HTTP/1.1" 200 4505 "http://intranet.price.fox.org/" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0"`
+`10.35.34.242 - - [30/Sep/2021:12:52:55 +0000] "GET /wp-content/themes/go/dist/js/frontend.min.js?ver=1.4.4 HTTP/1.1" 200 11448 "http://intranet.price.fox.org/" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0"`
+`10.35.34.242 - - [30/Sep/2021:12:52:55 +0000] "GET /wp-includes/js/jquery/jquery.min.js?ver=3.6.0 HTTP/1.1" 200 31246 "http://intranet.price.fox.org/" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0"`
+`10.35.34.242 - - [30/Sep/2021:12:52:55 +0000] "GET /wp-includes/js/wp-embed.min.js?ver=5.8.1 HTTP/1.1" 200 1098 "http://intranet.price.fox.org/" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0"`
+`10.35.34.242 - - [30/Sep/2021:12:52:55 +0000] "GET /wp-content/themes/go/dist/css/style-shared.min.css?ver=1.4.4 HTTP/1.1" 200 23725 "http://intranet.price.fox.org/" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0"`
+`10.35.34.242 - - [30/Sep/2021:12:52:55 +0000] "GET /wp-includes/js/wp-emoji-release.min.js?ver=5.8.1 HTTP/1.1" 200 5265 "http://intranet.price.fox.org/" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0"`
