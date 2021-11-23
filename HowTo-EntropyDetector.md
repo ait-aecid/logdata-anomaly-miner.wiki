@@ -19,3 +19,147 @@ root@user-5:/home/ubuntu/entropy# head entropy_train.log
 10.35.34.242 - - [30/Sep/2021:12:52:55 +0000] "GET /wp-content/themes/go/dist/css/style-shared.min.css?ver=1.4.4 HTTP/1.1" 200 23725 "http://intranet.price.fox.org/" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0"
 10.35.34.242 - - [30/Sep/2021:12:52:55 +0000] "GET /wp-includes/js/wp-emoji-release.min.js?ver=5.8.1 HTTP/1.1" 200 5265 "http://intranet.price.fox.org/" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0"
 ```
+
+Looking at the lines it is easy to see that there is one parameter that contains many character pairs that partially follow distributions of natural language: the requested resource, e.g., /wp-includes/js/wp-emoji-release.min.js?ver=5.8.1 in the last line of the sample. It is quite difficult to analyze this variable in general, since it is not really categorical - resources are often only temporary, such as caches - and there are just so many distinct resources that are retrieved. However, we can assume that most of the resources will follow a somewhat similar pattern of directory names (separated by slashes) and consisting of normal words that repeat in many lines. This makes it a good contender for our EntropyDetector.
+
+We will use the following configuration to train the AMiner:
+
+```
+LearnMode: True
+
+LogResourceList:
+        - 'file:///home/ubuntu/entropy/entropy_train.log'
+
+Parser:
+        - id: 'START'
+          start: True
+          type: ApacheAccessModel
+          name: 'apache'
+
+Input:
+        timestamp_paths: "/accesslog/time"
+
+Analysis:
+        - type: "EntropyDetector"
+          paths: ["/accesslog/fm/request/request"]
+          prob_thresh: 0.15
+          default_freqs: False
+          output_logline: False
+
+        - type: "ParserCount"
+          report_interval: 5
+
+EventHandlers:
+        - id: "stpe"
+          type: "StreamPrinterEventHandler"
+          json: True
+```
+
+Note that the LearnMode is set to True, so we are generating our frequency table from a file containing only normal behavior. Also, make sure that the input file is correctly set to the entropy_train.log file. Looking at the detector configuration, we can see that we analyze the requested resource (with parser path /accesslog/fm/request/request). Moreover, we use a threshold prob_thres (which determines how unlikely an observed string need to be in order to be reported as an anomaly) of 0.15 - the lower we set this threshold, the more randomness is allowed and the fewer anomalies we will get. We do not use the default frequency table (default_freqs is set to False) and do not print the parsed log line (output_logline is set to False). We also print how many lines are parsed in intervals of 5 seconds with the ParserCount so that we know when all lines are processed. Finally, we print the anomalies on the console using the StreamPrinterEventHandler. 
+
+That's all, we are ready to start the AMiner! Note that we use the -C flag to ensure that there is no model from previous runs that interfers with our test. Use the following command:
+
+```
+root@user-5:/home/ubuntuentropy# aminer -C -c config.yml
+```
+
+And we can see that we already get lots of anomalies. Let's have a closer look at the first two:
+
+```
+{                                                                                                                                                                                                                                                                                                                              "AnalysisComponent": {                                                                                                                                                                                                                                                                                                         "AnalysisComponentIdentifier": 2,
+    "AnalysisComponentType": "EntropyDetector",
+    "AnalysisComponentName": "EntropyDetector2",
+    "Message": "Value entropy anomaly detected",
+    "PersistenceFileName": "Default",
+    "TrainingMode": true,
+    "AffectedLogAtomPaths": [
+      "/accesslog/fm/request/request"
+    ],
+    "AffectedLogAtomValues": [
+      "/"
+    ],
+    "CriticalValue": 0.0,
+    "ProbabilityThreshold": 0.15
+  },
+  "LogData": {
+    "RawLogData": [
+      "10.35.34.242 - - [30/Sep/2021:12:52:49 +0000] \"GET / HTTP/1.1\" 200 6122 \"-\" \"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0\""
+    ],
+    "Timestamps": [
+      1633006369
+    ],
+    "DetectionTimestamp": 1637654745.74,
+    "LogLinesCount": 1
+  }
+}
+{
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": 2,
+    "AnalysisComponentType": "EntropyDetector",
+    "AnalysisComponentName": "EntropyDetector2",
+    "Message": "Value entropy anomaly detected",
+    "PersistenceFileName": "Default",
+    "TrainingMode": true,
+    "AffectedLogAtomPaths": [
+      "/accesslog/fm/request/request"
+    ],
+    "AffectedLogAtomValues": [
+      "/wp-includes/css/dist/block-library/style.min.css?ver=5.8.1"
+    ],
+    "CriticalValue": 0.016666666666666666,
+    "ProbabilityThreshold": 0.15
+  },
+  "LogData": {
+    "RawLogData": [
+      "10.35.34.242 - - [30/Sep/2021:12:52:55 +0000] \"GET /wp-includes/css/dist/block-library/style.min.css?ver=5.8.1 HTTP/1.1\" 200 10846 \"http://intranet.price.fox.org/\" \"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:86.0) Gecko/20100101 Firefox/86.0\""
+    ],
+    "Timestamps": [
+      1633006375
+    ],
+    "DetectionTimestamp": 1637654745.74,
+    "LogLinesCount": 1
+  }
+}
+```
+
+So, the first anomaly corresponds to the first line in the file, where the requested resource is only a single character: /. Makes sense, since there is no model yet and thus every character pair is unusual. Accordingly, the CriticalValue is 0.0, which means that the line has no similarity to anything we have seen before (which is nothing, it is the first line anyway). The second line in the training log file also requests only the character /, and it is not reported as an anomaly since we just learned that this is normal. The third line has a more complex resource being requested: /wp-includes/css/dist/block-library/style.min.css?ver=5.8.1. In this case, the critical value is 0.0167, which is also very low. But what we can observe from the output is that the longer the AMiner is running, the fewer anomalies are reported. The reason for this is that the frequency table is slowly built and gets more and more accustomed to the strings we feed in. In the end, anomalies mostly look like this:
+
+```
+{
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": 2,
+    "AnalysisComponentType": "EntropyDetector",
+    "AnalysisComponentName": "EntropyDetector2",
+    "Message": "Value entropy anomaly detected",
+    "PersistenceFileName": "Default",
+    "TrainingMode": true,
+    "AffectedLogAtomPaths": [
+      "/accesslog/fm/request/request"
+    ],
+    "AffectedLogAtomValues": [
+      "/wp-cron.php?doing_wp_cron=1633280931.1716330051422119140625"
+    ],
+    "CriticalValue": 0.1480314621617555,
+    "ProbabilityThreshold": 0.15
+  },
+  "LogData": {
+    "RawLogData": [
+      "10.35.35.75 - - [03/Oct/2021:17:08:51 +0000] \"POST /wp-cron.php?doing_wp_cron=1633280931.1716330051422119140625 HTTP/1.1\" 200 150 \"-\" \"WordPress/5.8.1; https://intranet.price.fox.org\""
+    ],
+    "Timestamps": [
+      1633280931
+    ],
+    "DetectionTimestamp": 1637654637.54,
+    "LogLinesCount": 1
+  }
+}
+```
+
+The requested resource is /wp-cron.php?doing_wp_cron=1633280931.1716330051422119140625, so a huge part of the string consists of the timestamp. With that many decimal places, the character sequence (the digits) are obviously mostly random, so in a way, our EntropyDetector gave us a reasonable result, even though it is not related to an attack. The CriticalValue of the anomaly is 0.148, so maybe we need to set our prob_thresh slightly lower to avoid getting these false positives when trying to detect the attack in the test dataset.
+
+But before we get into that, let's see what the AMiner learned. Open the persistency as follows:
+
+```
+root@user-5:/home/ubuntu/demo-detectors/entropy# cat /var/lib/aminer/EntropyDetector/Default
+[[-1, [[47, 3936], [42, 168]]], [47, [[-1, 180], [119, 4924], [99, 772], [100, 931], [98, 146], [115, 498], [116, 813], [103, 328], [106, 2016], [102, 742], [63, 77], [112, 686], [97, 1605], [105, 206], [108, 142], [104, 38], [118, 46], [114, 22], [117, 94], [122, 24], [101, 61], [113, 12], [109, 168], [107, 4], [110, 2]]], [119, [[112, 5049], [101, 479], [111, 260], [105, 24], [61, 2], [115, 16], [46, 10], [45, 2], [97, 2], [104, 2]]], [112, [[45, 4208], [104, 1202], [63, 279], [95, 29], [61, 77], [108, 817], [100, 788], [97, 330], [-1, 923], [115, 12], [114, 215], [111, 94], [116, 48], [110, 30], [101, 18], [105, 49], [98, 8], [46, 2], [47, 2], [37, 6]]], [45, [[105, 1270], [108, 184], [99, 1381], [115, 371], [116, 304], [109, 229], [101, 254], [114, 290], [112, 390], [97, 2723], [53, 239], [119, 62], [52, 112], [57, 62], [98, 123], [117, 26], [106, 12], [104, 16], [50, 16], [110, 16], [102, 35], [111, 24], [118, 24], [103, 8], [100, 10], [113, 2]]], [105, [[110, 6533], [115, 1462], [98, 126], [103, 250], [116, 260], [111, 511], [45, 121], [99, 345], [114, 325], [100, 100], [109, 180], [102, 69], [108, 82], [49, 12], [112, 44], [97, 168], [47, 60], [101, 37], [38, 2], [122, 2], [118, 2]]], [110, [[99, 1434], [46, 2079], [116, 2909], [45, 1386], [97, 129], [100, 264], [103, 132], [61, 202], [115, 750], [47, 1358], [101, 120], [37, 12], [107, 93], [44, 60], [117, 54], [111, 245], [108, 37], [105, 15], [110, 9], [98, 2], [121, 6], [95, 1]]], [99, [[108, 1277], [115, 1257], [107, 336], [111, 1767], [114, 93], [117, 790], [45, 62], [116, 226], [101, 232], [118, 24], [46, 12], [61, 56], [104, 116], [56, 40], [99, 20], [49, 36], [52, 50], [102, 24], [54, 28], [55, 34], [53, 32], [121, 8], [97, 20], [98, 10], [50, 12], [-1, 6], [51, 37], [100, 7], [57, 4], [48, 2]]], [108, [[117, 1921], [111, 550], [105, 282], [101, 822], [46, 145], [116, 143], [121, 82], [97, 78], [49, 32], [108, 34], [44, 14], [115, 34], [45, 2]]], [117, [[100, 1258], [101, 643], [103, 650], [122, 788], [108, 178], [116, 168], [110, 120], [115, 54], [105, 72], [44, 20], [112, 49], [46, 12], [45, 12], [38, 6], [120, 4], [97, 2], [114, 2]]], [100, [[101, 1578], [105, 1904], [46, 417], [111, 87], [45, 431], [109, 2460], [115, 55], [97, 143], [54, 18], [53, 27], [112, 12], [100, 30], [57, 22], [98, 59], [37, 80], [44, 20], [103, 24], [99, 22], [102, 67], [55, 24], [121, 12], [-1, 18], [47, 41], [95, 2], [38, 16], [56, 6], [52, 6], [51, 16], [49, 12], [117, 2], [48, 12], [50, 2]]], [101, [[115, 2830], [46, 559], [114, 2960], [110, 1456], [109, 763], [45, 549], [100, 606], [108, 233], [97, 208], [102, 153], [116, 581], [112, 58], [98, 246], [103, 91], [99, 94], [56, 48], [-1, 16], [44, 60], [118, 20], [101, 50], [61, 192], [55, 22], [120, 30], [119, 28], [106, 7], [113, 10], [111, 8], [117, 6], [53, 11], [52, 25], [49, 12], [57, 10], [48, 6], [54, 15], [121, 4], [50, 18], [51, 26], [47, 4], [38, 12]]], [115, [[47, 5260], [115, 1971], [116, 1579], [63, 2038], [105, 324], [104, 231], [101, 735], [99, 838], [111, 319], [113, 60], [45, 77], [37, 18], [46, 236], [121, 12], [118, 25], [119, 12], [-1, 12], [112, 21], [38, 45], [44, 184], [117, 8], [97, 4]]], [116, [[47, 1757], [121, 818], [101, 1711], [104, 889], [114, 156], [105, 394], [115, 855], [45, 397], [46, 187], [95, 20], [111, 128], [116, 46], [112, 20], [97, 64], [44, 52], [98, 24], [99, 20], [38, 178], [61, 176], [109, 4], [51, 2]]], [98, [[108, 176], [114, 175], [101, 128], [111, 328], [102, 254], [117, 34], [54, 20], [110, 24], [52, 34], [55, 20], [97, 112], [56, 51], [105, 6], [46, 2], [100, 8], [50, 16], [-1, 4], [53, 8], [51, 13], [98, 11], [49, 15], [57, 6], [99, 5]]], [111, [[99, 158], [110, 2589], [47, 328], [106, 111], [-1, 83], [105, 48], [109, 698], [46, 134], [102, 246], [108, 172], [97, 322], [103, 54], [61, 14], [120, 122], [114, 348], [111, 26], [107, 28], [118, 46], [117, 48], [115, 47], [100, 28], [116, 14], [112, 26], [38, 57], [119, 4], [98, 2]]], [107, [[45, 157], [115, 36], [98, 77], [116, 12], [95, 80], [38, 20], [46, 25], [101, 54]]], [114, [[97, 463], [121, 756], [61, 2126], [111, 188], [101, 751], [100, 392], [116, 333], [55, 60], [45, 111], [105, 78], [103, 14], [109, 36], [47, 78], [117, 27], [115, 28], [46, 108], [73, 14], [38, 20], [44, 44], [98, 28], [112, 30], [80, 6], [110, 2], [108, 2], [118, 2], [95, 4], [-1, 8]]], [97, [[114, 735], [100, 2836], [108, 129], [116, 226], [115, 787], [118, 103], [117, 189], [119, 245], [46, 69], [45, 236], [106, 1221], [120, 1221], [110, 76], [55, 18], [101, 112], [97, 22], [98, 70], [49, 81], [53, 21], [103, 55], [44, 20], [99, 283], [102, 24], [105, 13], [56, 27], [112, 12], [121, 18], [54, 21], [51, 13], [52, 23], [57, 14], [-1, 4], [50, 4], [48, 8], [38, 9]]], [121, [[47, 705], [108, 521], [45, 159], [46, 269], [102, 26], [110, 12], [38, 2], [101, 16], [44, 6], [111, 2], [99, 2], [98, 2], [109, 6]]], [46, [[109, 1864], [99, 675], [56, 956], [49, 1444], [52, 915], [106, 1401], [51, 118], [50, 163], [54, 112], [48, 629], [105, 91], [112, 1243], [57, 16], [119, 234], [103, 69], [55, 28], [102, 12], [111, 12], [115, 12], [113, 12], [53, 5]]], [109, [[105, 4467], [101, 1148], [98, 215], [111, 184], [109, 114], [103, 108], [115, 32], [97, 48], [45, 12], [112, 197], [117, 12], [99, 14], [46, 4], [108, 4]]], [63, [[118, 2050], [100, 28], [112, 77], [114, 20], [99, 56], [97, 174], [108, 1]]], [118, [[101, 2190], [105, 137], [98, 24], [103, 25], [45, 20], [50, 8]]], [61, [[53, 1072], [49, 570], [51, 263], [55, 260], [104, 26], [97, 19], [48, 109], [50, 125], [108, 21], [100, 43], [44, 14], [106, 22], [119, 171], [110, 57], [52, 75], [115, 6], [102, 14], [57, 4], [98, 5], [56, 16], [99, 4], [101, 14], [54, 11], [47, 2], [117, 8], [37, 6], [116, 1]]], [53, [[46, 1200], [54, 35], [56, 53], [-1, 124], [48, 50], [50, 46], [49, 28], [55, 51], [97, 29], [100, 20], [102, 43], [52, 65], [66, 80], [68, 80], [57, 33], [101, 31], [51, 16], [53, 21], [99, 38], [98, 19], [38, 9]]], [56, [[46, 948], [57, 20], [50, 60], [55, 60], [48, 53], [49, 59], [53, 50], [110, 12], [51, 59], [56, 61], [102, 20], [-1, 35], [52, 36], [54, 19], [97, 25], [98, 12], [100, 12], [99, 45], [101, 16], [38, 1]]], [49, [[-1, 1083], [46, 453], [54, 265], [50, 153], [57, 32], [56, 56], [51, 304], [99, 80], [55, 76], [49, 116], [48, 216], [53, 48], [52, 77], [97, 28], [37, 20], [121, 12], [45, 12], [38, 87], [102, 49], [101, 14], [98, 12], [100, 11]]], [104, [[101, 513], [97, 112], [112, 1202], [105, 382], [116, 16], [61, 12], [111, 86], [45, 46], [117, 80], [98, 67], [46, 4]]], [103, [[111, 341], [110, 109], [114, 147], [95, 28], [105, 751], [117, 59], [47, 76], [46, 51], [37, 12], [101, 94], [63, 12], [116, 12], [115, 20], [45, 13], [-1, 29], [65, 13], [103, 9], [97, 40], [61, 1]]], [52, [[46, 357], [-1, 588], [56, 29], [50, 80], [48, 159], [51, 71], [52, 64], [53, 95], [57, 32], [100, 24], [49, 43], [99, 37], [54, 34], [55, 15], [101, 27], [98, 19], [97, 2], [102, 6]]], [106, [[115, 2856], [113, 624], [105, 111], [97, 1221]]], [113, [[117, 654], [114, 60], [67, 6]]], [51, [[46, 628], [51, 220], [48, 147], [55, 36], [49, 131], [52, 42], [50, 82], [53, 35], [65, 12], [97, 53], [-1, 47], [100, 26], [57, 40], [102, 26], [54, 27], [56, 23], [37, 2], [101, 14], [99, 6], [98, 10], [120, 2], [38, 3]]], [50, [[-1, 383], [49, 118], [52, 29], [54, 69], [51, 48], [57, 49], [55, 78], [70, 72], [48, 62], [50, 48], [98, 16], [46, 141], [53, 74], [99, 32], [97, 19], [101, 16], [38, 57], [56, 28], [37, 8], [100, 28], [102, 49], [47, 2]]], [102, [[114, 107], [97, 453], [111, 587], [102, 254], [50, 310], [-1, 75], [105, 40], [49, 56], [100, 32], [51, 32], [48, 21], [57, 24], [101, 57], [38, 27], [53, 14], [54, 21], [99, 34], [55, 22], [98, 17], [56, 32], [52, 10]]], [54, [[46, 117], [51, 256], [53, 42], [54, 40], [55, 45], [52, 30], [49, 41], [57, 65], [98, 28], [97, 26], [-1, 40], [56, 22], [48, 31], [50, 24], [99, 17], [100, 12], [102, 8], [101, 12]]], [48, [[-1, 176], [48, 208], [54, 63], [51, 40], [46, 443], [47, 239], [57, 57], [55, 48], [52, 40], [49, 129], [56, 52], [53, 59], [110, 32], [100, 51], [38, 63], [37, 56], [97, 18], [50, 71], [101, 17], [102, 38], [98, 8], [99, 4], [45, 4]]], [95, [[119, 29], [99, 28], [116, 12], [48, 56], [49, 20], [97, 171], [110, 171], [112, 6], [50, 2], [51, 2], [114, 8], [108, 9], [85, 1]]], [55, [[52, 30], [53, 40], [46, 250], [50, 89], [54, 36], [49, 41], [51, 26], [101, 31], [97, 34], [-1, 60], [57, 26], [99, 28], [98, 32], [100, 20], [102, 24], [56, 54], [55, 34], [48, 32], [38, 73]]], [57, [[54, 22], [48, 115], [52, 19], [57, 20], [49, 37], [56, 48], [100, 20], [102, 24], [-1, 41], [55, 28], [46, 23], [97, 16], [99, 20], [50, 25], [53, 18], [51, 38], [101, 10], [98, 12]]], [42, [[-1, 168]]], [122, [[47, 636], [45, 152], [120, 24], [97, 2]]], [120, [[46, 1126], [99, 24], [47, 53], [45, 14], [95, 171], [105, 9], [44, 2], [116, 4]]], [37, [[51, 12], [50, 72], [53, 160]]], [65, [[37, 12], [110, 13]]], [70, [[37, 12], [105, 12], [119, 18], [38, 14], [118, 6], [117, 4], [109, 2], [112, 2], [55, 1], [56, 1]]], [38, [[114, 12], [108, 80], [118, 56], [100, 20], [116, 171], [95, 180], [49, 171], [119, 5], [112, 6], [99, 2]]], [66, [[99, 80]]], [68, [[61, 80]]], [73, [[110, 14]]], [44, [[114, 34], [119, 114], [97, 60], [99, 20], [102, 18], [100, 20], [108, 40], [101, 22], [109, 35], [116, 20], [110, 20], [115, 20], [98, 20], [106, 22], [117, 22], [112, 7], [38, 2]]], [67, [[111, 6]]], [80, [[105, 6]]], [85, [[83, 1]]], [83, [[-1, 1]]]]
+```
