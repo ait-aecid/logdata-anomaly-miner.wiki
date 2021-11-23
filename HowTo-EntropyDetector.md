@@ -4,4 +4,4 @@ Of course, we first need to find out the exact occurrence probabilities of each 
 
 We really liked this idea and therefore implemented the EntropyDetector for the AMiner. Since the AMiner parses the log data and then applies detection on the extracted values, it is very easy to get started detecting random strings with the default frequency table. However, the real power of the AMiner is semi-supervised learning - we generate a frequency table for the data we analyze on the fly and at the same time check whether new values fit the character distributions observed up to this point. This means that the resulting frequency table fits the monitored data extremely well, and new values that do not fit the learned patterns are detected as anomalies. 
 
-Let's have a look at an example.
+Let's have a look at an example. [test](files/entropy_train.log)
