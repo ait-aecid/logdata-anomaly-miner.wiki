@@ -4,7 +4,7 @@ Since analysis of log lines depends on the parser, the configuration of the amin
 
 ## Requirements
 
-We will setup the aminer  on a fresh installation of Ubuntu Bionic:
+We will setup the aminer  on a fresh installation of Ubuntu Focal:
 
 ```bash
 alice@ubuntu2004:~$ lsb_release -a
