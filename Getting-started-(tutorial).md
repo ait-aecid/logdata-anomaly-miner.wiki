@@ -434,7 +434,6 @@ Parser:
           name: 'apache'
 Input:
         timestamp_paths: "/accesslog/time"
-        verbose: False # use this to debug your parser-model
 
 Analysis:
         - type: "NewMatchPathValueDetector"
