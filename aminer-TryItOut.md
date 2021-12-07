@@ -122,7 +122,6 @@ Further configurations on the input are as follows. Note that ``MultiSource`` in
 
 ```yaml
 Input:
-  verbose: True
   multi_source: True
   timestamp_paths: 
     - '/parser/model/time'
