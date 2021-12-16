@@ -11,6 +11,7 @@
 * [HowTo: Create your own detector: SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-SequenceDetector)
 * [HowTo: Create your own detector: FrequencyDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-FrequencyDetector)
 * [Importing logs via ElasticSearch interface](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Importing-logs-via-ElasticSearch-interface)
+* [AMiner Documentation](https://aeciddocs.ait.ac.at/logdata-anomaly-miner/)
 
 # Developer Guide
 * [Installing a development environment](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Installing-a-development-environment)
