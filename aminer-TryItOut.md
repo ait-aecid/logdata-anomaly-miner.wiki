@@ -23,56 +23,71 @@ head -n 4 access_00
 
 This generates the training file ``access_00`` containing 97.577 lines as well as the test file ``access_01`` containing 50.977 lines. The first four lines of the training file are:
 ```
-1. 192.168.10.190 - - [29/Feb/2020:00:00:02 +0000] "GET /login.php HTTP/1.1" 200 2532 "-" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:73.0) Gecko/20100101 Firefox/73.0"
-2. 192.168.10.4 - - [29/Feb/2020:00:00:09 +0000] "POST /services/ajax.php/kronolith/listTopTags HTTP/1.1" 200 402 "http://mail.cup.com kronolith/" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Ubuntu Chromium/77.0.3865.90 HeadlessChrome/77.0.3865.90 Safari/537.36"
-3. 192.168.10.190 - - [29/Feb/2020:00:00:12 +0000] "POST /login.php HTTP/1.1" 302 601 "http://mail.cup.com/login.php" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:73.0) Gecko/20100101 Firefox/73.0"
-4. 192.168.10.190 - - [29/Feb/2020:00:00:13 +0000] "GET /services/portal/ HTTP/1.1" 200 7696 "http://mail.cup.com/login.php" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:73.0) Gecko/20100101 Firefox/73.0"
+192.168.10.190 - - [29/Feb/2020:00:00:02 +0000] "GET /login.php HTTP/1.1" 200 2532 "-" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:73.0) Gecko/20100101 Firefox/73.0"
+192.168.10.4 - - [29/Feb/2020:00:00:09 +0000] "POST /services/ajax.php/kronolith/listTopTags HTTP/1.1" 200 402 "http://mail.cup.com kronolith/" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Ubuntu Chromium/77.0.3865.90 HeadlessChrome/77.0.3865.90 Safari/537.36"
+192.168.10.190 - - [29/Feb/2020:00:00:12 +0000] "POST /login.php HTTP/1.1" 302 601 "http://mail.cup.com/login.php" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:73.0) Gecko/20100101 Firefox/73.0"
+192.168.10.190 - - [29/Feb/2020:00:00:13 +0000] "GET /services/portal/ HTTP/1.1" 200 7696 "http://mail.cup.com/login.php" "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:73.0) Gecko/20100101 Firefox/73.0"
 ```
 
 As outlined in this wiki, log parsers are essential for adequately analyzing log data and running the aminer. The generation of these parsers is usually a rather time-consuming task, but may be supported by automatic tools (for more information on automatic generation of aminer parsers see https://github.com/ait-aecid/aecid-parsergenerator). All parsers required to process the log files contained in the AIT-LDSv1.1 come with the aminer default installation. The parser for the Apache Access logs is shown below. As visible, the parser involves various elements, including control elements for sequences, branches, and optional nodes of the model, as well as nodes for particular data types of log line tokens, such as fixed strings, variable strings, integers, time stamps, IP addresses, etc.
 
 ```python
-alphabet = b'!"#$%&\'()*+,-./0123456789:;<>?@
-  ABCDEFGHIJKLMNOPQRSTUVWXYZ\\^_`abcdefghijklmnopqrstuvwxyz{|}~=[]'
-model = SequenceModelElement('model', [
-  FirstMatchModelElement('client_ip', [
-    IpAddressDataModelElement('client_ip'),
-    FixedDataModelElement('localhost', b'::1')
-  ]),
-  FixedDataModelElement('sp1', b' '),
-  VariableByteDataModelElement('client_id', alphabet),
-  FixedDataModelElement('sp2', b' '),
-  VariableByteDataModelElement('user_id', alphabet),
-  FixedDataModelElement('sp3', b' ['),
-  DateTimeModelElement('time', b'%d/%b/%Y:%H:%M:%S'),
-  FixedDataModelElement('sp4', b' +'),
-  DecimalIntegerValueModelElement('tz'),
-  FixedDataModelElement('sp5', b'] "'),
-  FirstMatchModelElement('fm', [
-    FixedDataModelElement('dash', b'-'),
-    SequenceModelElement('request', [
-      FixedWordlistDataModelElement('method', [b'GET', b'POST', 
-        b'PUT', b'HEAD', b'DELETE', b'CONNECT', b'OPTIONS', 
-        b'TRACE', b'PATCH']),
-      FixedDataModelElement('sp6', b' '),
-      DelimitedDataModelElement('request', b' ', b'\\'),
-      FixedDataModelElement('sp7', b' '),
-      DelimitedDataModelElement('version', b'"'),
-    ])
-  ]),
-  FixedDataModelElement('sp8', b'" '),
-  DecimalIntegerValueModelElement('status_code'),
-  FixedDataModelElement('sp9', b' '),
-  DecimalIntegerValueModelElement('content_size'),
-  OptionalMatchModelElement('combined',
-    SequenceModelElement('combined', [
-      FixedDataModelElement('sp10', b' "'),
-      DelimitedDataModelElement('referer', b'"', b'\\'),
-      FixedDataModelElement('sp11', b'" "'),
-      DelimitedDataModelElement('user_agent', b'"', b'\\'),
-      FixedDataModelElement('sp12', b'"'),
-    ])),
-  ])
+"""This module defines a generated parser model."""
+
+from aminer.parsing.DateTimeModelElement import DateTimeModelElement
+from aminer.parsing.DecimalIntegerValueModelElement import DecimalIntegerValueModelElement
+from aminer.parsing.DelimitedDataModelElement import DelimitedDataModelElement
+from aminer.parsing.FirstMatchModelElement import FirstMatchModelElement
+from aminer.parsing.FixedDataModelElement import FixedDataModelElement
+from aminer.parsing.FixedWordlistDataModelElement import FixedWordlistDataModelElement
+from aminer.parsing.IpAddressDataModelElement import IpAddressDataModelElement
+from aminer.parsing.OptionalMatchModelElement import OptionalMatchModelElement
+from aminer.parsing.SequenceModelElement import SequenceModelElement
+from aminer.parsing.VariableByteDataModelElement import VariableByteDataModelElement
+
+
+def get_model():
+    """Return a model to parse Apache Access logs from the AIT-LDS."""
+    alphabet = b"!'#$%&\"()*+,-./0123456789:;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\\^_`abcdefghijklmnopqrstuvwxyz{|}~=[]"
+
+    model = SequenceModelElement("model", [
+        FirstMatchModelElement("client_ip", [
+            IpAddressDataModelElement("client_ip"),
+            FixedDataModelElement("localhost", b"::1")
+            ]),
+        FixedDataModelElement("sp1", b" "),
+        VariableByteDataModelElement("client_id", alphabet),
+        FixedDataModelElement("sp2", b" "),
+        VariableByteDataModelElement("user_id", alphabet),
+        FixedDataModelElement("sp3", b" ["),
+        DateTimeModelElement("time", b"%d/%b/%Y:%H:%M:%S%z"),
+        FixedDataModelElement("sp4", b'] "'),
+        FirstMatchModelElement("fm", [
+            FixedDataModelElement("dash", b"-"),
+            SequenceModelElement("request", [
+                FixedWordlistDataModelElement("method", [
+                    b"GET", b"POST", b"PUT", b"HEAD", b"DELETE", b"CONNECT", b"OPTIONS", b"TRACE", b"PATCH"]),
+                FixedDataModelElement("sp5", b" "),
+                DelimitedDataModelElement("request", b" ", b"\\"),
+                FixedDataModelElement("sp6", b" "),
+                DelimitedDataModelElement("version", b'"'),
+                ])
+            ]),
+        FixedDataModelElement("sp7", b'" '),
+        DecimalIntegerValueModelElement("status_code"),
+        FixedDataModelElement("sp8", b" "),
+        DecimalIntegerValueModelElement("content_size"),
+        OptionalMatchModelElement(
+            "combined", SequenceModelElement("combined", [
+                FixedDataModelElement("sp9", b' "'),
+                DelimitedDataModelElement("referer", b'"', b"\\"),
+                FixedDataModelElement("sp10", b'" "'),
+                DelimitedDataModelElement("user_agent", b'"', b"\\"),
+                FixedDataModelElement("sp11", b'"'),
+                ]))
+        ])
+
+    return model
 ```
 
 ### Try it out: Add aminer parser models
@@ -118,7 +133,7 @@ Parser:
       - apacheAccessModel
 ```
 
-Further configurations on the input are as follows. Note that ``MultiSource`` input is set to ``True``, in case that more input files are added later. 
+Further configurations on the input are as follows. Note that ``multi_source`` input is set to ``True``, in case that more input files are added later. 
 
 ```yaml
 Input:
@@ -155,12 +170,11 @@ The aminer will immediately report some anomalies. The reason for this is that u
 	
 Since no other detectors that raise anomalies were added to the pipeline, each line in the log file is parsed without undergoing any further analysis. Only the ``ParserCount`` component shows the current progress of parsing by printing out the total number of processed lines, e.g.,
 ```
-Count report (1 lines)
 {
   "StatusInfo": {
     "/parser/model/status_code": {
-      "CurrentProcessedLines": 37324,
-      "TotalProcessedLines": 97577
+      "CurrentProcessedLines": 4,
+      "TotalProcessedLines": 4
     }
   },
   "FromTime": 1596457890.205487,
@@ -186,8 +200,6 @@ LogResourceList:
 
 Then, start the aminer as before. Several anomalies that are caused by attack manifestations are reported by the aminer. The reason for this is that one of the attacks carried out on the system involves a vulnerability scanner that randomly uses all kinds of unusual access techniques. One of the anomalies is shown here:
 ```
-2020-08-06 11:08:28 Unparsed atom received
-VerboseUnparsedAtomHandler: "None" (1 lines)
 {
   "DebugLog": [
     "Starting match update on b'192.168.10.238 - - 
@@ -245,8 +257,6 @@ Analysis:
 
 Note that the parser path specified in field ``paths`` points to the status code of the HTTP request, e.g., ``200`` in the 1., 2., and 4. line, or ``302`` in the 3. line of the Apache sample log. In addition, the ``learn_mode`` parameter is set to ``True``, meaning that all newly observed values are reported as anomalies, but are immediately added to the set of known values that are considered normal. Setting the parameter ``output_logline`` to ``False`` avoids that detailed parsing information is added in the output, which makes it easier to screen through the anomalies. Start the aminer again to see one of these anomalies that is also shown below. As visible in the field ``AffectedLogAtomValues``, the normal status code ``200`` was learned.
 ```
-2020-02-29 00:00:02 New value(s) detected
-NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
 {
   "AnalysisComponent": {
     "AnalysisComponentIdentifier": 2,
@@ -254,6 +264,7 @@ NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
     "AnalysisComponentName": "NewMatchPathValueDetector2",
     "Message": "New value(s) detected",
     "PersistenceFileName": "accesslog_status",
+    "TrainingMode": true,
     "AffectedLogAtomPaths": [
       "/parser/model/status_code"
     ],
@@ -263,13 +274,12 @@ NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
   },
   "LogData": {
     "RawLogData": [
-      "192.168.10.190 - - [29/Feb/2020:00:00:02 +0000] \"GET /login.php 
-        HTTP/1.1\" 200 2532 \"-\" \"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; 
-        rv:73.0) Gecko/20100101 Firefox/73.0\""
+      "192.168.10.190 - - [29/Feb/2020:00:00:02 +0000] \"GET /login.php HTTP/1.1\" 200 2532 \"-\" \"Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:73.0) Gecko/20100101 Firefox/73.0\""
     ],
     "Timestamps": [
       1582934402
     ],
+    "DetectionTimestamp": 1639755001.06,
     "LogLinesCount": 1
   }
 }
@@ -402,13 +412,6 @@ Other than the first rule, the second rule is a ``back`` rule, meaning that the 
 	
 To test the event correlation detection, switch the input file path to the ``access_01`` file, set ``learn_mode`` of ``EventCorrelationDetector`` to ``False`` so that no new hypotheses are generated, set ``check_rules_flag`` to ``True`` to use the persisted rules, and set ``alpha`` to 0.001 to increase the margin of errors for rule evaluations so that only strong violations are reported. In practice, it is common to set both ``learn_mode`` and ``check_rules_flag`` to ``True`` in order to learn and test rules in parallel. When running the aminer again, several false positives are reported, because of random fluctuations of the user behavior. However, among them are anomalies that relate to the Hydra attack, which attempts to brute force log into an account. Due to the fact that the detector learned in the training phase that accesses to ``/login.php`` with a ``POST`` method are usually followed by accesses to the main web page ``/services/portal/``, the increase of unsuccessful attempts was detected as a violation of this correlation. As visible in the ``RuleInfo`` field of the following JSON-formatted anomaly, after observing accesses to ``/login.php`` for 14 times without a single access to ``/services/portal/``, all allowed failures were consumed and thus the anomaly was reported.
 ```
-2020-03-04 19:26:22 Correlation rule violated! Event b'192.168.10.4 - - 
-  [04/Mar/2020:19:25:53 +0000] "GET /services/portal/ HTTP/1.1" 200 8527 
-  "http://mail.cup.com/mnemo/list.php" "Mozilla/5.0 (X11; Ubuntu; Linux 
-  x86_64; rv:73.0) Gecko/20100101 Firefox/73.0"' is missing, but should 
-  follow event b'192.168.10.238 - - [04/Mar/2020:19:26:04 +0000] "POST 
-  /login.php HTTP/1.0" 200 6360 "-" "Mozilla/5.0 (Hydra)"'
-EventCorrelationDetector: "EventCorrelationDetector2" (2 lines)
 {
   "RuleInfo": {
     "Rule": "('1', '/login.php')->('0', '/services/portal/')",
@@ -466,11 +469,16 @@ LogResourceList:
 Due to the fact that the syntax of the lines in this log file is different to the Apache Access logs, it is necessary to append an appropriate parsing model to the configuration. In particular, add the ``EximParsingModel`` and append it to the root node as follows:
 ```yaml
 Parser:
+  - id: 'apacheAccessModel'
+    type: ApacheAccessParsingModel
+    name: 'apacheAccess'
+    args: 'apacheAccess'
+
   - id: 'eximModel'
     type: EximParsingModel
     name: 'exim'
     args: 'exim'
-    
+
   - id: 'START'
     start: True
     type: FirstMatchModelElement
@@ -542,7 +550,8 @@ Parser:
     start: True
     type: SequenceModelElement
     name: 'parser'
-    args: suricataEventModel
+    args: 
+      - suricataEventModel
 ```
 
 The following code adds the ``EventFrequencyDetector`` to the aminer pipeline. The detector is configured to monitor the frequencies of source IP addresses (parameter ``paths`` points to the corresponding parser path), i.e., it adds up all occurrences of each IP address within a time window and checks whether the resulting sums are constant over time. The idea behind this is that different IP addresses may be responsible for different amounts of alerts, and monitoring each of them separately allows more precise detection and further immediately shows the analyst which IP address is connected to an anomaly if on of the monitored sums is suspiciously high or low. Note that it would also be possible to use more than a single path here - in this case, the combined occurrences of values would be monitored and counted. If no paths are provided, the aminer counts the number of occurring events, i.e., the number of logs corresponding to particular sets of parser paths. 
@@ -576,9 +585,7 @@ Then, run the aminer and wait until all lines have been processed, i.e., the num
 This means that in the last time window, two different IP addresses (stored in decimal notation) were observed causing alerts: IP 192.168.10.190 occurred with 21 alerts and IP 192.168.10.238 occurred with 5 alerts. Now, switch the input log file to ``eve_01`` and set the ``learn_mode`` of the frequency detector to ``False`` before starting the aminer again. Ignore the anomalies reported by the unparsed detector and look out for anomalies from the frequency detector, which should look as follows.
 
 ```
-2020-03-05 08:28:49 Frequency anomaly detected
-EventFrequencyDetector: "EventFrequencyDetector3" (1 lines)
-  {
+{
   "AnalysisComponent": {
     "AnalysisComponentIdentifier": 3,
     "AnalysisComponentType": "EventFrequencyDetector",
@@ -641,7 +648,8 @@ Parser:
     start: True
     type: SequenceModelElement
     name: 'parser'
-    args: syslogModel
+    args: 
+      - syslogModel
 ```
 
 Then, add the sequence detector as follows. Note that the length of the sequences to be learned is set to 3, which means that the event types of 3 consecutive messages are analyzed. In case that these 3 types have not been observed before in that order, the learned model is adapted or anomalies are reported. For for information on the sequence detector, check out the [HowTo: SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-SequenceDetector)).
@@ -664,9 +672,7 @@ As before, add the following path to the parser count component to see the numbe
 Then, run the aminer and wait until all lines are processed. During training, the aminer should already report a number of anomalies from the sequence detector. The reason for this is that in the beginning, no sequences are known and every newly observed sequence triggers an anomaly when being added to the learned model. After some time, the number of reported anomalies should stabilize and fewer anomalies should be reported. Once the training phase is complete, switch to the ``messages_01`` input file and set the ``learn_mode`` of the sequence detector to ``False``. Run the aminer again and review the generated anomalies. Some false positives are generated, which can be explained by the fact that the generation of these messages is not fully deterministic, and the training phase thus does not cover all possible sequences that can occur during normal behavior. However, the most anomalies are generated around 19:15-19:30 and correspond to certain steps of the attack. For example, consider the following anomaly.
 
 ```
-2020-03-04 19:27:08 New sequence detected
-EventSequenceDetector: "EventSequenceDetector3" (1 lines)
-  {
+{
   "AnalysisComponent": {
     "AnalysisComponentIdentifier": 3,
     "AnalysisComponentType": "EventSequenceDetector",
@@ -778,6 +784,16 @@ Open the configuration and set the correct input file path pointing to the ``aud
 
 ```yaml
 Parser:
+  - id: 'apacheAccessModel'
+    type: ApacheAccessParsingModel
+    name: 'apacheAccess'
+    args: 'apacheAccess'
+
+  - id: 'eximModel'
+    type: EximParsingModel
+    name: 'exim'
+    args: 'exim'
+
   - id: 'auditModel'
     type: AuditdParsingModel
     name: 'audit'
@@ -869,7 +885,7 @@ Note that each of the ``AffectedLogAtomValues`` individually has already been ob
 
 This concludes the aminer try-it-out. The final configuration that was incrementally built in this try-it-out is provided in the following.
 
-```python
+```yaml
 LearnMode: True
 AminerUser: 'aminer'
 AminerGroup: 'aminer'
@@ -986,6 +1002,7 @@ Parser:
             - suricataFastModel
 
 Input:
+        verbose: True
         multi_source: True
         timestamp_paths: 
           - '/parser/model/time'
