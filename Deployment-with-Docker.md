@@ -20,6 +20,13 @@ $ cd logdata-anomaly-miner
 $ docker build -t aecid/logdata-anomaly-miner:latest -t aecid/logdata-anomaly-miner:2.1.0 .
 ```
 
+For newer versions of logdata-anomaly-miner use the included build-script instead:
+
+```
+$ cd logdata-anomaly-miner
+$ scripts/build_docker.sh
+```
+
 # First run
 
 Next we will simply start the aminer and give out the version string.
