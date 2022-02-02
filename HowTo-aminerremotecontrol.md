@@ -4,7 +4,7 @@ aminerremotecontrol - AMiner interface for remote command injection
 
 # SYNOPSIS
 
-**aminerremotecontrol** \[**\[--exec ** *command* **\] | \[--exec-file** *file* **\]**\] **\[OPTIONS\]...**
+**aminerremotecontrol** \[**\[--exec** *command* **\] | \[--exec-file** *file* **\]**\] **\[OPTIONS\]...**
 
 # DESCRIPTION
 
@@ -45,7 +45,7 @@ the changed value by printing it again:**
 with long options starting with two dashes (-). A summary of options is
 included below. For a complete description, see the **info**(1) files.
 
-**--control-socket, -c ** *socket*
+**--control-socket, -c** *socket*
 
 > Specify the Unix domain remote control socket path, otherwise
 > /var/run/aminer-remote.socket is used. The socket is opened by aminer
@@ -56,7 +56,7 @@ included below. For a complete description, see the **info**(1) files.
 > file system permissions (DAC) of the socket, so make sure not to widen
 > the access on error.
 
-**--exec, -e ** *command*
+**--exec, -e** *command*
 
 > For each --exec option, the next argument is sent in a separate remote
 > execution request using additional execution data (see --data). The
@@ -66,13 +66,13 @@ included below. For a complete description, see the **info**(1) files.
 > remoteControlResponse within the executed command, the object is
 > serialized using json and sent back in the response.
 
-**--exec-file, -f ** *file*
+**--exec-file, -f** *file*
 
 > For each --exec-file option, the named file is loaded and content
 > submitted in the very same way as if --exec parameter with content as
 > string would have been used.
 
-**--data, -d ** *data*
+**--data, -d** *data*
 
 > This parameter defines a json string defining Python objects, that
 > will be sent with all subsequent --exec operations until changed again
@@ -105,7 +105,7 @@ included below. For a complete description, see the **info**(1) files.
 > changes failed.
 > 
 > Read more about which properties can be changed in the **Valid
-> Property Names **section.
+> Property Names** section.
 
 
 **change\_attribute\_of\_registered\_analysis\_component(analysis\_context,'component\_name','attribute',value)**
@@ -113,7 +113,7 @@ included below. For a complete description, see the **info**(1) files.
 
 > This method allows you to change attributes from components of the
 > AminerConfig at runtime. For every attribute to be changed this method
-> must be used. The method prints "*component\_name.attribute * changed
+> must be used. The method prints "*component\_name.attribute* changed
 > to *value* successfully. " if the changes were successful and an
 > individual message if the changes failed. The type of the new *value*
 > must be the same like the old value of the *component\_name.attribute*
@@ -477,3 +477,4 @@ under the terms of the GNU General Public License, Version 3.
 
 On Debian systems, the complete text of the GNU General Public License
 can be found in /usr/share/common-licenses/GPL.
+
