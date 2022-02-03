@@ -26,3 +26,66 @@ Jan 14 10:30:37 mail HORDE: [imp] Message sent to andrew.pierce@smith.santos.com
 ```
 
 There is a lot going on in these logs: We see events that are generated when users log in or out, some error logs, events that are generated when emails are sent by Horde (i.e., `HORDE: [imp] Message sent to ...`), and sent (`<=`) or received (`=>`) mails logged by the Exim service. Just by looking at the logs, it is not easy to find some correlations that should always hold. Note that our log file contains messages from multiple servers (e.g., `mail`, `hayes-mail`) and therefore not every `Message sent to` event is followed by a corresponding `<=` event. In addition, some users send mails to multiple recepients and therefore there is no direct relationship between `<=` and `=>` events.
+
+But let's just do the AMiner this kind of reasoning. In the configuration of the AMiner we add an EventCorrelationDetector and do not specify any paths (which would only be useful if we want to find correlations between values or value combinations that occur in a specific event parameter) in order to detect correlations between event types. Since mails are sent relatively infrequently, we use sufficiently long delta times of 28800 seconds. For testing whether correlations hold, we use samples of size 300 and test them with p0 = 0.99 and alpha = 0.01. Moreover, we set both check_rules_flag as well as learn_mode to true so that we simultaneously learn correlations and use them for detection. For more details on the functioning of this detection approach, we refer to [this paper](https://www.skopik.at/ait/2015_cs.pdf)
+
+```
+LearnMode: True
+
+LogResourceList:
+        - 'file:///home/ubuntu/ecd_demo_data.txt'
+
+Parser:
+
+        - id: 'syslogModel'
+          type: SyslogParsingModel
+          name: 'syslog'
+
+        - id: 'eximModel'
+          type: EximParsingModel
+          name: 'exim'
+
+        - id: 'START'
+          start: True
+          type: FirstMatchModelElement
+          name: 'parser'
+          args:
+            - 'syslogModel'
+            - 'eximModel'
+
+Input:
+        timestamp_paths:
+         - '/parser/model/time'
+
+Analysis:
+
+        - type: 'EventCorrelationDetector'
+          id: 'ecd'
+          hypothesis_max_delta_time: 3
+          hypotheses_eval_delta_time: 28800
+          delta_time_to_discard_hypothesis: 28800
+          max_observations: 300
+          p0: 0.99
+          alpha: 0.01
+          candidates_size: 100
+          check_rules_flag: True
+          learn_mode: True
+
+        - type: 'NewMatchPathDetector'
+          id: 'npd'
+          suppress: True
+
+        - type: "ParserCount"
+          report_interval: 5
+
+EventHandlers:
+        - id: "stpe"
+          type: "StreamPrinterEventHandler"
+          json: True
+```
+
+As visible in the config, we use parsers for syslog and exim. Import the parsers from the `ait-lds2` directory as follows.
+
+```
+root@user-0:/home/ubuntu# ln -s /etc/aminer/conf-available/ait-lds2/* /etc/aminer/conf-enabled/
+```
