@@ -205,7 +205,13 @@ Now we come to the last anomaly, which looks like this:
 Looks very similar to the first anomaly, right? Well, yes, but looking at the logs, we see that this time the `Message sent to` event is actually missing!
 
 ```
-
+2022-01-17 20:43:23 1n9YqZ-0007G9-PT Completed
+2022-01-17 20:44:48 1n9Yrw-0007GI-PY <= katy.martin@hayes.santos.com H=smtp.hayes.santos.com (hayes-mail.novalocal) [10.229.2.25] P=esmtps X=TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256 CV=no S=1272 id=20220117204448.Horde.qoL7XleRykqtBa-_RSzveri@smtp.hayes.santos.com
+2022-01-17 20:44:48 1n9Yrw-0007GI-PY => amanda.watson <amanda.watson@smith.santos.com> R=local_user T=maildir_home
+2022-01-17 20:44:48 1n9Yrw-0007GI-PY Completed
+Jan 17 20:45:51 hayes-mail HORDE: [imp] Message sent to brian.thomas@smith.santos.com from katy.martin (10.229.2.234) [pid 9708 on line 970 of "/usr/share/horde/imp/lib/Compose.php"]
 ```
 
-In case that anything is unclear, it is worth checking out [this try-it-out](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/aminer-TryItOut#try-it-out-run-aminer-with-event-correlation-detector) where the ECD is applied on Apache access logs.
+This means that for some reason, the user bypassed the Horde logging framework. In fact, this could be caused by an attacker sending a mail without using the Horde platform, e.g., as part of a vulnerability exploit. In any way, this suspicious behavior deviates the normal user behavior and is therefore correctly detected as an anomaly.
+
+This concludes the demonstration of the ECd. In case that anything is unclear, it is worth checking out [this try-it-out](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/aminer-TryItOut#try-it-out-run-aminer-with-event-correlation-detector) where the ECD is applied on Apache access logs.
