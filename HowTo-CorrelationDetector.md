@@ -27,7 +27,7 @@ Jan 14 10:30:37 mail HORDE: [imp] Message sent to andrew.pierce@smith.santos.com
 
 There is a lot going on in these logs: We see events that are generated when users log in or out, some error logs, events that are generated when emails are sent by Horde (i.e., `HORDE: [imp] Message sent to ...`), and sent (`<=`) or received (`=>`) mails logged by the Exim service. Just by looking at the logs, it is not easy to find some correlations that should always hold. Note that our log file contains messages from multiple servers (e.g., `mail`, `hayes-mail`) and therefore not every `Message sent to` event is followed by a corresponding `<=` event. In addition, some users send mails to multiple recepients and therefore there is no direct relationship between `<=` and `=>` events.
 
-But let's just do the AMiner this kind of reasoning. In the configuration of the AMiner we add an EventCorrelationDetector and do not specify any paths (which would only be useful if we want to find correlations between values or value combinations that occur in a specific event parameter) in order to detect correlations between event types. Since mails are sent relatively infrequently, we use sufficiently long delta times of 28800 seconds. For testing whether correlations hold, we use samples of size 300 and test them with p0 = 0.99 and alpha = 0.01. Moreover, we set both check_rules_flag as well as learn_mode to true so that we simultaneously learn correlations and use them for detection. For more details on the functioning of this detection approach, we refer to [this paper](https://www.skopik.at/ait/2015_cs.pdf)
+But let's just do the AMiner this kind of reasoning. In the configuration of the AMiner we add an EventCorrelationDetector and do not specify any paths (which would only be useful if we want to find correlations between values or value combinations that occur in a specific event parameter) in order to detect correlations between event types. Since mails are sent relatively infrequently, we use sufficiently long delta times of 28800 seconds. For testing whether correlations hold, we use samples of size 300 and test them with p0 = 0.99 and alpha = 0.01. Moreover, we set both check_rules_flag as well as learn_mode to true so that we simultaneously learn correlations and use them for detection. For more details on the functioning of this detection approach, we refer to [this paper](https://www.skopik.at/ait/2015_cs.pdf). Other analysis components include the NewMatchPathDetector with suppress set to true to skip anomalies about new events as they are not relevant for this demonstration, as well as a ParserCount component that allows us to determine whether all lines are parsed.
 
 ```
 LearnMode: True
@@ -36,7 +36,6 @@ LogResourceList:
         - 'file:///home/ubuntu/ecd_demo_data.txt'
 
 Parser:
-
         - id: 'syslogModel'
           type: SyslogParsingModel
           name: 'syslog'
@@ -58,7 +57,6 @@ Input:
          - '/parser/model/time'
 
 Analysis:
-
         - type: 'EventCorrelationDetector'
           id: 'ecd'
           hypothesis_max_delta_time: 3
@@ -89,3 +87,125 @@ As visible in the config, we use parsers for syslog and exim. Import the parsers
 ```
 root@user-0:/home/ubuntu# ln -s /etc/aminer/conf-available/ait-lds2/* /etc/aminer/conf-enabled/
 ```
+
+And that's all we need to do to run the AMiner with this configuration. Use the following command to start the AMiner.
+
+```
+root@user-0:/home/ubuntu# aminer -C -c config.yml
+```
+
+It is only a matter of seconds until all of the 19,318 log events are parsed; there should not be any unparsed events. With this configuration, three anomalies should be reported. The first anomaly looks as follows.
+
+```
+{
+  "RuleInfo": {
+    "Rule": "('/parser/model', '/parser/model/time', '/parser/model/sp1', '/parser/model/host', '/parser/model/service/horde', '/parser/model/service/horde/horde_str', '/parser/model/service/horde/horde/imp', '/parser/model/service/horde/to_str', '/parser/model/service/horde/pid', '/parser/model/service/horde/line_str', '/parser/model/service/horde/line', '/parser/model/service/horde/of_str', '/parser/model/service/horde/path', '/parser/model/service/horde/brack_str', '/parser/model/service/horde/horde/imp/succ_str', '/parser/model/service/horde/horde/imp/imp/message_sent', '/parser/model/service/horde/horde/imp/imp/message_sent/message_sent_str', '/parser/model/service/horde/horde/imp/imp/message_sent/recepients', '/parser/model/service/horde/horde/imp/imp/message_sent/from_str', '/parser/model/service/horde/horde/imp/imp/message_sent/user', '/parser/model/service/horde/horde/imp/imp/message_sent/brack_str1', '/parser/model/service/horde/horde/imp/imp/message_sent/ip', '/parser/model/service/horde/horde/imp/imp/message_sent/brack_str2')<-('/parser/model', '/parser/model/time', '/parser/model/sp', '/parser/model/fm/mail', '/parser/model/fm/mail/id', '/parser/model/fm/mail/dir/dir_in', '/parser/model/fm/mail/dir/dir_in/in', '/parser/model/fm/mail/dir/dir_in/fm/remainder')",
+    "Expected": "300/300",
+    "Observed": "299/300"
+  },
+  "LogData": {
+    "RawLogData": [
+      "2022-01-16 09:09:53 1n91Xt-0001U1-Nw <= danny.jarvis@smith.santos.com H=mailserver.smith.santos.com (mail) [172.21.131.50] P=esmtps X=TLS1.2:ECDHE_RSA_AES_128_GCM_SHA256:128 CV=no S=1482 id=20220116090953.Horde.S095HGoTxAXukEKq07z2uLu@mail.dmz.smith.santos.com"
+    ],
+    "Timestamps": [
+      1642324193
+    ],
+    "DetectionTimestamp": 1643894953.64,
+    "LogLinesCount": 1
+  },
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": 1,
+    "AnalysisComponentType": "EventCorrelationDetector",
+    "AnalysisComponentName": "ecd",
+    "Message": "Correlation rule violated! Event b'Jan 16 09:09:18 hayes-mail HORDE: [imp] Message sent to danny.jarvis@smith.santos.com from norman.humphries (10.229.0.23) [pid 27187 on line 970 of \"/usr/share/horde/imp/lib/Compose.php\"]' is missing, but should precede event b'2022-01-16 09:09:53 1n91Xt-0001U1-Nw <= danny.jarvis@smith.santos.com H=mailserver.smith.santos.com (mail) [172.21.131.50] P=esmtps X=TLS1.2:ECDHE_RSA_AES_128_GCM_SHA256:128 CV=no S=1482 id=20220116090953.Horde.S095HGoTxAXukEKq07z2uLu@mail.dmz.smith.santos.com'",
+    "PersistenceFileName": "Default",
+    "TrainingMode": true
+  }
+}
+```
+
+As stated in the `Message` field, the `Message sent to` event should have occurred before the `<=` event, but failed to do so. In other words, the ECD learned a correlation rule that up to this point every time the `<=` events occurs, there occurs also a `Message sent to` event at most 3 seconds before - and this rule was apparently violated. This rule needs to be fulfilled in 100% of all cases as it held in all 300 observation as visible in the `Expected` field. Looking at the affected logs, we see that this is indeed the case: The `Message sent to` event occurred with a 4 seconds delay. Most likely, this is just a randomly delayed event.
+
+```
+2022-01-16 09:09:53 1n91Xt-0001U1-Nw <= danny.jarvis@smith.santos.com H=mailserver.smith.santos.com (mail) [172.21.131.50] P=esmtps X=TLS1.2:ECDHE_RSA_AES_128_GCM_SHA256:128 CV=no S=1482 id=20220116090953.Horde.S095HGoTxAXukEKq07z2uLu@mail.dmz.smith.santos.com
+2022-01-16 09:09:53 1n91Xt-0001U1-Nw => katelyn.clayton@rogersturnbull.santos.com R=dnslookup T=remote_smtp H=mailserver.rogersturnbull.santos.com [10.229.0.32] X=TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256 CV=yes DN="C=UK,ST=England,L=London,O=ROGERSTURNBULL LLC,CN=mailserver.rogersturnbull.santos.com" C="250 OK id=1n91Xt-0005cu-U3"
+2022-01-16 09:09:53 1n91Xt-0001U1-Nw Completed
+Jan 16 09:09:57 mail HORDE: [imp] Message sent to katelyn.clayton@rogersturnbull.santos.com from danny.jarvis (192.168.104.95) [pid 5695 on line 970 of "/usr/share/horde/imp/lib/Compose.php"]
+```
+
+The next anomaly is a forward rule, i.e., it specifies that some events needs to occur at most 3 seconds after a particular event.
+
+```
+{
+  "RuleInfo": {
+    "Rule": "('/parser/model', '/parser/model/time', '/parser/model/sp', '/parser/model/fm/mail', '/parser/model/fm/mail/id', '/parser/model/fm/mail/dir/dir_in', '/parser/model/fm/mail/dir/dir_in/in', '/parser/model/fm/mail/dir/dir_in/fm/remainder')->('/parser/model', '/parser/model/time', '/parser/model/sp', '/parser/model/fm/mail', '/parser/model/fm/mail/id', '/parser/model/fm/mail/dir/completed')",
+    "Expected": "300/300",
+    "Observed": "299/300"
+  },
+  "LogData": {
+    "RawLogData": [
+      "2022-01-16 10:48:16 1n9351-0001wc-2F => danny.jarvis <danny.jarvis@smith.santos.com> R=local_user T=maildir_home"
+    ],
+    "Timestamps": [
+      1642330096
+    ],
+    "DetectionTimestamp": 1643894953.83,
+    "LogLinesCount": 1
+  },
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": 1,
+    "AnalysisComponentType": "EventCorrelationDetector",
+    "AnalysisComponentName": "ecd",
+    "Message": "Correlation rule violated! Event b'2022-01-16 10:44:14 1n931C-0001wH-Lz Completed' is missing, but should follow event b'2022-01-16 10:48:11 1n9351-0001wc-2F <= jamie.walsh@hayes.santos.com H=smtp.hayes.santos.com (hayes-mail.novalocal) [10.229.2.25] P=esmtps X=TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256 CV=no PRDR S=1234 id=20220116104810.Horde.pgaLR4IHNlI3HR-5FgIVnPq@smtp.hayes.santos.com'",
+    "PersistenceFileName": "Default",
+    "TrainingMode": true
+  }
+}
+```
+
+This time, the `Completed` event should have occurred after the `<=` event. However, the logs confirm once more that ther was a delay of 5 seconds:
+
+```
+2022-01-16 10:48:11 1n9351-0001wc-2F <= jamie.walsh@hayes.santos.com H=smtp.hayes.santos.com (hayes-mail.novalocal) [10.229.2.25] P=esmtps X=TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256 CV=no PRDR S=1234 id=20220116104810.Horde.pgaLR4IHNlI3HR-5FgIVnPq@smtp.hayes.santos.com
+2022-01-16 10:48:16 1n9351-0001wc-2F => danny.jarvis <danny.jarvis@smith.santos.com> R=local_user T=maildir_home
+2022-01-16 10:48:16 1n9351-0001wc-2F => amanda.watson <amanda.watson@smith.santos.com> R=local_user T=maildir_home
+2022-01-16 10:48:16 1n9351-0001wc-2F Completed
+```
+
+Now we come to the last anomaly, which looks like this:
+
+```
+{
+  "RuleInfo": {
+    "Rule": "('/parser/model', '/parser/model/time', '/parser/model/sp1', '/parser/model/host', '/parser/model/service/horde', '/parser/model/service/horde/horde_str', '/parser/model/service/horde/horde/imp', '/parser/model/service/horde/to_str', '/parser/model/service/horde/pid', '/parser/model/service/horde/line_str', '/parser/model/service/horde/line', '/parser/model/service/horde/of_str', '/parser/model/service/horde/path', '/parser/model/service/horde/brack_str', '/parser/model/service/horde/horde/imp/succ_str', '/parser/model/service/horde/horde/imp/imp/message_sent', '/parser/model/service/horde/horde/imp/imp/message_sent/message_sent_str', '/parser/model/service/horde/horde/imp/imp/message_sent/recepients', '/parser/model/service/horde/horde/imp/imp/message_sent/from_str', '/parser/model/service/horde/horde/imp/imp/message_sent/user', '/parser/model/service/horde/horde/imp/imp/message_sent/brack_str1', '/parser/model/service/horde/horde/imp/imp/message_sent/ip', '/parser/model/service/horde/horde/imp/imp/message_sent/brack_str2')<-('/parser/model', '/parser/model/time', '/parser/model/sp', '/parser/model/fm/mail', '/parser/model/fm/mail/id', '/parser/model/fm/mail/dir/dir_in', '/parser/model/fm/mail/dir/dir_in/in', '/parser/model/fm/mail/dir/dir_in/fm/remainder')",
+    "Expected": "300/300",
+    "Observed": "299/300"
+  },
+  "LogData": {
+    "RawLogData": [
+      "2022-01-17 20:44:48 1n9Yrw-0007GI-PY <= katy.martin@hayes.santos.com H=smtp.hayes.santos.com (hayes-mail.novalocal) [10.229.2.25] P=esmtps X=TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256 CV=no S=1272 id=20220117204448.Horde.qoL7XleRykqtBa-_RSzveri@smtp.hayes.santos.com"
+    ],
+    "Timestamps": [
+      1642452288
+    ],
+    "DetectionTimestamp": 1643894955.78,
+    "LogLinesCount": 1
+  },
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": 1,
+    "AnalysisComponentType": "EventCorrelationDetector",
+    "AnalysisComponentName": "ecd",
+    "Message": "Correlation rule violated! Event b'Jan 17 20:43:23 hayes-mail HORDE: [imp] Message sent to brian.thomas@smith.santos.com from katy.martin (10.229.2.234) [pid 11105 on line 970 of \"/usr/share/horde/imp/lib/Compose.php\"]' is missing, but should precede event b'2022-01-17 20:44:48 1n9Yrw-0007GI-PY <= katy.martin@hayes.santos.com H=smtp.hayes.santos.com (hayes-mail.novalocal) [10.229.2.25] P=esmtps X=TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256 CV=no S=1272 id=20220117204448.Horde.qoL7XleRykqtBa-_RSzveri@smtp.hayes.santos.com'",
+    "PersistenceFileName": "Default",
+    "TrainingMode": true
+  }
+}
+```
+
+Looks very similar to the first anomaly, right? Well, yes, but looking at the logs, we see that this time the `Message sent to` event is actually missing!
+
+```
+
+```
+
+In case that anything is unclear, it is worth checking out [this try-it-out](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/aminer-TryItOut#try-it-out-run-aminer-with-event-correlation-detector) where the ECD is applied on Apache access logs.
