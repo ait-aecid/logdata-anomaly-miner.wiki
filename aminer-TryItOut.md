@@ -1002,7 +1002,6 @@ Parser:
             - suricataFastModel
 
 Input:
-        verbose: True
         multi_source: True
         timestamp_paths: 
           - '/parser/model/time'

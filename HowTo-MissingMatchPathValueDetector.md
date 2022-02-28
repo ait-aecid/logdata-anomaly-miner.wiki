@@ -47,6 +47,10 @@ Analysis:
             - "/accesslog/useragent"
           check_interval: 5
           realert_interval: 30
+
+EventHandlers:
+        - id: "stpe"
+          type: "StreamPrinterEventHandler"
 ```
 
 This detector requires three configuration parameters: the `paths` where to look for values, the interval in which pre-set or learned values need to appear (`check_interval`) and the interval in which the AMiner should alert us about missing token values (`realert_interval`). For example, you could use the AMiner to check for a specific value in `/accesslog/useragent` every 5 seconds and in case the access event with the learned value does not appear it drops an alert message. However, you would not want to be alerted every 5 seconds, but just once, and if the condition of the missing event is still met, you would probably want further alert messages, e.g. every 30 seconds. This is what the `realert_interval` is meant for, which you would usually set much higher than the `check_interval`.
@@ -498,4 +502,3 @@ Finally, we showed how to trigger two types of alerts, one for "alice" and one f
 
 ## Conclusion
 The MissingMatchPathValueDetector is a convenient way to trigger alerts if expected events, in more detail specific values at specific paths, do not occur. Since you might not know what values are "normal" (or rather "typical") for your observed system, you could let the AMiner learn these values. This way you get notified if an expected process did not run, such as a scanning process, a backup process, or a certificate renewal process and the like.
-
