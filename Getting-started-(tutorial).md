@@ -172,36 +172,11 @@ NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
       /accesslog/combined/combined/user_agent: Wget/1.20.3 (linux-gnu)
       /accesslog/combined/combined/sp11: "
 ['/accesslog', '/accesslog/host', '/accesslog/sp0', '/accesslog/ident', '/accesslog/sp1', '/accesslog/user', '/accesslog/sp2', '/accesslog/time', '/accesslog/sp3', '/accesslog/fm/request', '/accesslog/sp6', '/accesslog/status', '/accesslog/sp7', '/accesslog/size', '/accesslog/combined', '/accesslog/combined/combined', '/accesslog/combined/combined/sp9', '/accesslog/combined/combined/referer', '/accesslog/combined/combined/sp10', '/accesslog/combined/combined/user_agent', '/accesslog/combined/combined/sp11', '/accesslog/fm/request/method', '/accesslog/fm/request/sp5', '/accesslog/fm/request/request', '/accesslog/fm/request/sp6', '/accesslog/fm/request/version']
+127.0.0.1 - - [17/May/2021:11:25:14 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.20.3 (linux-gnu)"
 
 2021-05-17 12:12:36 New value(s) detected
 NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
-  /accesslog: 127.0.0.1 - - [17/May/2021:11:25:14 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.20.3 (linux-gnu)"
-  /accesslog/host: 127.0.0.1
-  /accesslog/sp0:  
-  /accesslog/ident: -
-  /accesslog/sp1:  
-  /accesslog/user: -
-  /accesslog/sp2:  
-  /accesslog/time: 1621250714
-  /accesslog/sp3: ] "
-  /accesslog/fm/request: GET / HTTP/1.1
-    /accesslog/fm/request/method: 0
-    /accesslog/fm/request/sp5:  
-    /accesslog/fm/request/request: /
-    /accesslog/fm/request/sp6:  
-    /accesslog/fm/request/version: HTTP/1.1
-  /accesslog/sp6: " 
-  /accesslog/status: 200
-  /accesslog/sp7:  
-  /accesslog/size: 11229
-  /accesslog/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-    /accesslog/combined/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-      /accesslog/combined/combined/sp9:  "
-      /accesslog/combined/combined/referer: -
-      /accesslog/combined/combined/sp10: " "
-      /accesslog/combined/combined/user_agent: Wget/1.20.3 (linux-gnu)
-      /accesslog/combined/combined/sp11: "
-{'/accesslog/status': 200}
+  {'/accesslog/status': 200}
 127.0.0.1 - - [17/May/2021:11:25:14 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.20.3 (linux-gnu)"
 ```
 After we trained the aminer (with just one single log line) we can now switch off the "LearnMode":
@@ -352,36 +327,11 @@ NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
       /accesslog/combined/combined/user_agent: Wget/1.20.3 (linux-gnu)
       /accesslog/combined/combined/sp11: "
 ['/accesslog', '/accesslog/host', '/accesslog/sp0', '/accesslog/ident', '/accesslog/sp1', '/accesslog/user', '/accesslog/sp2', '/accesslog/time', '/accesslog/sp3', '/accesslog/fm/request', '/accesslog/sp6', '/accesslog/status', '/accesslog/sp7', '/accesslog/size', '/accesslog/combined', '/accesslog/combined/combined', '/accesslog/combined/combined/sp9', '/accesslog/combined/combined/referer', '/accesslog/combined/combined/sp10', '/accesslog/combined/combined/user_agent', '/accesslog/combined/combined/sp11', '/accesslog/fm/request/method', '/accesslog/fm/request/sp5', '/accesslog/fm/request/request', '/accesslog/fm/request/sp6', '/accesslog/fm/request/version']
+127.0.0.1 - - [17/May/2021:11:25:14 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.20.3 (linux-gnu)"
 
 2021-05-17 12:12:36 New value(s) detected
 NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
-  /accesslog: 127.0.0.1 - - [17/May/2021:11:25:14 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.20.3 (linux-gnu)"
-  /accesslog/host: 127.0.0.1
-  /accesslog/sp0:  
-  /accesslog/ident: -
-  /accesslog/sp1:  
-  /accesslog/user: -
-  /accesslog/sp2:  
-  /accesslog/time: 1621250714
-  /accesslog/sp3: ] "
-  /accesslog/fm/request: GET / HTTP/1.1
-    /accesslog/fm/request/method: 0
-    /accesslog/fm/request/sp5:  
-    /accesslog/fm/request/request: /
-    /accesslog/fm/request/sp6:  
-    /accesslog/fm/request/version: HTTP/1.1
-  /accesslog/sp6: " 
-  /accesslog/status: 200
-  /accesslog/sp7:  
-  /accesslog/size: 11229
-  /accesslog/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-    /accesslog/combined/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-      /accesslog/combined/combined/sp9:  "
-      /accesslog/combined/combined/referer: -
-      /accesslog/combined/combined/sp10: " "
-      /accesslog/combined/combined/user_agent: Wget/1.20.3 (linux-gnu)
-      /accesslog/combined/combined/sp11: "
-{'/accesslog/status': 200}
+  {'/accesslog/status': 200}
 127.0.0.1 - - [17/May/2021:11:25:14 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.20.3 (linux-gnu)"
 ```
 
@@ -400,33 +350,7 @@ Make sure that the "LearnMode" is set to "False" in /etc/aminer/config.yml and f
 alice@ubuntu2004:~$ sudo aminer --config /etc/aminer/config.yml
 2021-05-17 12:22:18 New value(s) detected
 NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
-  /accesslog: 127.0.0.1 - - [17/May/2021:12:21:16 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.20.3 (linux-gnu)"
-  /accesslog/host: 127.0.0.1
-  /accesslog/sp0:  
-  /accesslog/ident: -
-  /accesslog/sp1:  
-  /accesslog/user: -
-  /accesslog/sp2:  
-  /accesslog/time: 1621254076
-  /accesslog/sp3: ] "
-  /accesslog/fm/request: GET /doesntexist HTTP/1.1
-    /accesslog/fm/request/method: 0
-    /accesslog/fm/request/sp5:  
-    /accesslog/fm/request/request: /doesntexist
-    /accesslog/fm/request/sp6:  
-    /accesslog/fm/request/version: HTTP/1.1
-  /accesslog/sp6: " 
-  /accesslog/status: 404
-  /accesslog/sp7:  
-  /accesslog/size: 488
-  /accesslog/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-    /accesslog/combined/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-      /accesslog/combined/combined/sp9:  "
-      /accesslog/combined/combined/referer: -
-      /accesslog/combined/combined/sp10: " "
-      /accesslog/combined/combined/user_agent: Wget/1.20.3 (linux-gnu)
-      /accesslog/combined/combined/sp11: "
-{'/accesslog/status': 404}
+  {'/accesslog/status': 404}
 127.0.0.1 - - [17/May/2021:12:21:16 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.20.3 (linux-gnu)"
 ```
 
@@ -515,191 +439,36 @@ NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
       /accesslog/combined/combined/user_agent: Wget/1.20.3 (linux-gnu)
       /accesslog/combined/combined/sp11: "
 ['/accesslog', '/accesslog/host', '/accesslog/sp0', '/accesslog/ident', '/accesslog/sp1', '/accesslog/user', '/accesslog/sp2', '/accesslog/time', '/accesslog/sp3', '/accesslog/fm/request', '/accesslog/sp6', '/accesslog/status', '/accesslog/sp7', '/accesslog/size', '/accesslog/combined', '/accesslog/combined/combined', '/accesslog/combined/combined/sp9', '/accesslog/combined/combined/referer', '/accesslog/combined/combined/sp10', '/accesslog/combined/combined/user_agent', '/accesslog/combined/combined/sp11', '/accesslog/fm/request/method', '/accesslog/fm/request/sp5', '/accesslog/fm/request/request', '/accesslog/fm/request/sp6', '/accesslog/fm/request/version']
-
-2021-05-17 12:27:50 New value(s) detected
-NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
-  /accesslog: 127.0.0.1 - - [17/May/2021:11:25:14 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.20.3 (linux-gnu)"
-  /accesslog/host: 127.0.0.1
-  /accesslog/sp0:  
-  /accesslog/ident: -
-  /accesslog/sp1:  
-  /accesslog/user: -
-  /accesslog/sp2:  
-  /accesslog/time: 1621250714
-  /accesslog/sp3: ] "
-  /accesslog/fm/request: GET / HTTP/1.1
-    /accesslog/fm/request/method: 0
-    /accesslog/fm/request/sp5:  
-    /accesslog/fm/request/request: /
-    /accesslog/fm/request/sp6:  
-    /accesslog/fm/request/version: HTTP/1.1
-  /accesslog/sp6: " 
-  /accesslog/status: 200
-  /accesslog/sp7:  
-  /accesslog/size: 11229
-  /accesslog/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-    /accesslog/combined/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-      /accesslog/combined/combined/sp9:  "
-      /accesslog/combined/combined/referer: -
-      /accesslog/combined/combined/sp10: " "
-      /accesslog/combined/combined/user_agent: Wget/1.20.3 (linux-gnu)
-      /accesslog/combined/combined/sp11: "
-{'/accesslog/status': 200}
-127.0.0.1 - - [17/May/2021:11:25:14 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.20.3 (linux-gnu)"
-
-2021-05-17 12:27:50 New value combination(s) detected
-NewMatchPathValueComboDetector: "NewMatchPathValueComboDetector3" (1 lines)
-  /accesslog: 127.0.0.1 - - [17/May/2021:11:25:14 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.20.3 (linux-gnu)"
-  /accesslog/host: 127.0.0.1
-  /accesslog/sp0:  
-  /accesslog/ident: -
-  /accesslog/sp1:  
-  /accesslog/user: -
-  /accesslog/sp2:  
-  /accesslog/time: 1621250714
-  /accesslog/sp3: ] "
-  /accesslog/fm/request: GET / HTTP/1.1
-    /accesslog/fm/request/method: 0
-    /accesslog/fm/request/sp5:  
-    /accesslog/fm/request/request: /
-    /accesslog/fm/request/sp6:  
-    /accesslog/fm/request/version: HTTP/1.1
-  /accesslog/sp6: " 
-  /accesslog/status: 200
-  /accesslog/sp7:  
-  /accesslog/size: 11229
-  /accesslog/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-    /accesslog/combined/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-      /accesslog/combined/combined/sp9:  "
-      /accesslog/combined/combined/referer: -
-      /accesslog/combined/combined/sp10: " "
-      /accesslog/combined/combined/user_agent: Wget/1.20.3 (linux-gnu)
-      /accesslog/combined/combined/sp11: "
-(0, b'/', b'Wget/1.20.3 (linux-gnu)')
 127.0.0.1 - - [17/May/2021:11:25:14 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.20.3 (linux-gnu)"
 
 2021-05-17 12:27:50 New value(s) detected
 NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
-  /accesslog: 127.0.0.1 - - [17/May/2021:12:21:16 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.20.3 (linux-gnu)"
-  /accesslog/host: 127.0.0.1
-  /accesslog/sp0:  
-  /accesslog/ident: -
-  /accesslog/sp1:  
-  /accesslog/user: -
-  /accesslog/sp2:  
-  /accesslog/time: 1621254076
-  /accesslog/sp3: ] "
-  /accesslog/fm/request: GET /doesntexist HTTP/1.1
-    /accesslog/fm/request/method: 0
-    /accesslog/fm/request/sp5:  
-    /accesslog/fm/request/request: /doesntexist
-    /accesslog/fm/request/sp6:  
-    /accesslog/fm/request/version: HTTP/1.1
-  /accesslog/sp6: " 
-  /accesslog/status: 404
-  /accesslog/sp7:  
-  /accesslog/size: 488
-  /accesslog/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-    /accesslog/combined/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-      /accesslog/combined/combined/sp9:  "
-      /accesslog/combined/combined/referer: -
-      /accesslog/combined/combined/sp10: " "
-      /accesslog/combined/combined/user_agent: Wget/1.20.3 (linux-gnu)
-      /accesslog/combined/combined/sp11: "
-{'/accesslog/status': 404}
+  {'/accesslog/status': 200}
+127.0.0.1 - - [17/May/2021:11:25:14 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.20.3 (linux-gnu)"
+
+2021-05-17 12:27:50 New value combination(s) detected
+NewMatchPathValueComboDetector: "NewMatchPathValueComboDetector3" (1 lines)
+  (0, b'/', b'Wget/1.20.3 (linux-gnu)')
+127.0.0.1 - - [17/May/2021:11:25:14 +0000] "GET / HTTP/1.1" 200 11229 "-" "Wget/1.20.3 (linux-gnu)"
+
+2021-05-17 12:27:50 New value(s) detected
+NewMatchPathValueDetector: "NewMatchPathValueDetector2" (1 lines)
+  {'/accesslog/status': 404}
 127.0.0.1 - - [17/May/2021:12:21:16 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.20.3 (linux-gnu)"
 
 2021-05-17 12:27:50 New value combination(s) detected
 NewMatchPathValueComboDetector: "NewMatchPathValueComboDetector3" (1 lines)
-  /accesslog: 127.0.0.1 - - [17/May/2021:12:21:16 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.20.3 (linux-gnu)"
-  /accesslog/host: 127.0.0.1
-  /accesslog/sp0:  
-  /accesslog/ident: -
-  /accesslog/sp1:  
-  /accesslog/user: -
-  /accesslog/sp2:  
-  /accesslog/time: 1621254076
-  /accesslog/sp3: ] "
-  /accesslog/fm/request: GET /doesntexist HTTP/1.1
-    /accesslog/fm/request/method: 0
-    /accesslog/fm/request/sp5:  
-    /accesslog/fm/request/request: /doesntexist
-    /accesslog/fm/request/sp6:  
-    /accesslog/fm/request/version: HTTP/1.1
-  /accesslog/sp6: " 
-  /accesslog/status: 404
-  /accesslog/sp7:  
-  /accesslog/size: 488
-  /accesslog/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-    /accesslog/combined/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-      /accesslog/combined/combined/sp9:  "
-      /accesslog/combined/combined/referer: -
-      /accesslog/combined/combined/sp10: " "
-      /accesslog/combined/combined/user_agent: Wget/1.20.3 (linux-gnu)
-      /accesslog/combined/combined/sp11: "
-(0, b'/doesntexist', b'Wget/1.20.3 (linux-gnu)')
+  (0, b'/doesntexist', b'Wget/1.20.3 (linux-gnu)')
 127.0.0.1 - - [17/May/2021:12:21:16 +0000] "GET /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.20.3 (linux-gnu)"
 
 2021-05-17 12:27:50 New value combination(s) detected
 NewMatchPathValueComboDetector: "NewMatchPathValueComboDetector3" (1 lines)
-  /accesslog: 127.0.0.1 - - [17/May/2021:12:23:48 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:74.0) Gecko/20100101 Firefox/74.0"
-  /accesslog/host: 127.0.0.1
-  /accesslog/sp0:  
-  /accesslog/ident: -
-  /accesslog/sp1:  
-  /accesslog/user: -
-  /accesslog/sp2:  
-  /accesslog/time: 1621254228
-  /accesslog/sp3: ] "
-  /accesslog/fm/request: GET / HTTP/1.1
-    /accesslog/fm/request/method: 0
-    /accesslog/fm/request/sp5:  
-    /accesslog/fm/request/request: /
-    /accesslog/fm/request/sp6:  
-    /accesslog/fm/request/version: HTTP/1.1
-  /accesslog/sp6: " 
-  /accesslog/status: 200
-  /accesslog/sp7:  
-  /accesslog/size: 11229
-  /accesslog/combined:  "-" "Mozilla/5.0 (X11; Linux x86_64; rv:74.0) Gecko/20100101 Firefox/74.0"
-    /accesslog/combined/combined:  "-" "Mozilla/5.0 (X11; Linux x86_64; rv:74.0) Gecko/20100101 Firefox/74.0"
-      /accesslog/combined/combined/sp9:  "
-      /accesslog/combined/combined/referer: -
-      /accesslog/combined/combined/sp10: " "
-      /accesslog/combined/combined/user_agent: Mozilla/5.0 (X11; Linux x86_64; rv:74.0) Gecko/20100101 Firefox/74.0
-      /accesslog/combined/combined/sp11: "
-(0, b'/', b'Mozilla/5.0 (X11; Linux x86_64; rv:74.0) Gecko/20100101 Firefox/74.0')
+  (0, b'/', b'Mozilla/5.0 (X11; Linux x86_64; rv:74.0) Gecko/20100101 Firefox/74.0')
 127.0.0.1 - - [17/May/2021:12:23:48 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:74.0) Gecko/20100101 Firefox/74.0"
 
 2021-05-17 12:27:50 New value combination(s) detected
 NewMatchPathValueComboDetector: "NewMatchPathValueComboDetector3" (1 lines)
-  /accesslog: 127.0.0.1 - - [17/May/2021:12:23:55 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5"
-  /accesslog/host: 127.0.0.1
-  /accesslog/sp0:  
-  /accesslog/ident: -
-  /accesslog/sp1:  
-  /accesslog/user: -
-  /accesslog/sp2:  
-  /accesslog/time: 1621254235
-  /accesslog/sp3: ] "
-  /accesslog/fm/request: GET / HTTP/1.1
-    /accesslog/fm/request/method: 0
-    /accesslog/fm/request/sp5:  
-    /accesslog/fm/request/request: /
-    /accesslog/fm/request/sp6:  
-    /accesslog/fm/request/version: HTTP/1.1
-  /accesslog/sp6: " 
-  /accesslog/status: 200
-  /accesslog/sp7:  
-  /accesslog/size: 11229
-  /accesslog/combined:  "-" "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5"
-    /accesslog/combined/combined:  "-" "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5"
-      /accesslog/combined/combined/sp9:  "
-      /accesslog/combined/combined/referer: -
-      /accesslog/combined/combined/sp10: " "
-      /accesslog/combined/combined/user_agent: Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5
-      /accesslog/combined/combined/sp11: "
-(0, b'/', b'Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5')
+  (0, b'/', b'Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5')
 127.0.0.1 - - [17/May/2021:12:23:55 +0000] "GET / HTTP/1.1" 200 11229 "-" "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10.5; en-US; rv:1.9.1b3) Gecko/20090305 Firefox/3.1b3 GTB5"
 ```
 
@@ -736,33 +505,7 @@ This time the aminer reported an anomaly:
 alice@ubuntu2004:~$ sudo aminer --config /etc/aminer/config.yml
 2021-05-17 12:30:04 New value combination(s) detected
 NewMatchPathValueComboDetector: "NewMatchPathValueComboDetector3" (1 lines)
-  /accesslog: 127.0.0.1 - - [17/May/2021:12:30:03 +0000] "POST /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.20.3 (linux-gnu)"
-  /accesslog/host: 127.0.0.1
-  /accesslog/sp0:  
-  /accesslog/ident: -
-  /accesslog/sp1:  
-  /accesslog/user: -
-  /accesslog/sp2:  
-  /accesslog/time: 1621254603
-  /accesslog/sp3: ] "
-  /accesslog/fm/request: POST /doesntexist HTTP/1.1
-    /accesslog/fm/request/method: 1
-    /accesslog/fm/request/sp5:  
-    /accesslog/fm/request/request: /doesntexist
-    /accesslog/fm/request/sp6:  
-    /accesslog/fm/request/version: HTTP/1.1
-  /accesslog/sp6: " 
-  /accesslog/status: 404
-  /accesslog/sp7:  
-  /accesslog/size: 488
-  /accesslog/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-    /accesslog/combined/combined:  "-" "Wget/1.20.3 (linux-gnu)"
-      /accesslog/combined/combined/sp9:  "
-      /accesslog/combined/combined/referer: -
-      /accesslog/combined/combined/sp10: " "
-      /accesslog/combined/combined/user_agent: Wget/1.20.3 (linux-gnu)
-      /accesslog/combined/combined/sp11: "
-(1, b'/doesntexist', b'Wget/1.20.3 (linux-gnu)')
+  (1, b'/doesntexist', b'Wget/1.20.3 (linux-gnu)')
 127.0.0.1 - - [17/May/2021:12:30:03 +0000] "POST /doesntexist HTTP/1.1" 404 488 "-" "Wget/1.20.3 (linux-gnu)"
 ```
 The combination of "method/path/user-agent" is different this time, because we used the POST-method. For the showcase we just used a very simple example, but I am sure that this example could give some ideas of how to use this detector practically.
