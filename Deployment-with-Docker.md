@@ -69,6 +69,17 @@ If you run logdata-anomaly-miner with supervisord then you might want to mount /
 docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs -v $PWD/supervisor:/var/lib/supervisor --rm -it aecid/logdata-anomaly-miner supervisor
 ```
 
+It is also possible to run the supervisord using the http-interface. We need a configuration file for that. 
+```
+#./http.conf
+[inet_http_server]
+port=:9001
+```
+This file needs to be mounted into the logdata-anomaly-miner-container:
+
+```
+docker run -v $PWD/aminercfg:/etc/aminer -v $PWD/persistency:/var/lib/aminer -v $PWD/logs:/logs -v $PWD/supi.conf:/etc/supervisor/conf.d/http.conf --rm -it aecid/logdata-anomaly-miner supervisor
+```
 
 ## Runmodes
 
