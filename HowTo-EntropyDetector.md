@@ -24,7 +24,7 @@ Looking at the lines it is easy to see that there is one parameter that contains
 
 We will use the following configuration to train the AMiner:
 
-```
+```yaml
 LearnMode: True
 
 LogResourceList:
@@ -66,7 +66,9 @@ root@user-5:/home/ubuntuentropy# aminer -C -c config.yml
 And we can see that we already get lots of anomalies. Let's have a closer look at the first two:
 
 ```
-{                                                                                                                                                                                                                                                                                                                              "AnalysisComponent": {                                                                                                                                                                                                                                                                                                         "AnalysisComponentIdentifier": 2,
+{
+  "AnalysisComponent": {
+    "AnalysisComponentIdentifier": 2,
     "AnalysisComponentType": "EntropyDetector",
     "AnalysisComponentName": "EntropyDetector2",
     "Message": "Value entropy anomaly detected",
@@ -168,7 +170,7 @@ So, what does that mean? This list of lists contains all the character pairs and
 
 Now that we know how the EntropyDetector works, let's try to find the attack in the test file. We use the following configuration (we will name it config_test.yml to avoid confusion):
 
-```
+```yaml
 LearnMode: False
 
 LogResourceList:

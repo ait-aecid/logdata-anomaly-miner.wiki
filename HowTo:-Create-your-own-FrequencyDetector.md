@@ -46,6 +46,8 @@ from aminer.util import PersistenceUtil
 class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, EventSourceInterface):
     """This class creates events when new value sequences were found."""
 
+    time_trigger_class = AnalysisContext.TIME_TRIGGER_CLASS_REALTIME
+
     def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, window_size=600, confidence_factor=0.5, persistence_id='Default',
                  auto_include_flag=False, output_log_line=True):
         """Initialize the detector."""
@@ -143,7 +145,6 @@ Parser:
 
 Input:
         timestamp_paths: ["/accesslog/time_model/time"]
-        verbose: True
 
 Analysis:
         - type: "FrequencyDetector"
