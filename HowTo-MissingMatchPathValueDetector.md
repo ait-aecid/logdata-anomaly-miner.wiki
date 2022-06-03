@@ -44,7 +44,7 @@ Input:
 Analysis:
         - type: "MissingMatchPathValueDetector"
           paths: 
-            - "/accesslog/useragent"
+            - "/accesslog/combined/combined/user_agent"
           check_interval: 5
           realert_interval: 30
 
@@ -77,31 +77,36 @@ Now, fire up the AMiner and let it learn the specific value of the path `/access
 
 ```
 debian@debian10:~$ sudo aminer --config /etc/aminer/config.yml
-2020-07-18 19:44:29 New path(es) detected
-NewMatchPathDetector: "NewMatchPathDetector0" (1 lines)
-  /accesslog: b'::1 - - [18/Jul/2020:19:43:18 +0000] "GET / HTTP/1.1" 200 11012 "-" "alice"'
-  /accesslog/host: b'::1'
-  /accesslog/sp0: b' '
-  /accesslog/ident: b'-'
-  /accesslog/sp1: b' '
-  /accesslog/user: b'-'
-  /accesslog/sp2: b' '
+2020-07-18 21:43:18 New path(es) detected
+NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
+  /accesslog: ::1 - - [18/Jul/2020:19:43:18 +0000] "GET / HTTP/1.1" 200 11012 "-" "alice"
+  /accesslog/host: ::1
+  /accesslog/sp0:  
+  /accesslog/ident: -
+  /accesslog/sp1:  
+  /accesslog/user: -
+  /accesslog/sp2:  
   /accesslog/time: 1595101398
-  /accesslog/sp3: b' "'
-  /accesslog/method: 0
-  /accesslog/sp4: b' '
-  /accesslog/request: b'/'
-  /accesslog/sp5: b' HTTP/'
-  /accesslog/version: b'1.1'
-  /accesslog/sp6: b'" '
+  /accesslog/sp3: ] "
+  /accesslog/fm/request: GET / HTTP/1.1
+    /accesslog/fm/request/method: 0
+    /accesslog/fm/request/sp5:  
+    /accesslog/fm/request/request: /
+    /accesslog/fm/request/sp6:  
+    /accesslog/fm/request/version: HTTP/1.1
+  /accesslog/sp6: " 
   /accesslog/status: 200
-  /accesslog/sp7: b' '
+  /accesslog/sp7:  
   /accesslog/size: 11012
-  /accesslog/sp8: b' "-" "'
-  /accesslog/useragent: b'alice'
-  /accesslog/sp9: b'"'
-['/accesslog', '/accesslog/host', '/accesslog/sp0', '/accesslog/ident', '/accesslog/sp1', '/accesslog/user', '/accesslog/sp2', '/accesslog/time', '/accesslog/sp3', '/accesslog/method', '/accesslog/sp4', '/accesslog/request', '/accesslog/sp5', '/accesslog/version', '/accesslog/sp6', '/accesslog/status', '/accesslog/sp7', '/accesslog/size', '/accesslog/sp8', '/accesslog/useragent', '/accesslog/sp9']
-b'::1 - - [18/Jul/2020:19:43:18 +0000] "GET / HTTP/1.1" 200 11012 "-" "alice"'
+  /accesslog/combined:  "-" "alice"
+    /accesslog/combined/combined:  "-" "alice"
+      /accesslog/combined/combined/sp9:  "
+      /accesslog/combined/combined/referer: -
+      /accesslog/combined/combined/sp10: " "
+      /accesslog/combined/combined/user_agent: alice
+      /accesslog/combined/combined/sp11: "
+['/accesslog', '/accesslog/host', '/accesslog/sp0', '/accesslog/ident', '/accesslog/sp1', '/accesslog/user', '/accesslog/sp2', '/accesslog/time', '/accesslog/sp3', '/accesslog/fm/request', '/accesslog/sp6', '/accesslog/status', '/accesslog/sp7', '/accesslog/size', '/accesslog/combined', '/accesslog/combined/combined', '/accesslog/combined/combined/sp9', '/accesslog/combined/combined/referer', '/accesslog/combined/combined/sp10', '/accesslog/combined/combined/user_agent', '/accesslog/combined/combined/sp11', '/accesslog/fm/request/method', '/accesslog/fm/request/sp5', '/accesslog/fm/request/request', '/accesslog/fm/request/sp6', '/accesslog/fm/request/version']
+::1 - - [18/Jul/2020:19:43:18 +0000] "GET / HTTP/1.1" 200 11012 "-" "alice"
 ```
 
 After a couple of seconds exit the AMiner with `CTRL+C`. Notice, the NewMatchPathDetector is always enabled by default. As in the [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)) we learned now which paths appeared in this single log line. However additionally we also learned unique values of `/accesslog/useragent`.
@@ -110,7 +115,7 @@ Let’s check this out:
 
 ```
 debian@debian10:~$ sudo cat /var/lib/aminer/MissingMatchPathValueDetector/Default
-{"string:alice": [1595101469.5656524, 5, 0]}
+{"string:['alice']": [1595101398, 5, 0, ["string:/accesslog/combined/combined/user_agent"]]}
 ```
 
 If you are curious, feel free to also check which paths the AMiner has seen in the single access log line:
@@ -183,96 +188,33 @@ Let’s check what happens if we stop the `getAlice.sh` script (Note: leave the 
 
 ```
 debian@debian10:~$ sudo aminer --config /etc/aminer/config.yml
-2020-07-18 19:58:59 Interval too large between values
-MissingMatchPathValueDetector: "MissingMatchPathValueDetector1" (1 lines)
-    /accesslog/useragent: 'alice' overdue 0.01177215576171875s (interval 5)/accesslog: b'::1 - - [18/Jul/2020:19:58:59 +0000] "GET / HTTP/1.1" 200 11012 "-" "bob"'
-  /accesslog/host: b'::1'
-  /accesslog/sp0: b' '
-  /accesslog/ident: b'-'
-  /accesslog/sp1: b' '
-  /accesslog/user: b'-'
-  /accesslog/sp2: b' '
-  /accesslog/time: 1595102339
-  /accesslog/sp3: b' "'
-  /accesslog/method: 0
-  /accesslog/sp4: b' '
-  /accesslog/request: b'/'
-  /accesslog/sp5: b' HTTP/'
-  /accesslog/version: b'1.1'
-  /accesslog/sp6: b'" '
-  /accesslog/status: 200
-  /accesslog/sp7: b' '
-  /accesslog/size: 11012
-  /accesslog/sp8: b' "-" "'
-  /accesslog/useragent: b'bob'
-  /accesslog/sp9: b'"'
-b'::1 - - [18/Jul/2020:19:58:59 +0000] "GET / HTTP/1.1" 200 11012 "-" "bob"'
+2020-07-18 22:28:13 Interval too large between values
+MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 1s (interval 5)
 ```
 
-Good! Here is our anomaly: `2020-07-18 19:58:59 Interval too large between values`. It further tells us what’s wrong:
+Good! Here is our anomaly: `2020-07-18 22:28:13 Interval too large between values`. It further tells us what’s wrong:
 
 ```
-MissingMatchPathValueDetector: "MissingMatchPathValueDetector1" (1 lines)
-    /accesslog/useragent: 'alice' overdue 0.01177215576171875s (interval 5)/accesslog: b'::1 - - [18/Jul/2020:19:58:59 +0000] "GET /doesntexist HTTP/1.1" 200 11012 "-" "bob"'
+MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 1s (interval 5)
 ```
-It misses the value "alice" in `/accesslog/useragent`. It even tells us how long this is overdue (since the first anomaly is thrown right after the `check_interval` has passed, this is virtually zero) and the detector also tells us what it got instead of "alice", namely "bob".
+It misses the value "alice" in `/accesslog/combined/combined/user_agent`. It even tells us how long this is overdue (since the first anomaly is thrown right after the `check_interval` has passed, this is virtually zero) and the detector also tells us what it got instead of "alice", namely "bob".
 
 After the `realert_interval` has passed (remember, we configured 30 seconds in the beginning), we get a further alert (with an overdue time 30 seconds larger as before).
 
 ```
-2020-07-18 19:59:29 Interval too large between values
-MissingMatchPathValueDetector: "MissingMatchPathValueDetector1" (1 lines)
-    /accesslog/useragent: 'alice' overdue 30.149030208587646s (interval 5)/accesslog: b'::1 - - [18/Jul/2020:19:59:29 +0000] "GET / HTTP/1.1" 200 11012 "-" "bob"'
-  /accesslog/host: b'::1'
-  /accesslog/sp0: b' '
-  /accesslog/ident: b'-'
-  /accesslog/sp1: b' '
-  /accesslog/user: b'-'
-  /accesslog/sp2: b' '
-  /accesslog/time: 1595102369
-  /accesslog/sp3: b' "'
-  /accesslog/method: 0
-  /accesslog/sp4: b' '
-  /accesslog/request: b'/'
-  /accesslog/sp5: b' HTTP/'
-  /accesslog/version: b'1.1'
-  /accesslog/sp6: b'" '
-  /accesslog/status: 200
-  /accesslog/sp7: b' '
-  /accesslog/size: 11012
-  /accesslog/sp8: b' "-" "'
-  /accesslog/useragent: b'bob'
-  /accesslog/sp9: b'"'
-b'::1 - - [18/Jul/2020:19:59:29 +0000] "GET / HTTP/1.1" 200 11012 "-" "bob"'
+2020-07-18 22:28:43 Interval too large between values
+MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 31s (interval 5)
 ```
 
 If we keep it this way, we will receive a new alert every 30 seconds.
 
 ```
-2020-07-18 19:59:59 Interval too large between values
-MissingMatchPathValueDetector: "MissingMatchPathValueDetector1" (1 lines)
-    /accesslog/useragent: 'alice' overdue 60.260602712631226s (interval 5)/accesslog: b'::1 - - [18/Jul/2020:19:59:59 +0000] "GET / HTTP/1.1" 200 11012 "-" "bob"'
-  /accesslog/host: b'::1'
-  /accesslog/sp0: b' '
-  /accesslog/ident: b'-'
-  /accesslog/sp1: b' '
-  /accesslog/user: b'-'
-  /accesslog/sp2: b' '
-  /accesslog/time: 1595102399
-  /accesslog/sp3: b' "'
-  /accesslog/method: 0
-  /accesslog/sp4: b' '
-  /accesslog/request: b'/'
-  /accesslog/sp5: b' HTTP/'
-  /accesslog/version: b'1.1'
-  /accesslog/sp6: b'" '
-  /accesslog/status: 200
-  /accesslog/sp7: b' '
-  /accesslog/size: 11012
-  /accesslog/sp8: b' "-" "'
-  /accesslog/useragent: b'bob'
-  /accesslog/sp9: b'"'
-b'::1 - - [18/Jul/2020:19:59:59 +0000] "GET / HTTP/1.1" 200 11012 "-" "bob"'
+2020-07-18 22:29:13 Interval too large between values
+MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 61s (interval 5)
 ```
 
 In order to satisfy the MissingMatchPathValueDetector we can simply restart the `getAlice.sh` script. No new alerts are generated anymore.
@@ -298,30 +240,9 @@ debian@debian10:~$ wget -qO- -U "claire" http://localhost
 We receive an alert notifying us that "alice" is overdue, just as expected. But look closely, we waited for 5 minutes after we stopped both scripts to send the request above, and now the overdue time is 302 seconds. So, the AMiner tells us exactly how long it was missing "alice", it just did not notify us until now because no new events matching the configured model were processed.
 
 ```
-2020-07-18 20:07:02 Interval too large between values
-MissingMatchPathValueDetector: "MissingMatchPathValueDetector1" (1 lines)
-    /accesslog/useragent: 'alice' overdue 302.7849085330963s (interval 5)/accesslog: b'::1 - - [18/Jul/2020:20:07:02 +0000] "GET / HTTP/1.1" 200 11012 "-" "claire"'
-  /accesslog/host: b'::1'
-  /accesslog/sp0: b' '
-  /accesslog/ident: b'-'
-  /accesslog/sp1: b' '
-  /accesslog/user: b'-'
-  /accesslog/sp2: b' '
-  /accesslog/time: 1595102822
-  /accesslog/sp3: b' "'
-  /accesslog/method: 0
-  /accesslog/sp4: b' '
-  /accesslog/request: b'/'
-  /accesslog/sp5: b' HTTP/'
-  /accesslog/version: b'1.1'
-  /accesslog/sp6: b'" '
-  /accesslog/status: 200
-  /accesslog/sp7: b' '
-  /accesslog/size: 11012
-  /accesslog/sp8: b' "-" "'
-  /accesslog/useragent: b'claire'
-  /accesslog/sp9: b'"'
-b'::1 - - [18/Jul/2020:20:07:02 +0000] "GET / HTTP/1.1" 200 11012 "-" "claire"'
+2020-07-18 22:29:53 Interval too large between values
+MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 101s (interval 5)
 ```
 
 ## Learn more than one value
@@ -357,7 +278,7 @@ Not let’s stop the AMiner (`CTRL+C`) and let’s check what it learned. It rec
 
 ```
 debian@debian10:~$ sudo cat /var/lib/aminer/MissingMatchPathValueDetector/Default
-{"string:bob": [1595104503.9216058, 5, 0], "string:alice": [1595104503.9217758, 5, 0]}
+{"string:['alice']": [1595104087, 5, 1595104153, ["string:/accesslog/combined/combined/user_agent"]]}
 ```
 
 Disable learn mode in the `config.yml` file and start up the AMiner again. You won’t receive any alerts. The detector expects "alice" **and** "bob" to reappear at least every 5 seconds at the path `/accesslog/useragent`. But kill one of these scripts, and it will alert you about a missing value – either "alice" or "bob".
@@ -391,54 +312,12 @@ Stop `getAlice.sh` and `getBob.sh` -– what would you expect? (Notice, we need 
 
 ```
 2020-07-18 20:45:23 Interval too large between values
-MissingMatchPathValueDetector: "MissingMatchPathValueDetector1" (1 lines)
-    /accesslog/useragent: 'alice' overdue 30.17121195793152s (interval 5)/accesslog: b'::1 - - [18/Jul/2020:20:45:23 +0000] "GET / HTTP/1.1" 200 11012 "-" "claire"'
-  /accesslog/host: b'::1'
-  /accesslog/sp0: b' '
-  /accesslog/ident: b'-'
-  /accesslog/sp1: b' '
-  /accesslog/user: b'-'
-  /accesslog/sp2: b' '
-  /accesslog/time: 1595105123
-  /accesslog/sp3: b' "'
-  /accesslog/method: 0
-  /accesslog/sp4: b' '
-  /accesslog/request: b'/'
-  /accesslog/sp5: b' HTTP/'
-  /accesslog/version: b'1.1'
-  /accesslog/sp6: b'" '
-  /accesslog/status: 200
-  /accesslog/sp7: b' '
-  /accesslog/size: 11012
-  /accesslog/sp8: b' "-" "'
-  /accesslog/useragent: b'claire'
-  /accesslog/sp9: b'"'
-b'::1 - - [18/Jul/2020:20:45:23 +0000] "GET / HTTP/1.1" 200 11012 "-" "claire"'
+MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 31s (interval 5)
 
 2020-07-18 20:45:26 Interval too large between values
-MissingMatchPathValueDetector: "MissingMatchPathValueDetector1" (1 lines)
-    /accesslog/useragent: 'bob' overdue 30.188604593276978s (interval 5)/accesslog: b'::1 - - [18/Jul/2020:20:45:26 +0000] "GET / HTTP/1.1" 200 11012 "-" "claire"'
-  /accesslog/host: b'::1'
-  /accesslog/sp0: b' '
-  /accesslog/ident: b'-'
-  /accesslog/sp1: b' '
-  /accesslog/user: b'-'
-  /accesslog/sp2: b' '
-  /accesslog/time: 1595105126
-  /accesslog/sp3: b' "'
-  /accesslog/method: 0
-  /accesslog/sp4: b' '
-  /accesslog/request: b'/'
-  /accesslog/sp5: b' HTTP/'
-  /accesslog/version: b'1.1'
-  /accesslog/sp6: b'" '
-  /accesslog/status: 200
-  /accesslog/sp7: b' '
-  /accesslog/size: 11012
-  /accesslog/sp8: b' "-" "'
-  /accesslog/useragent: b'claire'
-  /accesslog/sp9: b'"'
-b'::1 - - [18/Jul/2020:20:45:26 +0000] "GET / HTTP/1.1" 200 11012 "-" "claire"'
+MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 31s (interval 5)
 ```
 
 We receive two alerts, one for the missing request from "alice", another one for the missing request from "bob". What was the time difference between stopping the alice script and the bob script? 3 seconds – check the time stamps of the alert.
@@ -447,54 +326,12 @@ We expect to be realerted every 30 seconds, so here are the next events:
 
 ```
 2020-07-18 20:45:53 Interval too large between values
-MissingMatchPathValueDetector: "MissingMatchPathValueDetector1" (1 lines)
-    /accesslog/useragent: 'alice' overdue 60.27736163139343s (interval 5)/accesslog: b'::1 - - [18/Jul/2020:20:45:53 +0000] "GET / HTTP/1.1" 200 11012 "-" "claire"'
-  /accesslog/host: b'::1'
-  /accesslog/sp0: b' '
-  /accesslog/ident: b'-'
-  /accesslog/sp1: b' '
-  /accesslog/user: b'-'
-  /accesslog/sp2: b' '
-  /accesslog/time: 1595105153
-  /accesslog/sp3: b' "'
-  /accesslog/method: 0
-  /accesslog/sp4: b' '
-  /accesslog/request: b'/'
-  /accesslog/sp5: b' HTTP/'
-  /accesslog/version: b'1.1'
-  /accesslog/sp6: b'" '
-  /accesslog/status: 200
-  /accesslog/sp7: b' '
-  /accesslog/size: 11012
-  /accesslog/sp8: b' "-" "'
-  /accesslog/useragent: b'claire'
-  /accesslog/sp9: b'"'
-b'::1 - - [18/Jul/2020:20:45:53 +0000] "GET / HTTP/1.1" 200 11012 "-" "claire"'
+MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 61s (interval 5)
 
 2020-07-18 20:45:56 Interval too large between values
-MissingMatchPathValueDetector: "MissingMatchPathValueDetector1" (1 lines)
-    /accesslog/useragent: 'bob' overdue 60.27294206619263s (interval 5)/accesslog: b'::1 - - [18/Jul/2020:20:45:56 +0000] "GET / HTTP/1.1" 200 11012 "-" "claire"'
-  /accesslog/host: b'::1'
-  /accesslog/sp0: b' '
-  /accesslog/ident: b'-'
-  /accesslog/sp1: b' '
-  /accesslog/user: b'-'
-  /accesslog/sp2: b' '
-  /accesslog/time: 1595105156
-  /accesslog/sp3: b' "'
-  /accesslog/method: 0
-  /accesslog/sp4: b' '
-  /accesslog/request: b'/'
-  /accesslog/sp5: b' HTTP/'
-  /accesslog/version: b'1.1'
-  /accesslog/sp6: b'" '
-  /accesslog/status: 200
-  /accesslog/sp7: b' '
-  /accesslog/size: 11012
-  /accesslog/sp8: b' "-" "'
-  /accesslog/useragent: b'claire'
-  /accesslog/sp9: b'"'
-b'::1 - - [18/Jul/2020:20:45:56 +0000] "GET / HTTP/1.1" 200 11012 "-" "claire"'
+MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 61s (interval 5)
 ```
 
 Finally, we showed how to trigger two types of alerts, one for "alice" and one for "bob" being overdue – with the same detector.
@@ -502,3 +339,4 @@ Finally, we showed how to trigger two types of alerts, one for "alice" and one f
 
 ## Conclusion
 The MissingMatchPathValueDetector is a convenient way to trigger alerts if expected events, in more detail specific values at specific paths, do not occur. Since you might not know what values are "normal" (or rather "typical") for your observed system, you could let the AMiner learn these values. This way you get notified if an expected process did not run, such as a scanning process, a backup process, or a certificate renewal process and the like.
+
