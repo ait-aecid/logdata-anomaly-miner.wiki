@@ -4,7 +4,7 @@ In this tutorial, we use again the same setup as in the [Getting Started Tutoria
 
 ### TL;DR -- What do I learn here?
 * Set the AMiner and observed system to a defined state, i.e., clear AMiner’s persistency and clear Apache’s access logs.
-* Configure the MissingMatchPathValueDetector, i.e., pick the path `/accesslog/combined/combined/user_agent`, set the timing intervals in seconds (`check_interval=5`, `realert_interval=30`) and enable learn mode.
+* Configure the MissingMatchPathValueDetector, i.e., pick the path `/accesslog/useragent`, set the timing intervals in seconds (`check_interval=5`, `realert_interval=30`) and enable learn mode.
 * Start the AMiner, issue some requests with `wget` with the user agent "alice" and let it learn.
 * Shutdown AMiner, disable learn mode, start the AMiner again.
 * Create a short script which issues GET requests with user agent "alice" in periodic time intervals (smaller than 5 seconds), and a second script which does the same for user agent "bob".
@@ -53,7 +53,7 @@ EventHandlers:
           type: "StreamPrinterEventHandler"
 ```
 
-This detector requires three configuration parameters: the `paths` where to look for values, the interval in which pre-set or learned values need to appear (`check_interval`) and the interval in which the AMiner should alert us about missing token values (`realert_interval`). For example, you could use the AMiner to check for a specific value in `/accesslog/combined/combined/user_agent` every 5 seconds and in case the access event with the learned value does not appear it drops an alert message. However, you would not want to be alerted every 5 seconds, but just once, and if the condition of the missing event is still met, you would probably want further alert messages, e.g. every 30 seconds. This is what the `realert_interval` is meant for, which you would usually set much higher than the `check_interval`.
+This detector requires three configuration parameters: the `paths` where to look for values, the interval in which pre-set or learned values need to appear (`check_interval`) and the interval in which the AMiner should alert us about missing token values (`realert_interval`). For example, you could use the AMiner to check for a specific value in `/accesslog/useragent` every 5 seconds and in case the access event with the learned value does not appear it drops an alert message. However, you would not want to be alerted every 5 seconds, but just once, and if the condition of the missing event is still met, you would probably want further alert messages, e.g. every 30 seconds. This is what the `realert_interval` is meant for, which you would usually set much higher than the `check_interval`.
 
 Let’s try this out.
 
@@ -73,20 +73,20 @@ debian@debian10:~$ sudo cat /var/log/apache2/access.log
 ::1 - - [18/Jul/2020:19:43:18 +0000] "GET / HTTP/1.1" 200 11012 "-" "alice"
 ```
 
-Now, fire up the AMiner and let it learn the specific value of the path `/accesslog/combined/combined/user_agent`.
+Now, fire up the AMiner and let it learn the specific value of the path `/accesslog/useragent`.
 
 ```
 debian@debian10:~$ sudo aminer --config /etc/aminer/config.yml
-2022-05-20 11:45:41 New path(es) detected
+2020-07-18 21:43:18 New path(es) detected
 NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
-  /accesslog: 127.0.0.1 - - [20/May/2022:11:45:41 +0200] "GET / HTTP/1.1" 200 11229 "-" "alice"
-  /accesslog/host: 127.0.0.1
+  /accesslog: ::1 - - [18/Jul/2020:19:43:18 +0000] "GET / HTTP/1.1" 200 11012 "-" "alice"
+  /accesslog/host: ::1
   /accesslog/sp0:  
   /accesslog/ident: -
   /accesslog/sp1:  
   /accesslog/user: -
   /accesslog/sp2:  
-  /accesslog/time: 1653039941
+  /accesslog/time: 1595101398
   /accesslog/sp3: ] "
   /accesslog/fm/request: GET / HTTP/1.1
     /accesslog/fm/request/method: 0
@@ -97,7 +97,7 @@ NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
   /accesslog/sp6: " 
   /accesslog/status: 200
   /accesslog/sp7:  
-  /accesslog/size: 11229
+  /accesslog/size: 11012
   /accesslog/combined:  "-" "alice"
     /accesslog/combined/combined:  "-" "alice"
       /accesslog/combined/combined/sp9:  "
@@ -106,23 +106,23 @@ NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
       /accesslog/combined/combined/user_agent: alice
       /accesslog/combined/combined/sp11: "
 ['/accesslog', '/accesslog/host', '/accesslog/sp0', '/accesslog/ident', '/accesslog/sp1', '/accesslog/user', '/accesslog/sp2', '/accesslog/time', '/accesslog/sp3', '/accesslog/fm/request', '/accesslog/sp6', '/accesslog/status', '/accesslog/sp7', '/accesslog/size', '/accesslog/combined', '/accesslog/combined/combined', '/accesslog/combined/combined/sp9', '/accesslog/combined/combined/referer', '/accesslog/combined/combined/sp10', '/accesslog/combined/combined/user_agent', '/accesslog/combined/combined/sp11', '/accesslog/fm/request/method', '/accesslog/fm/request/sp5', '/accesslog/fm/request/request', '/accesslog/fm/request/sp6', '/accesslog/fm/request/version']
-127.0.0.1 - - [20/May/2022:11:45:41 +0200] "GET / HTTP/1.1" 200 11229 "-" "alice"
+::1 - - [18/Jul/2020:19:43:18 +0000] "GET / HTTP/1.1" 200 11012 "-" "alice"
 ```
 
-After a couple of seconds exit the AMiner with `CTRL+C`. Notice, the NewMatchPathDetector is always enabled by default. As in the [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)) we learned now which paths appeared in this single log line. However additionally we also learned unique values of `/accesslog/combined/combined/user_agent`.
+After a couple of seconds exit the AMiner with `CTRL+C`. Notice, the NewMatchPathDetector is always enabled by default. As in the [Getting Started Tutorial](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Getting-started-(tutorial)) we learned now which paths appeared in this single log line. However additionally we also learned unique values of `/accesslog/useragent`.
 
 Let’s check this out:
 
 ```
 debian@debian10:~$ sudo cat /var/lib/aminer/MissingMatchPathValueDetector/Default
-{"string:alice": [1595101469.5656524, 5, 0]}
+{"string:['alice']": [1595101398, 5, 0, ["string:/accesslog/combined/combined/user_agent"]]}
 ```
 
 If you are curious, feel free to also check which paths the AMiner has seen in the single access log line:
 
 ```
 debian@debian10:~$sudo cat /var/lib/aminer/NewMatchPathDetector/Default
-["string:/accesslog/host", "string:/accesslog/fm/request/request", "string:/accesslog/combined/combined/user_agent", "string:/accesslog/status", "string:/accesslog/sp6", "string:/accesslog/fm/request/method", "string:/accesslog/combined/combined/sp11", "string:/accesslog/combined/combined/referer", "string:/accesslog/sp7", "string:/accesslog/sp1", "string:/accesslog/ident", "string:/accesslog/combined", "string:/accesslog/combined/combined/sp9", "string:/accesslog/combined/combined/sp10", "string:/accesslog/time", "string:/accesslog/sp3", "string:/accesslog/size", "string:/accesslog/combined/combined", "string:/accesslog/user", "string:/accesslog/fm/request/version", "string:/accesslog/fm/request", "string:/accesslog", "string:/accesslog/sp2", "string:/accesslog/fm/request/sp5", "string:/accesslog/fm/request/sp6", "string:/accesslog/sp0"]
+["string:/accesslog/size", "string:/accesslog/sp8", "string:/accesslog/version", "string:/accesslog/method", "string:/accesslog/sp2", "string:/accesslog/sp6", "string:/accesslog/host", "string:/accesslog/sp9", "string:/accesslog/sp1", "string:/accesslog/status", "string:/accesslog/ident", "string:/accesslog/sp5", "string:/accesslog/sp0", "string:/accesslog/useragent", "string:/accesslog/sp4", "string:/accesslog", "string:/accesslog/time", "string:/accesslog/user", "string:/accesslog/sp7", "string:/accesslog/request", "string:/accesslog/sp3"]root@debian10:/home/debian/TryItOut#
 ```
 
 Now disable the learn mode again:
@@ -161,7 +161,7 @@ Now let’s see what our AMiner does with the new log lines. Start the AMiner in
 debian@debian10:~$ sudo aminer --config /etc/aminer/config.yml
 ```
 
-NO anomalies. Good! The MissingMatchPathValue detector expects the value "alice" at least every 5 seconds in Apache access log events at the path `/accesslog/combined/combined/user_agent` – and we give it exactly that.
+NO anomalies. Good! The MissingMatchPathValue detector expects the value "alice" at least every 5 seconds in Apache access log events at the path `accesslog/useragent` – and we give it exactly that.
 
 Keep the AMiner running!
 
@@ -188,17 +188,23 @@ Let’s check what happens if we stop the `getAlice.sh` script (Note: leave the 
 
 ```
 debian@debian10:~$ sudo aminer --config /etc/aminer/config.yml
-2022-05-20 11:57:43 Interval too large between values
+2020-07-18 22:28:13 Interval too large between values
 MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
     ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 1s (interval 5)
 ```
 
-Good! Here is our anomaly: `2022-05-20 11:57:43 Interval too large between values`. It further tells us what’s wrong. It misses the value "alice" in `/accesslog/combined/combined/user_agent`. It even tells us how long this is overdue (since the first anomaly is thrown right after the `check_interval` has passed, this is virtually zero) and the detector also tells us what it got instead of "alice", namely "bob".
+Good! Here is our anomaly: `2020-07-18 22:28:13 Interval too large between values`. It further tells us what’s wrong:
+
+```
+MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 1s (interval 5)
+```
+It misses the value "alice" in `/accesslog/combined/combined/user_agent`. It even tells us how long this is overdue (since the first anomaly is thrown right after the `check_interval` has passed, this is virtually zero) and the detector also tells us what it got instead of "alice", namely "bob".
 
 After the `realert_interval` has passed (remember, we configured 30 seconds in the beginning), we get a further alert (with an overdue time 30 seconds larger as before).
 
 ```
-2022-05-20 11:58:13 Interval too large between values
+2020-07-18 22:28:43 Interval too large between values
 MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
     ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 31s (interval 5)
 ```
@@ -206,7 +212,7 @@ MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
 If we keep it this way, we will receive a new alert every 30 seconds.
 
 ```
-2022-05-20 11:58:43 Interval too large between values
+2020-07-18 22:29:13 Interval too large between values
 MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
     ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 61s (interval 5)
 ```
@@ -234,9 +240,9 @@ debian@debian10:~$ wget -qO- -U "claire" http://localhost
 We receive an alert notifying us that "alice" is overdue, just as expected. But look closely, we waited for 5 minutes after we stopped both scripts to send the request above, and now the overdue time is 302 seconds. So, the AMiner tells us exactly how long it was missing "alice", it just did not notify us until now because no new events matching the configured model were processed.
 
 ```
-2022-05-20 12:01:12 Interval too large between values
+2020-07-18 22:29:53 Interval too large between values
 MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
-    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 302s (interval 5)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 101s (interval 5)
 ```
 
 ## Learn more than one value
@@ -272,7 +278,7 @@ Not let’s stop the AMiner (`CTRL+C`) and let’s check what it learned. It rec
 
 ```
 debian@debian10:~$ sudo cat /var/lib/aminer/MissingMatchPathValueDetector/Default
-{"string:bob": [1595104503.9216058, 5, 0], "string:alice": [1595104503.9217758, 5, 0]}
+{"string:['alice']": [1595104087, 5, 1595104153, ["string:/accesslog/combined/combined/user_agent"]]}
 ```
 
 Disable learn mode in the `config.yml` file and start up the AMiner again. You won’t receive any alerts. The detector expects "alice" **and** "bob" to reappear at least every 5 seconds at the path `/accesslog/useragent`. But kill one of these scripts, and it will alert you about a missing value – either "alice" or "bob".
@@ -305,13 +311,13 @@ debian@debian10:~$ sudo cat /var/log/apache2/access.log
 Stop `getAlice.sh` and `getBob.sh` -– what would you expect? (Notice, we need `getClaire.sh` to trigger the execution of the detector).
 
 ```
-2022-05-20 12:11:40 Interval too large between values
+2020-07-18 20:45:23 Interval too large between values
 MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
-    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 1s (interval 5)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 31s (interval 5)
 
-2022-05-20 12:11:43 Interval too large between values
+2020-07-18 20:45:26 Interval too large between values
 MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
-    ['/accesslog/combined/combined/user_agent']: "['bob']" overdue 1s (interval 5)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 31s (interval 5)
 ```
 
 We receive two alerts, one for the missing request from "alice", another one for the missing request from "bob". What was the time difference between stopping the alice script and the bob script? 3 seconds – check the time stamps of the alert.
@@ -319,13 +325,13 @@ We receive two alerts, one for the missing request from "alice", another one for
 We expect to be realerted every 30 seconds, so here are the next events:
 
 ```
-2022-05-20 12:12:10 Interval too large between values
+2020-07-18 20:45:53 Interval too large between values
 MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
-    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 31s (interval 5)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 61s (interval 5)
 
-2022-05-20 12:12:13 Interval too large between values
+2020-07-18 20:45:56 Interval too large between values
 MissingMatchPathValueDetector: "MissingMatchPathValueDetector2" (1 lines)
-    ['/accesslog/combined/combined/user_agent']: "['bob']" overdue 31s (interval 5)
+    ['/accesslog/combined/combined/user_agent']: "['alice']" overdue 61s (interval 5)
 ```
 
 Finally, we showed how to trigger two types of alerts, one for "alice" and one for "bob" being overdue – with the same detector.
@@ -333,3 +339,4 @@ Finally, we showed how to trigger two types of alerts, one for "alice" and one f
 
 ## Conclusion
 The MissingMatchPathValueDetector is a convenient way to trigger alerts if expected events, in more detail specific values at specific paths, do not occur. Since you might not know what values are "normal" (or rather "typical") for your observed system, you could let the AMiner learn these values. This way you get notified if an expected process did not run, such as a scanning process, a backup process, or a certificate renewal process and the like.
+
