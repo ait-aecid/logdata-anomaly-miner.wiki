@@ -47,6 +47,7 @@ Analysis:
             - "/accesslog/combined/combined/user_agent"
           check_interval: 5
           realert_interval: 30
+          learn_mode: True
 
 EventHandlers:
         - id: "stpe"
@@ -115,7 +116,7 @@ Let’s check this out:
 
 ```
 debian@debian10:~$ sudo cat /var/lib/aminer/MissingMatchPathValueDetector/Default
-{"string:['alice']": [1595101398, 5, 0, ["string:/accesslog/combined/combined/user_agent"]]}
+{"string:['alice']": [1595101398, 5, 0, "string:['/accesslog/combined/combined/user_agent']"]}
 ```
 
 If you are curious, feel free to also check which paths the AMiner has seen in the single access log line:
@@ -278,7 +279,7 @@ Not let’s stop the AMiner (`CTRL+C`) and let’s check what it learned. It rec
 
 ```
 debian@debian10:~$ sudo cat /var/lib/aminer/MissingMatchPathValueDetector/Default
-{"string:['alice']": [1595104087, 5, 1595104153, ["string:/accesslog/combined/combined/user_agent"]]}
+{"string:['alice']": [1595104087, 5, 1595104153, "string:['/accesslog/combined/combined/user_agent']"], "string:['bob']": [1595104123, 5, 1595104138, "string:['/accesslog/combined/combined/user_agent']"]}
 ```
 
 Disable learn mode in the `config.yml` file and start up the AMiner again. You won’t receive any alerts. The detector expects "alice" **and** "bob" to reappear at least every 5 seconds at the path `/accesslog/useragent`. But kill one of these scripts, and it will alert you about a missing value – either "alice" or "bob".
@@ -339,4 +340,5 @@ Finally, we showed how to trigger two types of alerts, one for "alice" and one f
 
 ## Conclusion
 The MissingMatchPathValueDetector is a convenient way to trigger alerts if expected events, in more detail specific values at specific paths, do not occur. Since you might not know what values are "normal" (or rather "typical") for your observed system, you could let the AMiner learn these values. This way you get notified if an expected process did not run, such as a scanning process, a backup process, or a certificate renewal process and the like.
+
 
