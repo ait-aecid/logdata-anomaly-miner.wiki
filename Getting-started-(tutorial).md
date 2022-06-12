@@ -130,6 +130,7 @@ Input:
 Analysis:
         - type: "NewMatchPathValueDetector"
           paths: ["/accesslog/status"]
+          output_logline: True
 
 EventHandlers:
         - id: "stpe"
@@ -199,6 +200,7 @@ Input:
 Analysis:
         - type: "NewMatchPathValueDetector"
           paths: ["/accesslog/status"]
+          output_logline: True
 
 EventHandlers:
         - id: "stpe"
@@ -210,6 +212,7 @@ Next we will simply generate an anomaly. In order to do that, we have to underst
 Analysis:
         - type: "NewMatchPathValueDetector"
           paths: ["/accesslog/status"]
+          output_logline: True
 ```
 
 We use the "NewMatchPathValueDetector" at the path /accesslog/status. This detector will take action as soon as we create a log
@@ -395,6 +398,7 @@ Input:
 Analysis:
         - type: "NewMatchPathValueDetector"
           paths: ["/accesslog/status"]
+          output_logline: True
         - type: "NewMatchPathValueComboDetector"
           paths: ["/accesslog/fm/request/method","/accesslog/fm/request/request","/accesslog/combined/combined/user_agent"]
 
@@ -516,4 +520,5 @@ This tutorial showed how to install and configure the aminer in order to detect 
 
 * (https://github.com/ait-aecid/logdata-anomaly-miner/tree/main/source/root/etc/aminer/conf-available/generic)
 * (https://github.com/ait-aecid/logdata-anomaly-miner/tree/main/source/root/usr/share/doc/logdata-anomaly-miner/aminer)
+
 
