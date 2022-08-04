@@ -8,8 +8,8 @@
 * [AMiner Tutorial: TryItOut](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/aminer-TryItOut)
 * [HowTo: Use the MissingMatchPathValueDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo-MissingMatchPathValueDetector)
 * [HowTo: Use the EntropyDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo-EntropyDetector)
-* [HowTo: Create your own detector: SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-SequenceDetector)
-* [HowTo: Create your own detector: FrequencyDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-FrequencyDetector)
+* [HowTo: Create your own detector: SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo-Create-your-own-SequenceDetector)
+* [HowTo: Create your own detector: FrequencyDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo-Create-your-own-FrequencyDetector)
 * [Importing logs via ElasticSearch interface](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/Importing-logs-via-ElasticSearch-interface)
 
 # Developer Guide
