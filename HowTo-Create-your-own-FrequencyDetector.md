@@ -1,4 +1,4 @@
-The following tutorial assumes that you are familiar with the overall principles of aminer component development, which includes cloning and adapting the sources and re-installing the aminer. If this is the first time you develop aminer code, you may want to start with the [HowTo: Create your own SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo-Create-your-own-SequenceDetector) wiki page that contains detailed explanations on the steps that are required to set up a new detector. 
+The following tutorial assumes that you are familiar with the overall principles of aminer component development, which includes cloning and adapting the sources and re-installing the aminer. If this is the first time you develop aminer code, you may want to start with the [HowTo: Create your own SequenceDetector](https://github.com/ait-aecid/logdata-anomaly-miner/wiki/HowTo:-Create-your-own-SequenceDetector) wiki page that contains detailed explanations on the steps that are required to set up a new detector. 
 
 ## Sample scenario
 
@@ -49,13 +49,13 @@ class FrequencyDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, E
     time_trigger_class = AnalysisContext.TIME_TRIGGER_CLASS_REALTIME
 
     def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, window_size=600, confidence_factor=0.5, persistence_id='Default',
-                 auto_include_flag=False, output_log_line=True):
+                 learn_mode=False, output_logline=True):
         """Initialize the detector."""
         self.target_path_list = target_path_list
         self.anomaly_event_handlers = anomaly_event_handlers
-        self.auto_include_flag = auto_include_flag
+        self.learn_mode = learn_mode
         self.next_persist_time = None
-        self.output_log_line = output_log_line
+        self.output_logline = output_logline
         self.aminer_config = aminer_config
         self.window_size = window_size
         self.confidence_factor = confidence_factor
@@ -125,8 +125,8 @@ In the YamlConf.py, the following code must be inserted in the section where all
 ```python
 elif item['type'].name == 'FrequencyDetector':
                 tmp_analyser = func(analysis_context.aminer_config, item['paths'], anomaly_event_handlers, persistence_id=item['persistence_id'],
-                                    window_size=item['window_size'], confidence_factor=item['confidence_factor'], auto_include_flag=learn,
-                                    output_log_line=item['output_logline'])
+                                    window_size=item['window_size'], confidence_factor=item['confidence_factor'], learn_mode=learn,
+                                    output_logline=item['output_logline'])
 ```
 
 We are then able to add the detector to our standard config.yml, which should look like this:
@@ -320,7 +320,7 @@ Each log event increases the respective counter. Cool! Now all we have to do is 
                 # Compare log event frequency of previous and current time window
                 if occurrences < self.counts_prev[log_ev] * self.confidence_factor or occurrences > self.counts_prev[log_ev] / self.confidence_factor:
                     print(str(log_ev) + ' occurred ' + str(occurrences) + ' instead of ' + str(self.counts_prev[log_ev]) + ' times in the last ' + str(self.window_size) + ' seconds!')
-            if self.auto_include_flag is True:
+            if self.learn_mode is True:
                 self.counts_prev = self.counts
             self.counts = {}
         ...
@@ -328,7 +328,7 @@ Each log event increases the respective counter. Cool! Now all we have to do is 
 
 The code now goes over all log event counts of the previous time interval and compares them with the current count dictionary. In case that one of the current counts lies below or above the previous count of the same log event that is scaled by the confidence_factor, we print a message stating the exact number of occurrences. In other words, the range in which the measured frequency of a log event must lie in order to be considered non-anomalous is specified as [previous_frequency * confidence_factor, previous_frequency / confidence_factor]. We used 0.5 as a default value for confidence_factor, meaning that a ground truth frequency of 3 would result in an range of [1.5, 6] for expected frequency measurements. Higher values for confidence_factor will narrow down this range and make it easier to detect anomalies, however also increase the amount of false positives, and vice versa.
 
-We also print a message when one or more time windows were skipped, since a count of 0 is never within the allowed range. Frequent occurrences of skipped time window messages indicate that the window_size is too short and should be adjusted by the user, since no stable behavior can be learned. Finally, if we want to adjust the count dictionary that is used for comparison continuously, i.e., self.auto_include_flag is set to True, we reset self.counts_prev. In any case, we reset the count dictionary for the next iteration. Running the aminer with this code yields the following output.
+We also print a message when one or more time windows were skipped, since a count of 0 is never within the allowed range. Frequent occurrences of skipped time window messages indicate that the window_size is too short and should be adjusted by the user, since no stable behavior can be learned. Finally, if we want to adjust the count dictionary that is used for comparison continuously, i.e., self.learn_mode is set to True, we reset self.counts_prev. In any case, we reset the count dictionary for the next iteration. Running the aminer with this code yields the following output.
 
 ```
 {('192.168.10.190',): 1}
@@ -383,7 +383,7 @@ We already know from the SequenceDetector that proper aminer output is generated
                     occurrences = self.counts[log_ev]
                 # Compare log event frequency of previous and current time window
                 if occurrences < self.counts_prev[log_ev] * self.confidence_factor or occurrences > self.counts_prev[log_ev] / self.confidence_factor:
-                    if self.output_log_line:
+                    if self.output_logline:
                         sorted_log_lines = [log_atom.parser_match.match_element.annotate_match('')]
                     else:
                         sorted_log_lines = [log_atom.raw_data]
@@ -395,7 +395,7 @@ We already know from the SequenceDetector that proper aminer output is generated
                     event_data = {'AnalysisComponent': analysis_component, 'FrequencyData': frequency_info}
                     for listener in self.anomaly_event_handlers:
                         listener.receive_event('Analysis.%s' % self.__class__.__name__, 'Frequency anomaly detected', sorted_log_lines, event_data, log_atom, self)
-            if self.auto_include_flag is True:
+            if self.learn_mode is True:
                 self.counts_prev = self.counts
             self.counts = {}
         ...
@@ -440,7 +440,7 @@ FrequencyDetector: "FrequencyDetector2" (1 lines)
 
 ## Persisting learned data
 
-Just as the SequenceDetector, the FrequencyDetector is designed to work continuously, i.e., it will learn the frequencies of log events on the fly and use them for detection. However, it would be convenient to set a ground truth for stable systems that is known to represent the expected number of events to avoid that incorrect frequencies are learned and used for comparison. We already implemented this using the self.auto_include_flag, however, we still have to implement the code that loads the ground truth from disk. We first add the following line in the do_persist method:
+Just as the SequenceDetector, the FrequencyDetector is designed to work continuously, i.e., it will learn the frequencies of log events on the fly and use them for detection. However, it would be convenient to set a ground truth for stable systems that is known to represent the expected number of events to avoid that incorrect frequencies are learned and used for comparison. We already implemented this using the self.learn_mode, however, we still have to implement the code that loads the ground truth from disk. We first add the following line in the do_persist method:
 
 ```python
 def do_persist(self):
