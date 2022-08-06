@@ -256,14 +256,14 @@ class SequenceDetector(AtomHandlerInterface, TimeTriggeredComponentInterface, Ev
     
     time_trigger_class = AnalysisContext.TIME_TRIGGER_CLASS_REALTIME
 
-    def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, seq_len, persistence_id='Default', auto_include_flag=False,
-                 output_log_line=True):
+    def __init__(self, aminer_config, target_path_list, anomaly_event_handlers, seq_len, persistence_id='Default', learn_mode=False,
+                 output_logline=True):
         """Initialize the detector."""
         self.target_path_list = target_path_list
         self.anomaly_event_handlers = anomaly_event_handlers
-        self.auto_include_flag = auto_include_flag
+        self.learn_mode = learn_mode
         self.next_persist_time = None
-        self.output_log_line = output_log_line
+        self.output_logline = output_logline
         self.aminer_config = aminer_config
         self.seq_len = seq_len
         self.persistence_id = persistence_id
@@ -308,8 +308,8 @@ This template class comprises the following parameters in its init method:
 * anomaly_event_handlers, a list of event handlers that process generated anomalies.
 * seq_len, the length of the subsequences to be learned.
 * persistence_id='Default', the name of the file holding the learned data.
-* auto_include_flag=False, a flag that indicates whether training or detection mode is active.
-* output_log_line=True, a flag that indicates whether additional log information should be printed.
+* learn_mode=False, a flag that indicates whether training or detection mode is active.
+* output_logline=True, a flag that indicates whether additional log information should be printed.
 
 Furthermore, the template class involves the following methods:
 * receive_atom, the main method for processing parsed log data.
@@ -374,7 +374,7 @@ Again, locate the section where analysis components are defined in the method bu
 ```python
 elif item['type'].name == 'SequenceDetector':
                 tmp_analyser = func(analysis_context.aminer_config, item['paths'], anomaly_event_handlers, persistence_id=item['persistence_id'],
-                                    seq_len=item['seq_len'], auto_include_flag=learn, output_log_line=item['output_logline'])
+                                    seq_len=item['seq_len'], learn_mode=learn, output_logline=item['output_logline'])
 ```
 
 This line takes the parameters defined by the YamlSchema.py and passes it to the python classes. For example, the parameter seq_len is set to the value of the item 'seq_len' that will be defined in the config.yml.
@@ -562,7 +562,7 @@ Looks like we have our sequences! All that's left to do is to check whether a se
     def receive_atom(self, log_atom):
         ...
         if self.current_sequence not in self.sequences:
-            if self.auto_include_flag is True:
+            if self.learn_mode is True:
                 self.sequences.add(self.current_sequence)
             print('Anomaly found!')
 ```
@@ -607,9 +607,9 @@ Our next task is to obtain the output in a standardized format that is understan
 
 ```python
         if self.current_sequence not in self.sequences:
-            if self.auto_include_flag is True:
+            if self.learn_mode is True:
                 self.sequences.add(self.current_sequence)
-            if self.output_log_line:
+            if self.output_logline:
                 sorted_log_lines = [log_atom.parser_match.match_element.annotate_match('')]
             else:
                 sorted_log_lines = [log_atom.raw_data]
@@ -619,7 +619,7 @@ Our next task is to obtain the output in a standardized format that is understan
                 listener.receive_event('Analysis.%s' % self.__class__.__name__, 'New sequence detected', sorted_log_lines, event_data, log_atom, self)
 ```
 
-Instead of printing a simple string, we now tell every event handler to output an anomaly in the last line of the code. We provide them with the class name of our detector, a simple message that describes our detection, a list of affected log lines, additional data on the anomaly as event_data, the log_atom that triggered the anomaly, and a reference to our detector. In the lines before that, we define the missing variables: First, we assign the variable sorted_log_lines a fully parsed log line in case that self.output_log_line is True, and the raw log data otherwise. We could store a list with the most recently processed log lines to provide all affected log lines of the sequence, but we will skip that for simplicity. We then define a nested dictionary for the event_data that holds the list of affected paths as well as the list of affected values. That's it! Now we run the aminer again and see how that affected the ouput, which is shown in the following.
+Instead of printing a simple string, we now tell every event handler to output an anomaly in the last line of the code. We provide them with the class name of our detector, a simple message that describes our detection, a list of affected log lines, additional data on the anomaly as event_data, the log_atom that triggered the anomaly, and a reference to our detector. In the lines before that, we define the missing variables: First, we assign the variable sorted_log_lines a fully parsed log line in case that self.output_logline is True, and the raw log data otherwise. We could store a list with the most recently processed log lines to provide all affected log lines of the sequence, but we will skip that for simplicity. We then define a nested dictionary for the event_data that holds the list of affected paths as well as the list of affected values. That's it! Now we run the aminer again and see how that affected the ouput, which is shown in the following.
 
 ```json
 ...
