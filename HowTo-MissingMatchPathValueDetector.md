@@ -279,7 +279,7 @@ Not let’s stop the AMiner (`CTRL+C`) and let’s check what it learned. It rec
 
 ```
 debian@debian10:~$ sudo cat /var/lib/aminer/MissingMatchPathValueDetector/Default
-{"string:['alice']": [1595104087, 5, 1595104153, "string:['/accesslog/combined/combined/user_agent']"], "string:['bob']": [1595104123, 5, 1595104138, "string:['/accesslog/combined/combined/user_agent']"]}
+{"string:['alice']": [1595104087, 5, 1595104141, "string:['/accesslog/combined/combined/user_agent']"], "string:['bob']": [1595104123, 5, 1595104138, "string:['/accesslog/combined/combined/user_agent']"]}
 ```
 
 Disable learn mode in the `config.yml` file and start up the AMiner again. You won’t receive any alerts. The detector expects "alice" **and** "bob" to reappear at least every 5 seconds at the path `/accesslog/useragent`. But kill one of these scripts, and it will alert you about a missing value – either "alice" or "bob".
