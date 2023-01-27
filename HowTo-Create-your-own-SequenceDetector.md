@@ -34,7 +34,8 @@ Let's realize this detection method as an aminer detector. First, make sure that
 root@user-1:/home/ubuntu/git# aminer -v
    (Austrian Institute of Technology)
        (https://aecid.ait.ac.at)
-            Version: 2.2.0
+            Version: 2.2.0            
+
 ```
 
 Get the aminer installation script and set the permissions using the commands
@@ -65,7 +66,7 @@ root@user-1:/home/ubuntu# sudo ln -s /etc/aminer/conf-available/generic/ApacheAc
 And we also use the same configuration as in the Getting Started, with the addition that we set `json: True` in the EventHandlers section. Create and edit the file /etc/aminer/config.yml and insert the following code:
 
 ```yaml
-LearnMode: True # optional
+LearnMode: True
 
 LogResourceList:
         - 'file:///home/ubuntu/access.log'
@@ -77,11 +78,12 @@ Parser:
           name: 'apache'
 
 Input:
-        timestamp_paths: ["/accesslog/time_model/time"]
+        timestamp_paths: "/accesslog/time"
 
 Analysis:
         - type: "NewMatchPathValueDetector"
           paths: ["/accesslog/status"]
+          output_logline: True
 
 EventHandlers:
         - id: "stpe"
@@ -93,15 +95,14 @@ Now run the aminer with flags -C to clear any previously learned artifacts and -
 
 ```bash
 root@user-1:/home/ubuntu/aminer# aminer -C -f
-2021-01-12 15:11:10 New path(es) detected
-NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
-  {
+{
   "AnalysisComponent": {
     "AnalysisComponentIdentifier": 1,
     "AnalysisComponentType": "NewMatchPathDetector",
     "AnalysisComponentName": "DefaultNewMatchPathDetector",
     "Message": "New path(es) detected",
     "PersistenceFileName": "Default",
+    "TrainingMode": true,
     "AffectedLogAtomPaths": [
       "/accesslog",
       "/accesslog/host",
@@ -110,26 +111,37 @@ NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
       "/accesslog/sp1",
       "/accesslog/user",
       "/accesslog/sp2",
-      "/accesslog/time_model",
+      "/accesslog/time",
       "/accesslog/sp3",
-      "/accesslog/method",
-      "/accesslog/sp4",
-      "/accesslog/request",
-      "/accesslog/sp5",
-      "/accesslog/version",
+      "/accesslog/fm/request",
       "/accesslog/sp6",
       "/accesslog/status",
       "/accesslog/sp7",
       "/accesslog/size",
-      "/accesslog/sp8",
-      "/accesslog/useragent",
-      "/accesslog/sp9",
-      "/accesslog/time_model/time",
-      "/accesslog/time_model/sign",
-      "/accesslog/time_model/tz",
-      "/accesslog/time_model/bracket"
+      "/accesslog/combined",
+      "/accesslog/combined/combined",
+      "/accesslog/combined/combined/sp9",
+      "/accesslog/combined/combined/referer",
+      "/accesslog/combined/combined/sp10",
+      "/accesslog/combined/combined/user_agent",
+      "/accesslog/combined/combined/sp11",
+      "/accesslog/fm/request/method",
+      "/accesslog/fm/request/sp5",
+      "/accesslog/fm/request/request",
+      "/accesslog/fm/request/sp6",
+      "/accesslog/fm/request/version"
+    ]
+  },
+  "LogData": {
+    "RawLogData": [
+      "192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\""
     ],
-    "ParsedLogAtom": {
+    "Timestamps": [
+      1582984712
+    ],
+    "DetectionTimestamp": 1669839365.35,
+    "LogLinesCount": 1,
+    "AnnotatedMatchElement": {
       "/accesslog": "192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\"",
       "/accesslog/host": "192.168.10.190",
       "/accesslog/sp0": " ",
@@ -137,54 +149,53 @@ NewMatchPathDetector: "DefaultNewMatchPathDetector" (1 lines)
       "/accesslog/sp1": " ",
       "/accesslog/user": "-",
       "/accesslog/sp2": " ",
-      "/accesslog/time_model": "[29/Feb/2020:13:58:32 +0000]",
-      "/accesslog/sp3": " \"",
-      "/accesslog/method": 0,
-      "/accesslog/sp4": " ",
-      "/accesslog/request": "/services/portal/",
-      "/accesslog/sp5": " HTTP/",
-      "/accesslog/version": "1.1",
+      "/accesslog/time": "1582984712",
+      "/accesslog/sp3": "] \"",
+      "/accesslog/fm/request": "GET /services/portal/ HTTP/1.1",
       "/accesslog/sp6": "\" ",
-      "/accesslog/status": 200,
+      "/accesslog/status": "200",
       "/accesslog/sp7": " ",
-      "/accesslog/size": 7499,
-      "/accesslog/sp8": " \"-\" \"",
-      "/accesslog/useragent": "-",
-      "/accesslog/sp9": "\"",
-      "/accesslog/time_model/time": 1582984712,
-      "/accesslog/time_model/sign": 0,
-      "/accesslog/time_model/tz": 0,
-      "/accesslog/time_model/bracket": "]"
+      "/accesslog/size": "7499",
+      "/accesslog/combined": " \"-\" \"-\"",
+      "/accesslog/combined/combined": " \"-\" \"-\"",
+      "/accesslog/combined/combined/sp9": " \"",
+      "/accesslog/combined/combined/referer": "-",
+      "/accesslog/combined/combined/sp10": "\" \"",
+      "/accesslog/combined/combined/user_agent": "-",
+      "/accesslog/combined/combined/sp11": "\"",
+      "/accesslog/fm/request/method": "0",
+      "/accesslog/fm/request/sp5": " ",
+      "/accesslog/fm/request/request": "/services/portal/",
+      "/accesslog/fm/request/sp6": " ",
+      "/accesslog/fm/request/version": "HTTP/1.1"
     }
-  },
-  "LogData": {
-    "RawLogData": [
-      "192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\""
-    ],
-    "Timestamps": [
-      1610464270.7
-    ],
-    "LogLinesCount": 1,
-    "AnnotatedMatchElement": "/accesslog: b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\"'\n  /accesslog/host: b'192.168.10.190'\n  /accesslog/sp0: b' '\n  /accesslog/ident: b'-'\n  /accesslog/sp1: b' '\n  /accesslog/user: b'-'\n  /accesslog/sp2: b' '\n  /accesslog/time_model: b'[29/Feb/2020:13:58:32 +0000]'\n    /accesslog/time_model/time: 1582984712\n    /accesslog/time_model/sign: 0\n    /accesslog/time_model/tz: 0\n    /accesslog/time_model/bracket: b']'\n  /accesslog/sp3: b' \"'\n  /accesslog/method: 0\n  /accesslog/sp4: b' '\n  /accesslog/request: b'/services/portal/'\n  /accesslog/sp5: b' HTTP/'\n  /accesslog/version: b'1.1'\n  /accesslog/sp6: b'\" '\n  /accesslog/status: 200\n  /accesslog/sp7: b' '\n  /accesslog/size: 7499\n  /accesslog/sp8: b' \"-\" \"'\n  /accesslog/useragent: b'-'\n  /accesslog/sp9: b'\"'"
   }
 }
-
-2021-01-12 15:11:10 New value(s) detected
-NewMatchPathValueDetector: "NewMatchPathValueDetector3" (1 lines)
-  {
+{
   "AnalysisComponent": {
-    "AnalysisComponentIdentifier": 3,
+    "AnalysisComponentIdentifier": 2,
     "AnalysisComponentType": "NewMatchPathValueDetector",
-    "AnalysisComponentName": "NewMatchPathValueDetector3",
+    "AnalysisComponentName": "NewMatchPathValueDetector2",
     "Message": "New value(s) detected",
     "PersistenceFileName": "Default",
+    "TrainingMode": true,
     "AffectedLogAtomPaths": [
       "/accesslog/status"
     ],
     "AffectedLogAtomValues": [
       "200"
+    ]
+  },
+  "LogData": {
+    "RawLogData": [
+      "192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\""
     ],
-    "ParsedLogAtom": {
+    "Timestamps": [
+      1582984712
+    ],
+    "DetectionTimestamp": 1669839365.35,
+    "LogLinesCount": 1,
+    "AnnotatedMatchElement": {
       "/accesslog": "192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\"",
       "/accesslog/host": "192.168.10.190",
       "/accesslog/sp0": " ",
@@ -192,35 +203,26 @@ NewMatchPathValueDetector: "NewMatchPathValueDetector3" (1 lines)
       "/accesslog/sp1": " ",
       "/accesslog/user": "-",
       "/accesslog/sp2": " ",
-      "/accesslog/time_model": "[29/Feb/2020:13:58:32 +0000]",
-      "/accesslog/sp3": " \"",
-      "/accesslog/method": 0,
-      "/accesslog/sp4": " ",
-      "/accesslog/request": "/services/portal/",
-      "/accesslog/sp5": " HTTP/",
-      "/accesslog/version": "1.1",
+      "/accesslog/time": "1582984712",
+      "/accesslog/sp3": "] \"",
+      "/accesslog/fm/request": "GET /services/portal/ HTTP/1.1",
       "/accesslog/sp6": "\" ",
-      "/accesslog/status": 200,
+      "/accesslog/status": "200",
       "/accesslog/sp7": " ",
-      "/accesslog/size": 7499,
-      "/accesslog/sp8": " \"-\" \"",
-      "/accesslog/useragent": "-",
-      "/accesslog/sp9": "\"",
-      "/accesslog/time_model/time": 1582984712,
-      "/accesslog/time_model/sign": 0,
-      "/accesslog/time_model/tz": 0,
-      "/accesslog/time_model/bracket": "]"
+      "/accesslog/size": "7499",
+      "/accesslog/combined": " \"-\" \"-\"",
+      "/accesslog/combined/combined": " \"-\" \"-\"",
+      "/accesslog/combined/combined/sp9": " \"",
+      "/accesslog/combined/combined/referer": "-",
+      "/accesslog/combined/combined/sp10": "\" \"",
+      "/accesslog/combined/combined/user_agent": "-",
+      "/accesslog/combined/combined/sp11": "\"",
+      "/accesslog/fm/request/method": "0",
+      "/accesslog/fm/request/sp5": " ",
+      "/accesslog/fm/request/request": "/services/portal/",
+      "/accesslog/fm/request/sp6": " ",
+      "/accesslog/fm/request/version": "HTTP/1.1"
     }
-  },
-  "LogData": {
-    "RawLogData": [
-      "192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\""
-    ],
-    "Timestamps": [
-      1610464270.7
-    ],
-    "LogLinesCount": 1,
-    "AnnotatedMatchElement": "/accesslog: b'192.168.10.190 - - [29/Feb/2020:13:58:32 +0000] \"GET /services/portal/ HTTP/1.1\" 200 7499 \"-\" \"-\"'\n  /accesslog/host: b'192.168.10.190'\n  /accesslog/sp0: b' '\n  /accesslog/ident: b'-'\n  /accesslog/sp1: b' '\n  /accesslog/user: b'-'\n  /accesslog/sp2: b' '\n  /accesslog/time_model: b'[29/Feb/2020:13:58:32 +0000]'\n    /accesslog/time_model/time: 1582984712\n    /accesslog/time_model/sign: 0\n    /accesslog/time_model/tz: 0\n    /accesslog/time_model/bracket: b']'\n  /accesslog/sp3: b' \"'\n  /accesslog/method: 0\n  /accesslog/sp4: b' '\n  /accesslog/request: b'/services/portal/'\n  /accesslog/sp5: b' HTTP/'\n  /accesslog/version: b'1.1'\n  /accesslog/sp6: b'\" '\n  /accesslog/status: 200\n  /accesslog/sp7: b' '\n  /accesslog/size: 7499\n  /accesslog/sp8: b' \"-\" \"'\n  /accesslog/useragent: b'-'\n  /accesslog/sp9: b'\"'"
   }
 }
 ```
@@ -323,7 +325,7 @@ Note that at this point, the receive_atom method only contains a single debug pr
 ```yaml
 Analysis:
         - type: "SequenceDetector"
-          paths: ["/accesslog/request"]
+          paths: ["/accesslog/fm/request/request"]
           seq_len: 3
           learn_mode: True
 ```
@@ -339,7 +341,7 @@ root@user-1:/home/ubuntu/aminer# vim /home/ubuntu/aminer/source/root/usr/lib/log
 There are already a high number of parameters defined and we can reuse them for our component. The SequenceDetector does not introduce any new parameters. However, consider the following definition for the parameter seq_len.
 
 ```
-'seq_len': {'type': 'integer', 'required': False, 'default': 3},
+'seq_len': {'type': 'integer', 'default': 3},
 ```
 
 Note that definitions of new parameters can be made anywhere in the parameters of the 'Analysis' section. Note that in later version of the AMiner (>= 2.3.1), this parameter already exists - just make sure that it is there and do not add anything. Next, add the parameters that are specific to this detector into their own schema. For this, open the validation schema definition as follows.
@@ -429,27 +431,28 @@ Detector template received a log atom!
  - /accesslog/sp1: b' '
  - /accesslog/user: b'-'
  - /accesslog/sp2: b' '
- - /accesslog/time_model: b'[29/Feb/2020:14:05:57 +0000]'
- - /accesslog/sp3: b' "'
- - /accesslog/method: 0
- - /accesslog/sp4: b' '
- - /accesslog/request: b'/nag/task/save.php'
- - /accesslog/sp5: b' HTTP/'
- - /accesslog/version: b'1.1'
+ - /accesslog/time: 1582985157
+ - /accesslog/sp3: b'] "'
+ - /accesslog/fm/request: b'POST /nag/task/save.php HTTP/1.1'
  - /accesslog/sp6: b'" '
  - /accesslog/status: 200
  - /accesslog/sp7: b' '
  - /accesslog/size: 8754
- - /accesslog/sp8: b' "-" "
- - /accesslog/useragent: b'-'
- - /accesslog/sp9: b'"'
- - /accesslog/time_model/time: 1582985157
- - /accesslog/time_model/sign: 0
- - /accesslog/time_model/tz: 0
- - /accesslog/time_model/bracket: b']'
+ - /accesslog/combined: b' "-" "-"'
+ - /accesslog/combined/combined: b' "-" "-"'
+ - /accesslog/combined/combined/sp9: b' "'
+ - /accesslog/combined/combined/referer: b'-'
+ - /accesslog/combined/combined/sp10: b'" "'
+ - /accesslog/combined/combined/user_agent: b'-'
+ - /accesslog/combined/combined/sp11: b'"'
+ - /accesslog/fm/request/method: 1
+ - /accesslog/fm/request/sp5: b' '
+ - /accesslog/fm/request/request: b'/nag/task/save.php'
+ - /accesslog/fm/request/sp6: b' '
+ - /accesslog/fm/request/version: b'HTTP/1.1'
 ```
 
-This output shows that all information about the log data has successfully been parsed. Note that the path /accesslog/request holds the match_object b'/nag/task/save.php', which is one of the values we used in our example above. Since these are the token we are interested in, we need to analyze the path /accesslog/request. Check your config.yml - we have already defined this path as a parameter value there! We can therefore use the parameter target_path_list, which is mapped to the paths parameter of the config.yml according to the YamlConfig.py, to filter our analysis procedure. 
+This output shows that all information about the log data has successfully been parsed. Note that the path /accesslog/fm/request/request holds the match_object b'/nag/task/save.php', which is one of the values we used in our example above. Since these are the token we are interested in, we need to analyze the path /accesslog/request. Check your config.yml - we have already defined this path as a parameter value there! We can therefore use the parameter target_path_list, which is mapped to the paths parameter of the config.yml according to the YamlConfig.py, to filter our analysis procedure. 
 
 Let's try this out. Since our desired path is the first and only element of target_path_list, we use it to make a lookup in the match_dictionary. When a match_element is found, we just print the match_object as before. The code looks as follows:
 
@@ -457,14 +460,13 @@ Let's try this out. Since our desired path is the first and only element of targ
     def receive_atom(self, log_atom):
         match_element = log_atom.parser_match.get_match_dictionary().get(self.target_path_list[0])
         if match_element is not None:
-            print(match_element.match_object)
+            print(repr(match_element.match_object))
 ```
 
 And running the aminer with this code yields the following results:
 
 ```
 b'/services/portal/'
-...
 b'/nag/'
 b'/nag/task/save.php'
 b'/services/portal/'
@@ -505,7 +507,7 @@ To check whether this code works as expected, we should add another path in the 
 ```yaml
 Analysis:
         - type: "SequenceDetector"
-          paths: ["/accesslog/method", "/accesslog/request"]
+          paths: ["/accesslog/fm/request/method", "/accesslog/fm/request/request"]
           seq_len: 3
           learn_mode: True
 ```
@@ -514,7 +516,6 @@ Running the aminer with this method will yield the following output:
 
 ```
 ('0', '/services/portal/')
-...
 ('0', '/nag/')
 ('1', '/nag/task/save.php')
 ('0', '/services/portal/')
@@ -594,7 +595,6 @@ root@user-1:/home/ubuntu/aminer# echo "192.168.10.190 - - [29/Feb/2020:14:10:54 
 The first two lines fit our known sequences, i.e., the last POST /nag/task/save.php is followed by a GET /services/portal/ and a GET /kronolith/. However, the next GET /nag/ yields a new sequence that is detected as an anomaly. The output should look like this:
 
 ```
-...
 (('0', '/nag/'), ('1', '/nag/task/save.php'), ('0', '/services/portal/'))
 (('1', '/nag/task/save.php'), ('0', '/services/portal/'), ('0', '/kronolith/'))
 (('0', '/services/portal/'), ('0', '/kronolith/'), ('0', '/nag/'))
@@ -623,19 +623,18 @@ Instead of printing a simple string, we now tell every event handler to output a
 
 ```json
 ...
-2021-01-12 15:11:10 New sequence detected
-SequenceDetector: "SequenceDetector2" (1 lines)
-  {
+{
   "AnalysisComponent": {
-    "AnalysisComponentIdentifier": 2,
+    "AnalysisComponentIdentifier": 3,
     "AnalysisComponentType": "SequenceDetector",
-    "AnalysisComponentName": "SequenceDetector2",
+    "AnalysisComponentName": "SequenceDetector3",
     "Message": "New sequence detected",
     "PersistenceFileName": "Default",
+    "TrainingMode": true,
     "AffectedLogAtomPaths": [
       [
-        "/accesslog/method",
-        "/accesslog/request"
+        "/accesslog/fm/request/method",
+        "/accesslog/fm/request/request"
       ]
     ],
     "AffectedLogAtomValues": [
@@ -655,13 +654,13 @@ SequenceDetector: "SequenceDetector2" (1 lines)
   },
   "LogData": {
     "RawLogData": [
-      "192.168.10.190 - - [29/Feb/2020:14:00:17 +0000] \"GET /nag/ HTTP/1.1\" 200 25623 \"-\" \"-\""
+      "192.168.10.190 - - [29/Feb/2020:14:10:54 +0000] \"GET /nag/ HTTP/1.1\" 200 25623 \"-\" \"-\""
     ],
     "Timestamps": [
-      1610464270.7
+      1582985454
     ],
-    "LogLinesCount": 1,
-    "AnnotatedMatchElement": "/accesslog: b'192.168.10.190 - - [29/Feb/2020:14:00:17 +0000] \"GET /nag/ HTTP/1.1\" 200 25623 \"-\" \"-\"'\n  /accesslog/host: b'192.168.10.190'\n  /accesslog/sp0: b' '\n  /accesslog/ident: b'-'\n  /accesslog/sp1: b' '\n  /accesslog/user: b'-'\n  /accesslog/sp2: b' '\n  /accesslog/time_model: b'[29/Feb/2020:14:00:17 +0000]'\n    /accesslog/time_model/time: 1582984817\n    /accesslog/time_model/sign: 0\n    /accesslog/time_model/tz: 0\n    /accesslog/time_model/bracket: b']'\n  /accesslog/sp3: b' \"'\n  /accesslog/method: 0\n  /accesslog/sp4: b' '\n  /accesslog/request: b'/nag/'\n  /accesslog/sp5: b' HTTP/'\n  /accesslog/version: b'1.1'\n  /accesslog/sp6: b'\" '\n  /accesslog/status: 200\n  /accesslog/sp7: b' '\n  /accesslog/size: 25623\n  /accesslog/sp8: b' \"-\" \"'\n  /accesslog/useragent: b'-'\n  /accesslog/sp9: b'\"'"
+    "DetectionTimestamp": 1669867646.13,
+    "LogLinesCount": 1
   }
 }
 ```
@@ -681,7 +680,7 @@ Whenever this method is called, the PersistenceUtil component stores the learned
 
 ```bash
 root@user-1:/home/ubuntu/aminer# cat /var/lib/aminer/SequenceDetector/Default 
-[[["string:0", "string:/kronolith/"], ["string:0", "string:/services/portal/"], ["string:0", "string:/nag/"]], [["string:0", "string:/services/portal/"], ["string:0", "string:/kronolith/"], ["string:0", "string:/services/portal/"]], [["string:0", "string:/nag/"], ["string:1", "string:/nag/task/save.php"], ["string:0", "string:/services/portal/"]], [["string:0", "string:/services/portal/"], ["string:0", "string:/kronolith/"], ["string:0", "string:/nag/"]], [["string:1", "string:/nag/task/save.php"], ["string:0", "string:/services/portal/"], ["string:0", "string:/kronolith/"]], [["string:0", "string:/services/portal/"], ["string:0", "string:/nag/"], ["string:1", "string:/nag/task/save.php"]]]
+[[["string:0", "string:/nag/"], ["string:1", "string:/nag/task/save.php"], ["string:0", "string:/services/portal/"]], [["string:0", "string:/services/portal/"], ["string:0", "string:/kronolith/"], ["string:0", "string:/services/portal/"]], [["string:1", "string:/nag/task/save.php"], ["string:0", "string:/services/portal/"], ["string:0", "string:/kronolith/"]], [["string:0", "string:/services/portal/"], ["string:0", "string:/kronolith/"], ["string:0", "string:/nag/"]], [["string:0", "string:/services/portal/"], ["string:0", "string:/nag/"], ["string:1", "string:/nag/task/save.php"]], [["string:0", "string:/kronolith/"], ["string:0", "string:/services/portal/"], ["string:0", "string:/nag/"]]]
 ```
 
 The directory /var/lib/aminer stores all persisted data by default. In the directory for our SequenceDetector, which is automatically generated by the aminer, we see that the file Default contains a nested list with all our learned sequences that we stored in self.sequences. But this does not mean that the aminer also uses that data when it is restarted. For this, we have to append the following code to the `__init__` method.

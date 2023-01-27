@@ -100,8 +100,8 @@ Note that we placed a single print statement in the receive_atom method, which p
 Add the parameter definitions in the AnalysisNormalisationSchema.py file. We have two new parameters: (1) window_size, which defines the length of the time window where we want to count the events, and (2) confidence_factor, which we will use to determine whether we consider a deviation from the expected event frequency as either an anomaly that needs to be reported or a random fluctuation that is too weak to be of interest. Note that in later version of the AMiner (>= 2.3.1), these parameters already exist - just make sure that they are there and do not add anything.
 
 ```
-'window_size': {'type': 'integer', 'required': False, 'default': 600},
-'confidence_factor': {'type': 'float', 'required': False, 'default': 0.5},
+'window_size': {'type': ['integer', 'float'], 'default': 600},
+'confidence_factor': {'type': 'float', 'default': 0.33},
 ```
 
 In the AnalysisValidationSchema.py, add the block of parameters for this detector as follows.
@@ -120,7 +120,7 @@ In the AnalysisValidationSchema.py, add the block of parameters for this detecto
           },
 ```
 
-In the YamlConf.py, the following code must be inserted in the section where all analysis components are placed:
+In the YamlConfig.py, the following code must be inserted in the section where all analysis components are placed:
 
 ```python
 elif item['type'].name == 'FrequencyDetector':
@@ -144,7 +144,7 @@ Parser:
           name: 'apache'
 
 Input:
-        timestamp_paths: ["/accesslog/time_model/time"]
+        timestamp_paths: ["/accesslog/time"]
 
 Analysis:
         - type: "FrequencyDetector"
@@ -152,6 +152,7 @@ Analysis:
           window_size: 60
           confidence_factor: 0.5
           learn_mode: True
+          output_logline: True
 
 EventHandlers:
         - id: "stpe"
@@ -184,7 +185,7 @@ The log atom timestamp is 1582988590
 The log atom timestamp is 1582988628
 The log atom timestamp is 1582988630
 The log atom timestamp is 1582988633
-The log atom timestamp is 1582988657
+The log atom timestamp is 1582988717
 ```
 
 As expected, we receive all the timestamps of all log lines in Unix format. 
@@ -242,7 +243,7 @@ Skipped at least one time window.
 
 As expected, we get the output that 60 seconds have passed after the first log event that exceeds the interval length. At the end, we receive the message that at least one time window was skipped, which is reasonable since no log events occur between 15:04:00 and 15:05:00.
 
-Now that we know our code works, let's remove the print statements and extend the code for counting events. The first part of the following code is identical to the code used in the SequenceDetector to extract the values occurring in paths of the target_path_list as tuples, which will define our log events. At the end of the code, we see a simple counter where the values of a dictionary increased for the corresponding log event key. For this, create the variable `self.count = {}` in the `__init__` method. 
+Now that we know our code works, let's remove the print statements and extend the code for counting events. The first part of the following code is identical to the code used in the SequenceDetector to extract the values occurring in paths of the target_path_list as tuples, which will define our log events. At the end of the code, we see a simple counter where the values of a dictionary increased for the corresponding log event key. For this, create the variable `self.counts = {}` in the `__init__` method. 
 
 ```python
     def receive_atom(self, log_atom):
@@ -350,7 +351,7 @@ Skipped at least one time window.
 {('192.168.10.190',): 1}
 ```
 
-As expected, the self.count variable is resetted after each completed time window. First, the number of events by host 192.168.10.190 drop from 3 to 1 per minute between 15:02:00 and 15:03:00, causing an anomaly. Another anomaly occurs when no events occur in period 15:04:00 - 15:05:00. Only when the last event occurs, period 15:03:00 - 15:04:00 is evaluated and another anomaly informs the user that host 192.168.10.190 produced 4 events instead of 1, which was the last known event count from period 15:02:00 and 15:03:00.
+As expected, the self.count variable is reset after each completed time window. First, the number of events by host 192.168.10.190 drop from 3 to 1 per minute between 15:02:00 and 15:03:00, causing an anomaly. Another anomaly occurs when no events occur in period 15:04:00 - 15:05:00. Only when the last event occurs, period 15:03:00 - 15:04:00 is evaluated and another anomaly informs the user that host 192.168.10.190 produced 4 events instead of 1, which was the last known event count from period 15:02:00 and 15:03:00.
 
 Note that this code assumes that log lines are processed chronologically, i.e., it is not possible that a log event is received with a timestamp that lies before one of the previously received log atoms. Accordingly, this detector only has limited applicability in log files where time stamp order is not guaranteed. One possibility to resolve this issue is to keep a backlog of log lines stored in the detector, and only process them with a certain time delay. For simplicity, we do not consider this case in this wiki and assume that log lines arrive chronologically. 
 
@@ -404,14 +405,14 @@ We already know from the SequenceDetector that proper aminer output is generated
 Running the aminer yields proper json-formatted anomalies. The following examples shows one of them, where the frequency of a particular log event increased from 1 to 4 corresponding to the examples mentioned above.
 
 ```json
-FrequencyDetector: "FrequencyDetector2" (1 lines)
-  {
+{
   "AnalysisComponent": {
     "AnalysisComponentIdentifier": 2,
     "AnalysisComponentType": "FrequencyDetector",
     "AnalysisComponentName": "FrequencyDetector2",
     "Message": "Frequency anomaly detected",
     "PersistenceFileName": "Default",
+    "TrainingMode": true,
     "AffectedLogAtomPaths": [
       "/accesslog/host"
     ],
@@ -432,8 +433,36 @@ FrequencyDetector: "FrequencyDetector2" (1 lines)
     "Timestamps": [
       1582988717
     ],
+    "DetectionTimestamp": 1668207249.71,
     "LogLinesCount": 1,
-    "AnnotatedMatchElement": "/accesslog: b'192.168.10.190 - - [29/Feb/2020:15:05:17 +0000] \"GET /nag/ HTTP/1.1\" 200 25623 \"-\" \"-\"'\n  /accesslog/host: b'192.168.10.190'\n  /accesslog/sp0: b' '\n  /accesslog/ident: b'-'\n  /accesslog/sp1: b' '\n  /accesslog/user: b'-'\n  /accesslog/sp2: b' '\n  /accesslog/time_model: b'[29/Feb/2020:15:05:17 +0000]'\n    /accesslog/time_model/time: 1582988717\n    /accesslog/time_model/sign: 0\n    /accesslog/time_model/tz: 0\n    /accesslog/time_model/bracket: b']'\n  /accesslog/sp3: b' \"'\n  /accesslog/method: 0\n  /accesslog/sp4: b' '\n  /accesslog/request: b'/nag/'\n  /accesslog/sp5: b' HTTP/'\n  /accesslog/version: b'1.1'\n  /accesslog/sp6: b'\" '\n  /accesslog/status: 200\n  /accesslog/sp7: b' '\n  /accesslog/size: 25623\n  /accesslog/sp8: b' \"-\" \"'\n  /accesslog/useragent: b'-'\n  /accesslog/sp9: b'\"'"
+    "AnnotatedMatchElement": {
+      "/accesslog": "192.168.10.190 - - [29/Feb/2020:15:05:17 +0000] \"GET /nag/ HTTP/1.1\" 200 25623 \"-\" \"-\"",
+      "/accesslog/host": "192.168.10.190",
+      "/accesslog/sp0": " ",
+      "/accesslog/ident": "-",
+      "/accesslog/sp1": " ",
+      "/accesslog/user": "-",
+      "/accesslog/sp2": " ",
+      "/accesslog/time": "1582988717",
+      "/accesslog/sp3": "] \"",
+      "/accesslog/fm/request": "GET /nag/ HTTP/1.1",
+      "/accesslog/sp6": "\" ",
+      "/accesslog/status": "200",
+      "/accesslog/sp7": " ",
+      "/accesslog/size": "25623",
+      "/accesslog/combined": " \"-\" \"-\"",
+      "/accesslog/combined/combined": " \"-\" \"-\"",
+      "/accesslog/combined/combined/sp9": " \"",
+      "/accesslog/combined/combined/referer": "-",
+      "/accesslog/combined/combined/sp10": "\" \"",
+      "/accesslog/combined/combined/user_agent": "-",
+      "/accesslog/combined/combined/sp11": "\"",
+      "/accesslog/fm/request/method": "0",
+      "/accesslog/fm/request/sp5": " ",
+      "/accesslog/fm/request/request": "/nag/",
+      "/accesslog/fm/request/sp6": " ",
+      "/accesslog/fm/request/version": "HTTP/1.1"
+    }
   }
 }
 ```
@@ -452,7 +481,7 @@ def do_persist(self):
         self.next_persist_time = None
 ```
 
-This code iterates through the log events and their respectives frequencies and stores them in lists rather than dictionaries, which is required to store them. We use the self.counts_prev dictionary to ensure that we use the counts of a complete time window, since self.counts is constantly being updated and it is not guaranteed that the aminer calls the do_persist method at the end of a time window. Running the aminer with this code stores the last known frequencies to disk. You can review the persistence file as follows:
+This code iterates through the log events and their respective frequencies and stores them in lists rather than dictionaries, which is required to store them. We use the self.counts_prev dictionary to ensure that we use the counts of a complete time window, since self.counts is constantly being updated and it is not guaranteed that the aminer calls the do_persist method at the end of a time window. Running the aminer with this code stores the last known frequencies to disk. You can review the persistence file as follows:
 
 ```bash
 root@user-1:/home/ubuntu/aminer# sudo cat /var/lib/aminer/FrequencyDetector/Default 
