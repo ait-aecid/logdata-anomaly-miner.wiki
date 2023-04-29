@@ -401,6 +401,7 @@ Analysis:
           output_logline: True
         - type: "NewMatchPathValueComboDetector"
           paths: ["/accesslog/fm/request/method","/accesslog/fm/request/request","/accesslog/combined/combined/user_agent"]
+          output_logline: True
 
 EventHandlers:
         - id: "stpe"
