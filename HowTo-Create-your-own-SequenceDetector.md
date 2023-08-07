@@ -650,7 +650,8 @@ Instead of printing a simple string, we now tell every event handler to output a
         "0",
         "/nag/"
       ]
-    ]
+    ],
+    "LogResource": "file:///tmp/access.log"
   },
   "LogData": {
     "RawLogData": [

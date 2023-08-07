@@ -418,7 +418,8 @@ Running the aminer yields proper json-formatted anomalies. The following example
     ],
     "AffectedLogAtomValues": [
       "192.168.10.190"
-    ]
+    ],
+    "LogResource": "file:///tmp/access.log"
   },
   "FrequencyData": {
     "ExpectedLogAtomValuesFrequency": 1,

@@ -281,7 +281,8 @@ Note that the parser path specified in field ``paths`` points to the status code
     ],
     "AffectedLogAtomValues": [
       "200"
-    ]
+    ],
+    "LogResource": "file:////tmp/access_00"
   },
   "LogData": {
     "RawLogData": [
